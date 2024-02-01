@@ -1,0 +1,29 @@
+[package]
+name = "aalto_pq_dataset"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+name = "aalto_pq_dataset"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.18.3", features = ["auto-initialize"] }
+polars = { version = "0.36.2", features = ["parquet", "performant", "horizontal_concat", "lazy", "partition_by", "dtype-u16", "rows"] }
+thiserror = "1.0.56"
+rand = "0.8.5"
+numpy = "0.18.0"
+tch = { path = "../tch-rs" }
+pyo3-tch = { path = "../tch-rs/pyo3-tch" }
+ndarray = "0.15.6"
+kdam = "0.5.1"
+intmap = "2.0.0"
+num = "0.4.1"
+crossbeam-channel = "0.5.11"
+# binascii = { version = "0.1.4", features = ["decode"] } we just use the python lib instead
+
+
+[profile.release]
+lto = "thin"
+

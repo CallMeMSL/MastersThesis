@@ -1,2 +1,2 @@
 # MastersThesis
-All code relating to my Master's Thesis.
+Stuff for my Master's Thesis.
