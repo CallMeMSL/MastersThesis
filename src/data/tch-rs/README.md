@@ -213,7 +213,7 @@ and here [resnet34.ot](https://github.com/LaurentMazare/tch-rs/releases/download
 
 The example can then be run via the following command:
 ```bash
-cargo run --example pretrained-models -- resnet18.ot tiger.jpg
+cargo run --example pretrained-model -- resnet18.ot tiger.jpg
 ```
 This should print the top 5 imagenet categories for the image. The code for this example is pretty simple.
 

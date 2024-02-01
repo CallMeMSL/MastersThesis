@@ -7,7 +7,7 @@ use std::borrow::Borrow;
 use std::convert::TryFrom;
 use torch_sys::*;
 
-/// Argument and output values for JIT models. These represent arbitrary values,
+/// Argument and output values for JIT model. These represent arbitrary values,
 /// e.g. tensors, atomic values, pairs of values, etc.
 #[derive(Debug, PartialEq)]
 #[non_exhaustive]

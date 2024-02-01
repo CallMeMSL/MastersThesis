@@ -662,7 +662,7 @@ impl Tensor {
     ///
     /// The expected file format is a zip archive containing a data.pkl file describing
     /// the embedded tensors. These are commonly used with the .bin extension to export
-    /// PyTorch models and weights using the Python api.
+    /// PyTorch model and weights using the Python api.
     pub fn loadz_multi<T: AsRef<Path>>(path: T) -> Result<Vec<(String, Tensor)>, TchError> {
         let path = path_to_cstring(path)?;
         let mut v: Vec<(String, Tensor)> = vec![];
@@ -678,7 +678,7 @@ impl Tensor {
     ///
     /// The expected file format is a zip archive containing a data.pkl file describing
     /// the embedded tensors. These are commonly used with the .bin extension to export
-    /// PyTorch models and weights using the Python api.
+    /// PyTorch model and weights using the Python api.
     pub fn loadz_multi_with_device<T: AsRef<Path>>(
         path: T,
         device: Device,

@@ -1,4 +1,4 @@
-/* Training various models on the CIFAR-10 dataset.
+/* Training various model on the CIFAR-10 dataset.
 
    The dataset can be downloaded from https://www.cs.toronto.edu/~kriz/cifar.html, files
    should be placed in the data/ directory.

@@ -1,4 +1,4 @@
-// This example illustrates how to use pre-trained vision models.
+// This example illustrates how to use pre-trained vision model.
 // model to get the imagenet label for some image.
 //
 // The pre-trained weight files containing the pre-trained weights can be found here:
@@ -54,7 +54,7 @@ pub fn main() -> Result<()> {
             "inception-v3" => Box::new(inception::v3(&vs.root(), imagenet::CLASS_COUNT)),
             "mobilenet-v2" => Box::new(mobilenet::v2(&vs.root(), imagenet::CLASS_COUNT)),
             "efficientnet-b0" => Box::new(efficientnet::b0(&vs.root(), imagenet::CLASS_COUNT)),
-            // Maybe the higher resolution models should be handled differently.
+            // Maybe the higher resolution model should be handled differently.
             "efficientnet-b1" => Box::new(efficientnet::b1(&vs.root(), imagenet::CLASS_COUNT)),
             "efficientnet-b2" => Box::new(efficientnet::b2(&vs.root(), imagenet::CLASS_COUNT)),
             "efficientnet-b3" => Box::new(efficientnet::b3(&vs.root(), imagenet::CLASS_COUNT)),

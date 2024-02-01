@@ -1,4 +1,4 @@
-//! The `vision` module groups functions and models related to
+//! The `vision` module groups functions and model related to
 //! computer vision.
 pub mod dataset;
 

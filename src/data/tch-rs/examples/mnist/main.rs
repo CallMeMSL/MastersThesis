@@ -1,4 +1,4 @@
-/* Some very simple models trained on the MNIST dataset.
+/* Some very simple model trained on the MNIST dataset.
    The 4 following dataset files can be downloaded from http://yann.lecun.com/exdb/mnist/
    These files should be extracted in the 'data' directory.
      train-images-idx3-ubyte.gz
