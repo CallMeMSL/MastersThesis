@@ -15,5 +15,5 @@ lightning-bolts~=0.7.0
 pandas~=2.1.0
 mlflow~=2.10.0
 httpx~=0.25.2
-maturin~=1.4.0
+maturin[patchelf]~=1.4.0
 positional-encodings[pytorch]~=6.0.3
