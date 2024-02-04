@@ -126,8 +126,10 @@ class AaltoDataLoaderVariant(Enum):
 class AaltoDataModule(LightningDataModule):
 
     def __init__(self, batch_size: int, seq_len: int, path: str | None = None, num_features: int = 5,
-                 num_workers=0, prefetch_factor=3, dataset_variant=None, dataloader_variant=None):
+                 num_workers=0, prefetch_factor=3, dataset_variant: None | AaltoDatasetVariant | str = None,
+                 dataloader_variant: None | AaltoDataLoaderVariant | str = None):
         super().__init__()
+
         self.train_df = None
         self.val_df = None
         self.test_df = None
@@ -137,10 +139,24 @@ class AaltoDataModule(LightningDataModule):
         self.num_features = num_features
         self.num_workers = num_workers
         self.prefetch_factor = prefetch_factor
-        self.dataset_variant: AaltoDatasetVariant = dataset_variant \
-            if dataset_variant is not None else AaltoDatasetVariant.PYTHON
-        self.dataloader_variant: AaltoDataLoaderVariant = dataloader_variant \
-            if dataloader_variant is not None else AaltoDataLoaderVariant.PYTORCH
+
+        if dataset_variant is None:
+            self.dataset_variant = AaltoDatasetVariant.PYTHON
+        elif isinstance(dataset_variant, AaltoDatasetVariant):
+            self.dataset_variant = dataset_variant
+        elif isinstance(dataset_variant, str):
+            self.dataset_variant = AaltoDatasetVariant[dataset_variant]
+        else:
+            raise ValueError("dataset_variant must be either AaltoDatasetVariant or str")
+
+        if dataloader_variant is None:
+            self.dataloader_variant = AaltoDataLoaderVariant.PYTORCH
+        elif isinstance(dataloader_variant, AaltoDataLoaderVariant):
+            self.dataloader_variant = dataloader_variant
+        elif isinstance(dataloader_variant, str):
+            self.dataloader_variant = AaltoDataLoaderVariant[dataloader_variant]
+        else:
+            raise ValueError("dataloader_variant must be either AaltoDataLoaderVariant or str")
 
     def prepare_data(self) -> None:
         if self.path == default_dataset_location and not self.path.exists():

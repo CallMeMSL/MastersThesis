@@ -10,24 +10,28 @@ from torch import nn, Tensor
 from src.util import approximate_eer
 
 from src.model.zoo.TypeNet import TypeNet
+from src.model.zoo.SimpleTransformer import SimpleTransformer
 
 
 class ModelVariant(Enum):
     TypeNetLSTM = TypeNet
+    SimpleTransformer = SimpleTransformer
 
 
 class KeystrokeRecognitionLightningModel(LightningModule):
 
-    def __init__(self, model_variant: ModelVariant | nn.Module, lr=.001, margin=1, **kwargs: Any):
+    def __init__(self, model_variant: ModelVariant | str | nn.Module, lr=.001, margin=1, **kwargs: Any):
         super().__init__()
         self.save_hyperparameters()
 
-        # either pass a model variant and let the class instantiate it, or pass an already instantiated model
-        if model_variant in ModelVariant:
+        if isinstance(model_variant, ModelVariant):
             self.model = model_variant.value(**kwargs)
-        else:
-            assert isinstance(model_variant, nn.Module)
+        elif isinstance(model_variant, str):
+            self.model = ModelVariant[model_variant].value(**kwargs)
+        elif isinstance(model_variant, nn.Module):
             self.model = model_variant
+        else:
+            raise ValueError("model_variant must be either ModelVariant, str or nn.Module")
 
         self.lr = lr
         self.loss = nn.TripletMarginLoss(margin=margin)
@@ -48,13 +52,6 @@ class KeystrokeRecognitionLightningModel(LightningModule):
         loss = self.loss(anchor, positive, negative)
         self.log("train_loss", loss, prog_bar=True, on_epoch=True)
         return loss
-
-    def on_train_epoch_end(self):
-        l2_reg = sum(torch.norm(m.weight.data, 2)
-                     for m in self.modules()
-                     if isinstance(m, (nn.Conv1d, nn.Conv2d, nn.Linear)))
-        self.log("train_weights_l2_norm", l2_reg)
-        super().on_train_epoch_end()
 
     def validation_step(self, batch, batch_idx, **kwargs: Any) -> STEP_OUTPUT:
         a, p, n = batch
