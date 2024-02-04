@@ -17,13 +17,16 @@ def start_train(config: Config):
                           log_model="all")
     early_stopping = EarlyStopping(monitor="val_loss", patience=10, check_finite=True, mode="min")
     save_models = ModelCheckpoint(monitor="val_loss", save_last=True, save_top_k=4, mode="min")
-    compile_model = ORTCallback()
     config_dict = config.config_dict
+
+    callbacks = [early_stopping, save_models]
+    if config_dict['compile_model']:
+        callbacks.append(ORTCallback())
 
     model = KeystrokeRecognitionLightningModel(**config_dict)
     dataset = AaltoDataModule(**config_dict)
     trainer = Trainer(precision="bf16", accelerator="gpu", logger=logger, **config.train_args,
-                      callbacks=[early_stopping, save_models, compile_model], min_epochs=10, max_epochs=1000,
+                      callbacks=callbacks, min_epochs=10, max_epochs=1000,
                       auto_lr_find=False)
     trainer.fit(model, dataset)
 
