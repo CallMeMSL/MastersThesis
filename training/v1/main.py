@@ -7,7 +7,7 @@ from pl_bolts.callbacks import ORTCallback
 
 from src.data.Aalto import AaltoDataModule
 from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel
-from src.train.v1.defs import Config
+from train.v1.defs import Config
 
 
 def start_train(config: Config):
