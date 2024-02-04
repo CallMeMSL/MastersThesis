@@ -22,10 +22,8 @@ def start_train(config: Config):
     save_models = ModelCheckpoint(monitor="val_loss", save_last=True, save_top_k=4, mode="min")
     callbacks = [early_stopping, save_models]
 
-
-    trainer = Trainer(precision="bf16", accelerator="gpu", logger=logger, **config.train_args,
-                      callbacks=callbacks, min_epochs=10, max_epochs=1000,
-                      auto_lr_find=False)
+    trainer = Trainer(precision="bf16", accelerator="gpu", logger=logger, callbacks=callbacks, min_epochs=10,
+                      max_epochs=1000, auto_lr_find=False)
     trainer.fit(model, dataset)
 
 
