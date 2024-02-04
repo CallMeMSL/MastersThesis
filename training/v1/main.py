@@ -1,5 +1,9 @@
 import sys
 import os
+
+os.chdir("../")
+os.chdir("../")
+
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
@@ -32,7 +36,5 @@ def start_train(config: Config):
 
 
 if __name__ == '__main__':
-    os.chdir("../")
-    os.chdir("../")
     conf = Config.from_toml(sys.argv[1])
     start_train(conf)
