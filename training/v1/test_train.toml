@@ -14,5 +14,6 @@ output_dim = 128
 
 [train_args]
 lr = 0.01
+precision = 32
 
 

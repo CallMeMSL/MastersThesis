@@ -1,18 +1,17 @@
 import torch
 from torch import nn, Tensor
-from torch.nn import BatchNorm1d, LSTM
 
 
 class TypeNet(nn.Module):
 
     def __init__(self, num_features, output_dim, between_lstm_dropout=.5, link_LSTMs=True, **kwargs):
         super().__init__()
-        self.batch_norm_1 = BatchNorm1d(num_features)
-        self.lstm_1 = LSTM(num_features, output_dim, dropout=between_lstm_dropout,
-                           batch_first=True)
-        self.batch_norm_2 = BatchNorm1d(output_dim)
+        self.batch_norm_1 = nn.BatchNorm1d(num_features)
+        self.lstm_1 = nn.LSTM(num_features, output_dim, batch_first=True)
+        self.batch_norm_2 = nn.BatchNorm1d(output_dim)
+        self.dp = nn.Dropout(between_lstm_dropout)
         self.link_LSTMs = link_LSTMs
-        self.lstm_2 = LSTM(output_dim, output_dim, batch_first=True)
+        self.lstm_2 = nn.LSTM(output_dim, output_dim, batch_first=True)
 
     def forward(self, x: Tensor) -> Tensor:
         x = torch.permute(x, (0, 2, 1))
@@ -22,6 +21,7 @@ class TypeNet(nn.Module):
         # x dim: [batch_size, seq_len, output_dim]
         # h/c dim: [lstm_layers (1), batch_size, output_dim]
         x, (h, c) = self.lstm_1(x)
+        x = self.dp(x)
 
         link = (h, c) if self.link_LSTMs else None
 
