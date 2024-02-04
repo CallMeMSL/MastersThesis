@@ -127,7 +127,7 @@ class AaltoDataModule(LightningDataModule):
 
     def __init__(self, batch_size: int, seq_len: int, path: str | None = None, num_features: int = 5,
                  num_workers=0, prefetch_factor=3, dataset_variant: None | AaltoDatasetVariant | str = None,
-                 dataloader_variant: None | AaltoDataLoaderVariant | str = None):
+                 dataloader_variant: None | AaltoDataLoaderVariant | str = None, **kwargs):
         super().__init__()
 
         self.train_df = None
