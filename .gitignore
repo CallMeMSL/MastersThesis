@@ -161,3 +161,4 @@ cython_debug/
 venv
 lightning_logs
 Cargo.lock
+*.pdf
