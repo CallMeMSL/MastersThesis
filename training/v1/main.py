@@ -1,6 +1,5 @@
 import sys
 
-from pl_bolts.callbacks import ORTCallback
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
@@ -20,8 +19,7 @@ def start_train(config: Config):
     config_dict = config.config_dict
 
     callbacks = [early_stopping, save_models]
-    if config_dict['compile_model']:
-        callbacks.append(ORTCallback())
+
 
     model = KeystrokeRecognitionLightningModel(**config_dict)
     dataset = AaltoDataModule(**config_dict)
