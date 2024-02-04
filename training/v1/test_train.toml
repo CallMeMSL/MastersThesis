@@ -9,7 +9,7 @@ dataset_variant = "RUST"
 dataloader_variant = "RUST"
 
 [model_args]
-model_variant = "TypeNet"
+model_variant = "TypeNetLSTM"
 output_dim = 128
 
 [train_args]
