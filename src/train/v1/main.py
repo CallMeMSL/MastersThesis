@@ -20,8 +20,8 @@ def start_train(config: Config):
 
     model = KeystrokeRecognitionLightningModel(**config_dict)
     dataset = AaltoDataModule(**config_dict)
-    trainer = Trainer(precision="bf16-mixed", accelerator="gpu", logger=logger, **config.train_args,
-                      callbacks=[early_stopping, save_models])
+    trainer = Trainer(precision="bf16", accelerator="gpu", logger=logger, **config.train_args,
+                      callbacks=[early_stopping, save_models], min_epochs=10, max_epochs=1000, auto_lr_find=False)
     trainer.fit(model, dataset)
 
 

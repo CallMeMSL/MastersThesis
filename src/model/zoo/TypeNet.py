@@ -5,10 +5,10 @@ from torch.nn import BatchNorm1d, LSTM
 
 class TypeNet(nn.Module):
 
-    def __init__(self, feature_emb_dim, output_dim, between_lstm_dropout=.5, link_LSTMs=True, **kwargs):
+    def __init__(self, num_features, output_dim, between_lstm_dropout=.5, link_LSTMs=True, **kwargs):
         super().__init__()
-        self.batch_norm_1 = BatchNorm1d(feature_emb_dim)
-        self.lstm_1 = LSTM(feature_emb_dim, output_dim, dropout=between_lstm_dropout,
+        self.batch_norm_1 = BatchNorm1d(num_features)
+        self.lstm_1 = LSTM(num_features, output_dim, dropout=between_lstm_dropout,
                            batch_first=True)
         self.batch_norm_2 = BatchNorm1d(output_dim)
         self.link_LSTMs = link_LSTMs
