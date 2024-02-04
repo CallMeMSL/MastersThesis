@@ -5,6 +5,7 @@ from pathlib import Path
 
 class Config:
     train_name: str
+    train_description: str
     dataset_args: dict[str, str | int]
     model_args: dict[str, str | int]
     train_args: dict[str, str | int]
@@ -29,7 +30,10 @@ class Config:
 
     @property
     def config_dict(self) -> dict[str, str | int]:
-        return self.model_args | self.dataset_args | self.train_args
+        config = self.model_args | self.dataset_args | self.train_args # first definition gets taken
+        config['train_name'] = self.train_name
+        config['train_description'] = self.train_description
+        return config
 
 
 if __name__ == '__main__':
