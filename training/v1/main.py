@@ -1,13 +1,9 @@
 import sys
-import os
 
-os.chdir("../")
-os.chdir("../")
-
+from pl_bolts.callbacks import ORTCallback
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
-from pl_bolts.callbacks import ORTCallback
 
 from src.data.Aalto import AaltoDataModule
 from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel
