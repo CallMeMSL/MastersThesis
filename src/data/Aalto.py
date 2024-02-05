@@ -139,7 +139,6 @@ class AaltoDataModule(LightningDataModule):
         self.num_features = num_features
         self.num_workers = num_workers
         self.prefetch_factor = prefetch_factor
-
         if dataset_variant is None:
             self.dataset_variant = AaltoDatasetVariant.PYTHON
         elif isinstance(dataset_variant, AaltoDatasetVariant):
