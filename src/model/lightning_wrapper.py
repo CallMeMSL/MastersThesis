@@ -10,12 +10,13 @@ from torch import nn, Tensor
 from src.util import approximate_eer
 
 from src.model.zoo.TypeNet import TypeNet
-from src.model.zoo.SimpleTransformer import SimpleTransformer
+from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
 
 
 class ModelVariant(Enum):
     TypeNetLSTM = TypeNet
     SimpleTransformer = SimpleTransformer
+    SoftmaxTransformer = SoftmaxTransformer
 
 
 class KeystrokeRecognitionLightningModel(LightningModule):
