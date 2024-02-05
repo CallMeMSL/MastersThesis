@@ -23,8 +23,8 @@ class SimpleTransformer(nn.Module):
 
         self.num_features = num_features
         self.pos_encoder = PositionalEncoding1D(num_features)
-        encoder_layers = TransformerEncoderLayer(seq_len, num_heads, d_hid, dropout, batch_first=True)
-        self.transformer_encoder = TransformerEncoder(encoder_layers, num_layers)
+        encoder_layer = TransformerEncoderLayer(num_features, num_heads, d_hid, dropout, batch_first=True)
+        self.transformer_encoder = TransformerEncoder(encoder_layer, num_layers)
         self.linear = nn.Linear(num_features, output_dim)
 
     def forward(self, x):
@@ -42,6 +42,6 @@ class SimpleTransformer(nn.Module):
 if __name__ == '__main__':
     import torch
 
-    model = SimpleTransformer(10, 10, 10, 10, 0.1, 10)
+    model = SimpleTransformer(30, 5, 128, 5, 0.1, 10)
     print(model)
-    print(model(torch.rand(10, 10, 10)).shape)
+    print(model(torch.rand(64, 30, 5)).shape)

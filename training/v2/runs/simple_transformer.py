@@ -1,6 +1,8 @@
 from ray.tune import choice
-
+import torch
 from src.model.lightning_wrapper import ModelVariant
+
+torch.set_float32_matmul_precision('medium')
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
