@@ -8,7 +8,7 @@ mlflow_args = {
     "description": "Added softmax and more layers",
 }
 dataset_args = {
-    "batch_size": choice([32, 64, 128]),
+    "batch_size": choice([256, 1024, 2048]),
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 6,
