@@ -19,6 +19,7 @@ dataset_args = {
 model_args = {
     "model_variant": ModelVariant.TypeNetLSTM,
     "between_lstm_dropout": choice([0.1, .3, 0.5]),
+    "link_LSTMs": choice([True, False]),
     "output_dim": 128,
 }
 train_args = {
