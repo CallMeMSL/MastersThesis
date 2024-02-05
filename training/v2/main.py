@@ -2,6 +2,7 @@ import sys
 from multiprocessing import cpu_count
 
 import mlflow
+import torch
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
@@ -16,6 +17,8 @@ from training.v2.defs import Config
 
 def start_train(config: dict, experiment_name: str):
     name = "".join([w.capitalize() for w in RandomWord().random_words(4)])
+    if "matmul_precision" in config:
+        torch.set_float32_matmul_precision(config["matmul_precision"])
     model = KeystrokeRecognitionLightningModel(**config)
     dataset = AaltoDataModule(**config)
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")

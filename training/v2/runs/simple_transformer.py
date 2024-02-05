@@ -1,12 +1,10 @@
 from ray.tune import choice
-import torch
 from src.model.lightning_wrapper import ModelVariant
 
-torch.set_float32_matmul_precision('medium')
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - TypeNet Tuning",
+    "experiment_name": "MT - SimpleTransformer Initial Tuning",
     "log_model": "all",
     "description": "Test Training with ray tuning",
 }
@@ -32,5 +30,6 @@ train_args = {
     "min_epochs": 20,
     "max_epochs": 500,
     "early_stopping_patience": 20,
-    "precision": "bf16"
+    "precision": "bf16",
+    "matmul_precision": "medium"
 }
