@@ -25,7 +25,7 @@ model_args = {
     "d_hid": choice([512, 1024, 2048, 4096])
 }
 train_args = {
-    "tune_runs": 10,
+    "tune_runs": 20,
     "lr": choice([0.001, 0.01, 0.05, 0.1]),
     "min_epochs": 20,
     "max_epochs": 500,
