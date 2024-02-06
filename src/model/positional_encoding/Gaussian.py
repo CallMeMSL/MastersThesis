@@ -14,9 +14,9 @@ class GaussianPositionalEncoding(nn.Module):
         """
         super().__init__()
 
-        self.embedding = nn.Parameter(torch.zeros([k, d_model], dtype=torch.float), requires_grad=True)
+        self.embedding = nn.Parameter(torch.zeros([k, d_model], dtype=torch.float), requires_grad=True).to("cuda")
         nn.init.xavier_uniform_(self.embedding, gain=1)
-        self.positions = torch.tensor([i for i in range(seq_len)], requires_grad=False).unsqueeze(1).repeat(1, k)
+        self.positions = torch.tensor([i for i in range(seq_len)], requires_grad=False).unsqueeze(1).repeat(1, k).to("cuda")
         s = 0.0
         interval = seq_len / k
         mu = []
@@ -43,7 +43,10 @@ class GaussianPositionalEncoding(nn.Module):
         return inputs + pos_enc.unsqueeze(0).repeat(inputs.size(0), 1, 1)
 
 
-
+if __name__ == '__main__':
+    model = GaussianPositionalEncoding(5, 128, 30)
+    r = torch.rand(3, 30, 128).to("cuda")
+    print(model(r).shape)
 
 
 
