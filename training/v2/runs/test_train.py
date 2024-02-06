@@ -1,6 +1,5 @@
 from ray.tune import choice
 
-from src.data.Aalto import AaltoDatasetVariant, AaltoDataLoaderVariant
 from src.model.lightning_wrapper import ModelVariant
 
 mlflow_args = {

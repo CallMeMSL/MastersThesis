@@ -33,8 +33,8 @@ class SimpleTransformer(nn.Module):
         :param x: Tensor of shape ``[batch_size, seq_len, embedding_dim]``
         :return: Tensor of shape ``[batch_size, seq_len, output_dim]``
         """
-        x *= math.sqrt(self.num_features)  # scaling for better gradient
-        x += self.pos_encoder(x)
+        x = x * math.sqrt(self.num_features)  # scaling for better gradient
+        x = x + self.pos_encoder(x)
         x = self.transformer_encoder(x)
         x = self.linear(x)
         return x
