@@ -30,6 +30,6 @@ train_args = {
     "min_epochs": 10,
     "max_epochs": 500,
     "early_stopping_patience": 20,
-    "precision": 32,
+    "precision": "bf16",
     "matmul_precision": "medium"
 }
