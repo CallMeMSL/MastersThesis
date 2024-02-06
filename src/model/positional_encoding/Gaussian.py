@@ -23,10 +23,10 @@ class GaussianPositionalEncoding(nn.Module):
         for _ in range(k):
             mu.append(nn.Parameter(torch.tensor(s, dtype=torch.float), requires_grad=True))
             s = s + interval
-        self.mu = nn.Parameter(torch.tensor(mu, dtype=torch.float).unsqueeze(0), requires_grad=True)
+        self.mu = nn.Parameter(torch.tensor(mu, dtype=torch.float).unsqueeze(0), requires_grad=True).to("cuda")
         self.sigma = nn.Parameter(
             torch.tensor([torch.tensor([50.0], dtype=torch.float, requires_grad=True) for _ in range(k)])
-            .unsqueeze(0))
+            .unsqueeze(0)).to("cuda")
 
     @property
     def normal_pdf(self):
