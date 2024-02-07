@@ -27,10 +27,10 @@ model_args = {
 }
 train_args = {
     "tune_runs": 20,
-    "lr": choice([0.001, 0.01, 0.05, 0.1]),
+    "lr": choice([0.0001, 0.001, 0.01]),
     "min_epochs": 5,
     "max_epochs": 500,
-    "early_stopping_patience": 20,
+    "early_stopping_patience": 10,
     "precision": "bf16",
     "matmul_precision": "medium"
 }
