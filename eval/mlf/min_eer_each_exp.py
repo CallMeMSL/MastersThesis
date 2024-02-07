@@ -18,10 +18,10 @@ for experiment in tqdm(experiments):
             continue
         metrics.sort(key=lambda x: x.value)
         candidate = metrics[0]
-        if best_run_metric is None:
+        if best_run_metric is None and candidate.value > 0.01:
             best_run_metric = candidate
             best_run_name = run.info.run_name
-        elif candidate.value < best_run_metric.value:
+        elif 0.01 < candidate.value < best_run_metric.value:
             best_run_metric = candidate
             best_run_name = run.info.run_name
     results[experiment_name] = (best_run_name, best_run_metric)
