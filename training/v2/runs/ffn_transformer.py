@@ -3,7 +3,7 @@ from src.model.lightning_wrapper import ModelVariant
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - GaussianTransformer variable Margin",
+    "experiment_name": "MT - FFN with Transformer Encoder",
     "log_model": "all",
     "description": "Transformer with ffn afterwards",
 }
