@@ -3,9 +3,9 @@ from src.model.lightning_wrapper import ModelVariant
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - FFN with Transformer Encoder",
+    "experiment_name": "MT - Gaussian Encoder with FFN",
     "log_model": "all",
-    "description": "Transformer with ffn afterwards",
+    "description": "Transformer with ffn afterwards and gaussian",
 }
 dataset_args = {
     "batch_size": choice([256, 512, 1024]),
@@ -16,7 +16,7 @@ dataset_args = {
     "dataloader_variant": "RUST"
 }
 model_args = {
-    "model_variant": ModelVariant.FFNTransformer,
+    "model_variant": ModelVariant.GaussianFFNTransformer,
     "output_dim": 128,
     "num_heads": choice([1, 5]),
     "dropout": choice([0.1, 0.3, 0.5]),
