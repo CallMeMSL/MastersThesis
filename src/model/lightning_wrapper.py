@@ -13,6 +13,7 @@ from src.model.zoo.TypeNet import TypeNet
 from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
 from src.model.zoo.GaussianTransformer import GaussianTransformer
 from src.model.zoo.FFNTransformer import FFNTransformer
+from src.model.zoo.FFNGaussian import GaussianFFNTransformer
 
 
 class ModelVariant(Enum):
@@ -21,6 +22,7 @@ class ModelVariant(Enum):
     SoftmaxTransformer = SoftmaxTransformer
     GaussianTransformer = GaussianTransformer
     FFNTransformer = FFNTransformer
+    GaussianFFNTransformer = GaussianFFNTransformer
 
 
 class KeystrokeRecognitionLightningModel(LightningModule):
