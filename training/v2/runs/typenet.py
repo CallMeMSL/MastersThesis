@@ -24,9 +24,9 @@ model_args = {
 }
 train_args = {
     "tune_runs": 10,
-    "lr": choice([0.001, 0.01, 0.05, 0.1]),
+    "lr": 0.0001,
     "min_epochs": 20,
-    "max_epochs": 500,
+    "max_epochs": 700,
     "early_stopping_patience": 20,
     "precision": 32
 }
