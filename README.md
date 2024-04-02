@@ -2,18 +2,18 @@
 Stuff for my Master's Thesis.
 
 
-TODOs: 
--Masterarbeit anmelden. https://www.uni-bielefeld.de/fakultaeten/technische-fakultaet/fakultaet/formulare/downloads/Formular_Ausgabe_Abschlussarbeit.pdf
--Finish up data processing
--analyzing dataset (maybe using available papers which have done this)
--implementing the advanced transformer architecture from ?(don't have the link anymore please fill in)
+TODOs:  
+-Masterarbeit anmelden. https://www.uni-bielefeld.de/fakultaeten/technische-fakultaet/fakultaet/formulare/downloads/Formular_Ausgabe_Abschlussarbeit.pdf  
+-Finish up data processing  
+-analyzing dataset (maybe using available papers which have done this)  
+-implementing the advanced transformer architecture from ?(don't have the link anymore please fill in)  
 
-Maybes:
--looking at better loss https://arxiv.org/pdf/2301.08243.pdf https://www.youtube.com/watch?v=7UkJPwz_N_0&ab_channel=YannicKilcher or Masked token modeling
--
+Maybes:  
+-looking at better loss https://arxiv.org/pdf/2301.08243.pdf https://www.youtube.com/watch?v=7UkJPwz_N_0&ab_channel=YannicKilcher or Masked token modeling  
+-  
 
-Summary:
-TypeNet: https://arxiv.org/abs/2101.05570
+Summary:  
+TypeNet: https://arxiv.org/abs/2101.05570  
 Das ist das LSTM Netz das ich implementiert habe und die Ergebnisse validieren konnte. Das Paper stellt viele Schlüsselkonzepte der Problemdomäne vor und ich würde ein gesamtes lesen empfehlen.
 
 Two-Stream Convolution Augmented Transformer for Human Activity Recognition: https://ojs.aaai.org/index.php/AAAI/article/view/16103 und https://github.com/windofshadow/THAT
