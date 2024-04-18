@@ -1,0 +1,10 @@
+[workspace]
+members = [
+    "tl-preprocessing",
+    "tl-dataloader",
+    "tl-py"
+]
+resolver = "2"
+
+[profile.release]
+lto = "thin"

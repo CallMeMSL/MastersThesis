@@ -1,0 +1,37 @@
+[package]
+name = "tl-preprocessing"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies.polars]
+version = "0.38.3"
+features = [
+    "parquet",
+    "regex",
+    "performant",
+    "lazy",
+    "partition_by",
+    "dtype-u8",
+    "dtype-u16",
+    "rows",
+    "csv",
+    "ndarray",
+    "strings",
+    "random",
+    "semi_anti_join"
+]
+
+[dependencies]
+thiserror = { version = "1.0.56", features = [] }
+rand = "0.8.5"
+zip = "0.6.6"
+reqwest = { version = "0.11.24", features = ["stream"] }
+tokio = { version = "1.36.0", features = ["fs", "rt-multi-thread"] }
+tokio-stream = "0.1.14"
+ndarray = "0.15.6"
+ndarray-npy = { version = "0.8.1", default-features = false }
+kdam = { version = "0.5.1", features = ["rayon"] }
+regex = "1.10.3"
+rayon = "1.9.0"

@@ -1,0 +1,16 @@
+[package]
+name = "tl-dataloader"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+polars = { version = "0.36.2", features = ["parquet", "performant", "horizontal_concat", "lazy", "partition_by", "dtype-u16", "rows"] }
+thiserror = "1.0.58"
+tch = { git = "https://github.com/DeepSignSecurity/tch-rs.git" }
+rand = "0.8.5"
+crossbeam-channel = "0.5.12"
+intmap = "2.0.0"
+kdam = { version = "0.5.1", features = ["rayon"] }
+ndarray = "0.15.6"
+ndarray-npy = { version = "0.8.1", default-features = false }
+rayon = "1.9.0"

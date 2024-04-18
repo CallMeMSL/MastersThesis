@@ -1,0 +1,5 @@
+[build]
+rustflags = ["-C", "target-cpu=x86-64-v3"]
+
+[env]
+LIBTORCH_USE_PYTORCH="1"

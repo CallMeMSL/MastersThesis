@@ -1,0 +1,263 @@
+use crossbeam_channel::{Receiver, Sender};
+use std::sync::Arc;
+use std::thread;
+
+use rand::prelude::*;
+use tch::{Device, Tensor};
+
+use crate::dataset::{TlDataset, TlTensors};
+use crate::TlDataloaderError;
+
+pub struct ReadOnlyTensor(pub Tensor);
+unsafe impl Send for ReadOnlyTensor {}
+unsafe impl Sync for ReadOnlyTensor {}
+
+struct IndexSampler {
+    index_batches: Vec<Vec<usize>>,
+    batch_size: usize,
+    dataset_length: usize,
+    is_random: bool,
+    rng: ThreadRng,
+}
+
+impl IndexSampler {
+    pub fn new(dataset_length: usize, batch_size: usize, is_random: bool) -> Self {
+        let rng = thread_rng();
+        let index_batches = Vec::new();
+        let mut sampler = Self {
+            index_batches,
+            batch_size,
+            dataset_length,
+            is_random,
+            rng,
+        };
+        sampler.generate_new_batches();
+        sampler
+    }
+
+    pub fn get_next_batch(&mut self) -> Vec<usize> {
+        let batch = self.index_batches.pop().unwrap();
+        // we can unwrap above because of this check
+        if self.index_batches.is_empty() {
+            self.generate_new_batches();
+        }
+        batch
+    }
+
+    fn generate_new_batches(&mut self) {
+        let mut index_batches = Vec::new();
+        let mut indices: Vec<_> = (0..self.dataset_length).collect();
+        if self.is_random {
+            indices.shuffle(&mut self.rng);
+        }
+        let mut i = 0;
+        while i < self.dataset_length {
+            let mut batch = Vec::new();
+            for _ in 0..self.batch_size {
+                if i >= self.dataset_length {
+                    break;
+                }
+                batch.push(indices[i]);
+                i += 1;
+            }
+            index_batches.push(batch);
+        }
+        self.index_batches = index_batches;
+    }
+}
+
+pub struct TlDataLoader {
+    _dataset: Arc<TlDataset>, // just to make sure that the tensors are not freed
+    batch_size: usize,
+    num_workers: usize,
+    prefetch_factor: usize,
+    length: usize,
+    iterator_receiver: Receiver<ReadOnlyTensor>, // necessary since Receiver is !Sync
+}
+
+impl TlDataLoader {
+    pub fn new(
+        dataset: impl Into<Arc<TlDataset>>,
+        batch_size: usize,
+        num_workers: usize,
+        shuffle: bool,
+        prefetch_factor: usize,
+    ) -> Result<Self, TlDataloaderError> {
+        let dataset = dataset.into();
+        if batch_size == 0 || num_workers > batch_size {
+            return Err(TlDataloaderError::InvalidBatchSize);
+        }
+        let dataset_len = dataset.get_len();
+        let length = dataset_len.div_ceil(batch_size);
+        let (iterator_sender, iterator_receiver) = crossbeam_channel::bounded(prefetch_factor);
+        let dataset_clone = Arc::clone(&dataset);
+        thread::spawn(move || {
+            main_background_thread(
+                Arc::clone(&dataset_clone),
+                batch_size,
+                num_workers,
+                shuffle,
+                iterator_sender,
+            )
+        });
+        Ok(Self {
+            _dataset: dataset,
+            batch_size,
+            num_workers,
+            prefetch_factor,
+            length,
+            iterator_receiver,
+        })
+    }
+
+    pub fn get_len(&self) -> usize {
+        self.length
+    }
+
+    pub fn get_batch_size(&self) -> usize {
+        self.batch_size
+    }
+
+    pub fn get_num_workers(&self) -> usize {
+        self.num_workers
+    }
+
+    pub fn get_prefetch_factor(&self) -> usize {
+        self.prefetch_factor
+    }
+}
+
+impl Iterator for TlDataLoader {
+    type Item = ReadOnlyTensor;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        // a tokio Receiver would be a better fit here, since it takes &mut self for recv() but is Sync
+        self.iterator_receiver.recv().ok()
+    }
+}
+
+fn main_background_thread(
+    dataset: Arc<TlDataset>,
+    batch_size: usize,
+    num_workers: usize,
+    shuffle: bool,
+    iterator_sender: Sender<ReadOnlyTensor>,
+) {
+    let mut sampler = IndexSampler::new(dataset.get_len(), batch_size, shuffle);
+    let concat_dimension = if dataset.get_is_fit() { 1 } else { 0 };
+    let mut index_senders = Vec::with_capacity(num_workers);
+    let mut tensor_receivers = Vec::with_capacity(num_workers);
+    for _ in 0..num_workers {
+        let dataset = Arc::clone(&dataset);
+        let (index_sender, index_receiver) = crossbeam_channel::bounded(1);
+        let (tensor_sender, tensor_receiver) = crossbeam_channel::bounded(1);
+        thread::spawn(move || {
+            worker_thread(dataset, concat_dimension, index_receiver, tensor_sender)
+        });
+        index_senders.push(index_sender);
+        tensor_receivers.push(tensor_receiver);
+    }
+    'training: loop {
+        let batch = sampler.get_next_batch();
+        let chunk_size = batch.len() / num_workers;
+        for (i, sender) in index_senders.iter().enumerate() {
+            let start = i * chunk_size;
+            let end = start + chunk_size;
+            let batch_slice = match batch.get(start..end) {
+                Some(slice) => slice.to_vec(),
+                None => batch[start..].to_vec(), // last worker might receive a smaller chunk
+            };
+            if let Err(_) = sender.send(batch_slice) {
+                break 'training;
+            };
+        }
+        let mut tensor_parts = Vec::with_capacity(num_workers);
+        for receiver in tensor_receivers.iter() {
+            let batch_chunk_tensor = match receiver.recv() {
+                Ok(tensor) => tensor,
+                Err(_) => break 'training,
+            };
+            tensor_parts.push(batch_chunk_tensor);
+        }
+        let unpacked_tensor_parts = tensor_parts.into_iter().map(|t| t.0).collect::<Vec<_>>();
+        let batch_tensor =
+            Tensor::cat(&unpacked_tensor_parts, concat_dimension).to(Device::cuda_if_available());
+        if let Err(_) = iterator_sender.send(ReadOnlyTensor(batch_tensor)) {
+            break 'training;
+        };
+    }
+}
+
+fn worker_thread(
+    dataset: Arc<TlDataset>,
+    concat_dimension: i64,
+    index_receiver: Receiver<Vec<usize>>,
+    tensor_sender: Sender<ReadOnlyTensor>,
+) {
+    loop {
+        let indices = match index_receiver.recv() {
+            Ok(indices) => indices,
+            Err(_) => break,
+        };
+        let mut tensors = Vec::with_capacity(indices.len());
+        for index in indices {
+            let get_item_result = dataset.get_item(index);
+            let aalto_tensors = get_item_result.unwrap(); // just let it panic
+            let chunk = match aalto_tensors {
+                // Dim: [3, 1, seq_len, num_features] -> concat at dim 1
+                TlTensors::Fit {
+                    anchor,
+                    positive,
+                    negative,
+                } => Tensor::stack(&[anchor, positive, negative], 0).unsqueeze(1),
+                // Dim: [1, seq_len, num_features] -> concat at dim 0
+                TlTensors::Test(item) => item.unsqueeze(0),
+            };
+            tensors.push(chunk);
+        }
+        let batch_chunk_tensor = Tensor::cat(&tensors, concat_dimension);
+        if let Err(_) = tensor_sender.send(ReadOnlyTensor(batch_chunk_tensor)) {
+            break;
+        };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use crate::dataloader::TlDataLoader;
+    use crate::get_dataset;
+
+    #[test]
+    fn test_dataloader() {
+        let dataset = Arc::new(get_dataset().unwrap());
+        let batch_size = 32;
+        let num_workers = 3;
+        let shuffle = false;
+        let prefetch_factor = 2;
+        let dataloader = TlDataLoader::new(
+            dataset.clone(),
+            batch_size,
+            num_workers,
+            shuffle,
+            prefetch_factor,
+        )
+        .unwrap();
+        let mut batches = Vec::new();
+        for batch in dataloader.take(5) {
+            batches.push(batch.0);
+        }
+        assert_eq!(batches.len(), 5);
+        let actual_batch_size = dataset.get_len(); // 6 < 36
+        assert_eq!(
+            batches[0].size(),
+            vec![
+                3i64,
+                actual_batch_size as i64,
+                dataset.get_sequence_len(),
+                dataset.get_num_features() as i64
+            ]
+        );
+    }
+}
