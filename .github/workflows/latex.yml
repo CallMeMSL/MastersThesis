@@ -12,15 +12,15 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v2
-      - run: ls
+
       - name: Generate PDF document
         uses: hspaans/latexmk-action@v1
         with:
           format: pdf
-          filename: my-thesis.tex
+          filename: ./my-thesis.tex
 
       - name: Upload PDF
         uses: int128/upload-artifact-wiki-action@v1
         id: pdf-artifact
         with:
-            path: my-thesis.pdf
+            path: ./my-thesis.pdf
