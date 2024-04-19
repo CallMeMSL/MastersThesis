@@ -163,3 +163,17 @@ lightning_logs
 Cargo.lock
 *.pdf
 out
+
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lol
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
