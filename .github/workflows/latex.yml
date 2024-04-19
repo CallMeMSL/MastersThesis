@@ -1,6 +1,9 @@
 name: Latex Content
 
-on: [push]
+on:
+  push:
+      paths:
+        - 'latex/**'
 
 
 jobs:
