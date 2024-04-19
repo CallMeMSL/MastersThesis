@@ -2,9 +2,6 @@ name: Latex Content
 
 on: [push]
 
-defaults:
-    run:
-        working-directory: ./latex
 
 jobs:
   build-test:
@@ -12,7 +9,7 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v2
-
+      - run: cd latex
       - name: Generate PDF document
         uses: hspaans/latexmk-action@v1
         with:
