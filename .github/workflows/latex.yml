@@ -6,10 +6,13 @@ on: [push]
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    defaults:
+        run:
+            working-directory: ./latex
     steps:
       - name: Checkout Code
         uses: actions/checkout@v2
-      - run: cd latex
+        
       - name: Generate PDF document
         uses: hspaans/latexmk-action@v1
         with:
@@ -17,7 +20,7 @@ jobs:
           filename: my-thesis.tex
 
       - name: Upload PDF
-        uses: actions/upload-artifact@v4
+        uses: int128/upload-artifact-wiki-action@v1
+        id: pdf-artifact
         with:
-            name: pdf-artifact
             path: my-thesis.pdf
