@@ -6,13 +6,10 @@ on: [push]
 jobs:
   build-test:
     runs-on: ubuntu-latest
-    defaults:
-        run:
-            working-directory: ./latex
     steps:
       - name: Checkout Code
         uses: actions/checkout@v2
-
+      - run: mv latex/* .
       - name: Generate PDF document
         uses: hspaans/latexmk-action@v1
         with:
