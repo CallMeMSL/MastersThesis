@@ -4,7 +4,7 @@ on: [push]
 
 defaults:
     run:
-        working-directory: latex
+        working-directory: ./latex
 
 jobs:
   build-test:
@@ -17,4 +17,10 @@ jobs:
         uses: hspaans/latexmk-action@v1
         with:
           format: pdf
-          filename: latex/my-thesis.tex
+          filename: my-thesis.tex
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v4
+        with:
+            name: pdf-artifact
+            path: my-thesis.pdf
