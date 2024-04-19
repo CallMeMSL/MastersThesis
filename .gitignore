@@ -177,3 +177,6 @@ out
 *.run.xml
 *.synctex.gz
 *.toc
+
+.idea
+.vscode
