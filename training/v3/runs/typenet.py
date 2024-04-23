@@ -8,7 +8,7 @@ DATASET_DIR = Path('~/.data_typenet').expanduser()
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - TypeNet Tuning",
+    "experiment_name": "MT - TypeNet Bigger Dataset",
     "log_model": "all",
     "description": "Test Training with ray tuning",
 }
