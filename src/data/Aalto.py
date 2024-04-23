@@ -122,7 +122,8 @@ class AaltoDataLoaderVariant(Enum):
 class AaltoDataModule(LightningDataModule):
 
     def __init__(self, batch_size: int, seq_len: int, path: str | None = None, num_features: int = 5,
-                 num_workers=0, prefetch_factor=3, dataset_variant=None, dataloader_variant=None, preprocess_args=None):
+                 num_workers=0, prefetch_factor=3, dataset_implementation_variant=None,
+                 dataloader_implementation_variant=None, preprocess_args=None, **kwargs):
         super().__init__()
         self.train_df = None
         self.val_df = None
@@ -134,10 +135,24 @@ class AaltoDataModule(LightningDataModule):
         self.num_workers = num_workers
         self.prefetch_factor = prefetch_factor
         self.preprocess_args = preprocess_args
-        self.dataset_variant: AaltoDatasetVariant = dataset_variant \
-            if dataset_variant is not None else AaltoDatasetVariant.PYTHON
-        self.dataloader_variant: AaltoDataLoaderVariant = dataloader_variant \
-            if dataloader_variant is not None else AaltoDataLoaderVariant.PYTORCH
+
+        if isinstance(dataset_implementation_variant, str):
+            self.dataset_variant = AaltoDatasetVariant[dataset_implementation_variant]
+        elif isinstance(dataset_implementation_variant, AaltoDatasetVariant):
+            self.dataset_variant = dataset_implementation_variant
+        elif dataset_implementation_variant is None:
+            self.dataset_variant = AaltoDatasetVariant.PYTHON
+        else:
+            raise ValueError("invalid dataset_variant")
+
+        if isinstance(dataloader_implementation_variant, str):
+            self.dataloader_variant = AaltoDataLoaderVariant[dataloader_implementation_variant]
+        elif isinstance(dataloader_implementation_variant, AaltoDataLoaderVariant):
+            self.dataloader_variant = dataloader_implementation_variant
+        elif dataloader_implementation_variant is None:
+            self.dataloader_variant = AaltoDataLoaderVariant.PYTORCH
+        else:
+            raise ValueError("invalid dataloader_variant")
 
     def prepare_data(self) -> None:
         if self.preprocess_args is not None:
@@ -173,4 +188,3 @@ class AaltoDataModule(LightningDataModule):
     def test_dataloader(self) -> EVAL_DATALOADERS:
         return self.dataloader_variant.load_data_loader(self.test_df, self.batch_size, self.num_workers, False,
                                                         self.prefetch_factor)
-

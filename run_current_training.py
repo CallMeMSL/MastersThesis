@@ -1,7 +1,7 @@
 import sys
 
-from training.v2.defs import Config
-from training.v2.main import tune_model
+from training.v3.defs import Config
+from training.v3.main import tune_model
 
 if __name__ == '__main__':
     path = sys.argv[1]

@@ -1,7 +1,7 @@
 import pytorch_lightning as pl
 
-from src.datasets.Aalto import AaltoDataModule, AaltoDatasetVariant, AaltoDataLoaderVariant
-from src.modelZoo.lightning_wrapper import KeystrokeRecognitionLightningModel, ModelVariant
+from src.data.Aalto import AaltoDataModule, AaltoDatasetVariant, AaltoDataLoaderVariant
+from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel, ModelVariant
 
 BATCH_SIZE = 32
 
@@ -33,9 +33,9 @@ config = test_dataset_hyperparams | TypeNetLSTM_params | train_params
 # Rust
 #############################################
 
-aalto_data_module = AaltoDataModule(config["batch_size"], 30, None, 5,
-                                    dataset_variant=AaltoDatasetVariant.RUST,
-                                    dataloader_variant=AaltoDataLoaderVariant.RUST,
+aalto_data_module = AaltoDataModule(config["batch_size"], 30, "C:\\Users\\David\\MastersThesis\\src\\rust-libs\\tl-preprocessing\\.data", 5,
+                                    dataset_implementation_variant=AaltoDatasetVariant.RUST,
+                                    dataloader_implementation_variant=AaltoDataLoaderVariant.RUST,
                                     num_workers=5)
 model = KeystrokeRecognitionLightningModel(ModelVariant.TypeNetLSTM, **config)
 trainer = pl.Trainer(accelerator="auto",
@@ -43,7 +43,6 @@ trainer = pl.Trainer(accelerator="auto",
                      check_val_every_n_epoch=1,
                      max_epochs=config["num_epochs"])
 trainer.fit(model, aalto_data_module)
-
 
 # gc cleanup
 del aalto_data_module
@@ -54,9 +53,10 @@ del trainer
 # Python
 #############################################
 
-aalto_data_module = AaltoDataModule(config["batch_size"], 30, None, 5,
-                                    dataset_variant=AaltoDatasetVariant.PYTHON,
-                                    dataloader_variant=AaltoDataLoaderVariant.PYTORCH,
+aalto_data_module = AaltoDataModule(config["batch_size"], 30,
+                                    "C:\\Users\\David\\MastersThesis\\src\\rust-libs\\tl-preprocessing\\.data", 5,
+                                    dataset_implementation_variant=AaltoDatasetVariant.PYTHON,
+                                    dataloader_implementation_variant=AaltoDataLoaderVariant.PYTORCH,
                                     num_workers=0)
 model = KeystrokeRecognitionLightningModel(ModelVariant.TypeNetLSTM, **config)
 trainer = pl.Trainer(accelerator="auto",
