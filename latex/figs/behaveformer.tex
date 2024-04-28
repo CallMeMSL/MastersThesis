@@ -1,0 +1,52 @@
+
+\begin{tikzpicture}[
+    module/.style={draw, very thick, rounded corners, minimum width=15ex},
+    embmodule/.style={module, fill=red!20},
+    mhamodule/.style={module, fill=orange!20},
+    cmhamodule/.style={module, fill=green!20},
+    lnmodule/.style={module, fill=yellow!20},
+    ffnmodule/.style={module, fill=cyan!20},
+    arrow/.style={-stealth', thick, rounded corners},
+  ]
+  
+    \node[align=center] (inputemb) {Input\\Features};
+    \node[above=of inputemb, draw, thick, circle] (embplus) {$+$};
+    \node[left=of embplus, draw, thick, circle, inner sep=0pt,label={[align=center]left:Gaussian Range\\Encoding}] (pe) {\tikz \draw[scale=0.1] plot[domain=0.0:6.28] (\x,{sin(\x r)});};
+  
+    \node[above=of embplus, mhamodule, align=center] (mha) {Temporal Multi-Head\\Attention};
+    \node[right=of mha, cmhamodule, align=center] (cmha) {abc\\est};
+    \node[above=of mha, lnmodule, align=center] (addnorm1) {Add \& Norm};
+    \node[above=of addnorm1, ffnmodule, align=center] (ffn1) {Feed\\Forward};
+    \node[above=of ffn1, lnmodule, align=center] (addnorm2) {Add \& Norm};
+    \node[above=of addnorm2] (outputs) {Per-Step Embeddings};
+    \node[above=of outputs, ffnmodule, align=center] (ffn2) {Feed\\Forward};
+    \node[above=of ffn2, ffnmodule, align=center] (ffn3) {Feed\\Forward};
+    \node[above=of ffn3] (foutputs) {User Embedding};
+
+  
+    \coordinate (mharesidual) at ($(mha.south)!0.5!(embplus.north)$);
+    \coordinate (ffnresidual) at ($(ffn1.south)!0.5!(addnorm1.north)$);
+    \coordinate (mhafork) at ($(mha.south)!0.5!(mharesidual)$);
+    \coordinate[left=of addnorm1] (ln1residualleft);
+    \coordinate[left=of addnorm2] (ln2residualleft);
+  
+    \node[fit={(mha)(addnorm2)(mharesidual)(ln1residualleft)}, draw, ultra thick, rounded corners, label=left:Encoder $\mathrm{N\times}$] (encoder) {};
+    \node[fit={(ffn2)(ffn3)}, draw, ultra thick, rounded corners, label=left:Classifier] (classifier) {};
+
+    
+    \draw[arrow] (inputemb) -- (embplus);
+    \draw[arrow] (pe) -- (embplus);
+    \draw[arrow] (embplus) -- (mha);
+    \draw[arrow] (mha) -- (addnorm1);
+    \draw[arrow] (addnorm1) -- (ffn1);
+    \draw[arrow] (ffn1) -- (addnorm2);
+    \draw[arrow] (addnorm2) -- (outputs);
+    \draw[arrow] (outputs) -- (ffn2);
+    \draw[arrow] (ffn2) -- (ffn3);
+    \draw[arrow] (ffn3) -- (foutputs);
+  
+    \draw[arrow] (mharesidual)-|(ln1residualleft)--(addnorm1);
+    \draw[arrow] (ffnresidual)-|(ln2residualleft)--(addnorm2);
+    \draw[arrow] (mhafork)-|($(mha.south)!0.5!(mha.south west)$);
+    \draw[arrow] (mhafork)-|($(mha.south)!0.5!(mha.south east)$);
+\end{tikzpicture}

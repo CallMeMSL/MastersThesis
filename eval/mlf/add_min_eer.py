@@ -19,10 +19,8 @@ for experiment in tqdm(experiments):
         candidate = metrics[0]
         if best_run_metric is None:
             best_run_metric = candidate
-            print("doood")
         elif 0.01 < candidate.value < best_run_metric.value:
             best_run_metric = candidate
-            print("doood")
         run_id = run.info.run_id
         if run_id is not None:
             with mlflow.start_run(run_id=run_id) as finished_run:
