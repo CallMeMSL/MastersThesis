@@ -4,7 +4,7 @@ use pyo3::conversion::FromPyObjectBound;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
-use tl_preprocessing::preprocessing::transform_function::one_keycode_with_two_key_timings;
+use tl_preprocessing::preprocessing::transform_function::{one_keycode_with_three_key_timings, one_keycode_with_two_key_timings};
 use tl_preprocessing::{
     run_preprocessing_pipline as run_preprocessing_pipeline_rust, DataFrame,
     DatasetProperties as RustDatasetProperties, PolarsResult, PreprocessingProperties,
@@ -77,6 +77,7 @@ where
 {
     let transform_fn = match transform_fn {
         "one_keycode_with_two_key_timings" => one_keycode_with_two_key_timings,
+        "one_keycode_with_three_key_timings" => one_keycode_with_three_key_timings,
         f => {
             return Err(RustBindingError::new_err(format!(
                 "Unknown transform function: '{f}'"
@@ -127,7 +128,7 @@ fn extract_split_props(variant: &str, kwargs: &Bound<PyDict>) -> PyResult<SplitS
 /// - train_ratio: f64 (required if split_variant is "ByUser")
 /// - val_ratio: f64 (required if split_variant is "ByUser")
 /// - sample_seed: Option<u64> (optional if split_variant is "ByUser")
-/// transform_fn: str (required) either "one_keycode_with_two_key_timings"
+/// transform_fn: str (required) either "one_keycode_with_two_key_timings" or "one_keycode_with_three_key_timings"
 /// processed_dataset_path: str (required)
 /// train_path: str (required)
 /// val_path: str (required)
