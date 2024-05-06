@@ -58,9 +58,51 @@ pub fn one_keycode_with_two_key_timings(df: DataFrame) -> PolarsResult<DataFrame
     ])
 }
 
+pub fn one_keycode_with_three_key_timings(df: DataFrame) -> PolarsResult<DataFrame> {
+    let (user, test, sequence_len, features) = extract_dataset(df)?;
+    let start_time = *features.slice(s![1, 0]).into_scalar();
+    let timings = features
+        .slice(s![1.., ..])
+        .mapv(|v| (v - start_time) as f64 / 1000.0); // ms to s
+    let keycodes = features.slice(s![0, ..-2]).mapv(|v| v as f64 / 255.0); // normalize keycodes, remove last two
+
+    let fst_press = timings.slice(s![0, ..-2]);
+    let fst_release = timings.slice(s![1, ..-2]);
+    let snd_press = timings.slice(s![0, 1..-1]);
+    let snd_release = timings.slice(s![1, 1..-1]);
+    let trd_press = timings.slice(s![0, 2..]);
+    let trd_release = timings.slice(s![1, 2..]);
+
+    // figure 2 in https://arxiv.org/pdf/2307.11000
+    let hl = &fst_release - &fst_press;
+    let du_di = &snd_release - &fst_press;
+    let ud_di = &snd_press - &fst_release;
+    let dd_di = &snd_press - &fst_press;
+    let uu_di = &snd_release - &fst_release;
+    let du_tri = &trd_release - &fst_press;
+    let ud_tri = &trd_press - &fst_release;
+    let dd_tri = &trd_press - &fst_press;
+    let uu_tri = &trd_release - &fst_release;
+
+    let new_features =
+        stack![Axis(0), keycodes, hl, du_di, ud_di, dd_di, uu_di, du_tri, ud_tri, dd_tri, uu_tri]
+            .mapv(|v| v as f32)
+            .reversed_axes(); // [sequence_len, 10]
+
+    let mut buffer = Vec::new();
+    new_features.write_npy(&mut buffer).unwrap();
+
+    DataFrame::new(vec![
+        Series::new("user", &[user]),
+        Series::new("test", &[test]),
+        Series::new("sequence_len", &[sequence_len]),
+        Series::new("features", &[buffer]),
+    ])
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::preprocessing::transform_function::one_keycode_with_two_key_timings;
+    use crate::preprocessing::transform_function::{one_keycode_with_three_key_timings, one_keycode_with_two_key_timings};
     use ndarray::Array2;
     use ndarray_npy::ReadNpyExt;
     use polars::prelude::*;
@@ -89,7 +131,8 @@ mod tests {
             ])
             .collect()
             .unwrap();
-        let res_df = one_keycode_with_two_key_timings(df).unwrap();
+
+        let res_df = one_keycode_with_two_key_timings(df.clone()).unwrap();
         let array_data = res_df
             .column("features")
             .unwrap()
@@ -98,9 +141,21 @@ mod tests {
             .get(0)
             .unwrap();
         let array = Array2::<f32>::read_npy(array_data).unwrap();
-
         // file has 688 lines, first one is header and last one is only a b press
         // we have so many keystrokes' bec. we don't group by enrollment session
         assert_eq!(array.shape(), [688 - 2, 5]);
+
+
+        let res_df = one_keycode_with_three_key_timings(df).unwrap();
+        let array_data = res_df
+            .column("features")
+            .unwrap()
+            .binary()
+            .unwrap()
+            .get(0)
+            .unwrap();
+        let array = Array2::<f32>::read_npy(array_data).unwrap();
+        // one lost to header, 2 to encoding
+        assert_eq!(array.shape(), [688 - 3, 10]);
     }
 }

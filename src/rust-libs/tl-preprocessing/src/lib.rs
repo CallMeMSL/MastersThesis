@@ -151,6 +151,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore]
     fn test_pipeline() {
         let ds = DatasetProperties::RemoteUrl {
             url_source: "https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip",
