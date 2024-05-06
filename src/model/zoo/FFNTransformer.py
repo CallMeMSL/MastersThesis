@@ -32,7 +32,8 @@ class FFNTransformer(nn.Module):
             nn.Linear(num_features * seq_len, d_hid_ffn),
             nn.ReLU(),
             nn.Dropout(dropout),
-            nn.Linear(d_hid_ffn, output_dim)
+            nn.Linear(d_hid_ffn, output_dim),
+            nn.ReLU()
         )
 
     def forward(self, x):
