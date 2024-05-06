@@ -22,6 +22,7 @@ class FFNTransformer(nn.Module):
         super().__init__()
         self.seq_len = seq_len
         self.num_features = num_features
+        self.scaling_factor = math.sqrt(num_features)
         self.pos_encoder = PositionalEncoding1D(num_features)
         encoder_layer = nn.TransformerEncoderLayer(num_features, num_heads, d_hid_transformer, activation="relu",
                                                    dropout=dropout,
@@ -39,7 +40,7 @@ class FFNTransformer(nn.Module):
         :param x: Tensor of shape ``[batch_size, seq_len, embedding_dim]``
         :return: Tensor of shape ``[batch_size, output_dim]``
         """
-        x = x * math.sqrt(self.num_features)  # scaling for better gradient
+        x = x * self.scaling_factor  # scaling for better gradient
         x = x + self.pos_encoder(x)
         x = self.transformer_encoder(x)
         x = x.flatten(start_dim=1)
