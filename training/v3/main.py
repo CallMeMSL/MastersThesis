@@ -44,9 +44,10 @@ def start_train(config: dict, experiment_name: str):
 
     early_stopping = EarlyStopping(monitor="val_loss", patience=config["early_stopping_patience"], check_finite=True,
                                    mode="min")
+    train_loss_health = EarlyStopping(monitor="train_loss", patience=1000, check_finite=True, mode="min")
     save_models = ModelCheckpoint(monitor="val_eer", save_last=True, save_top_k=4, mode="min")
     metrics = {"loss": "val_loss", "eer": "val_eer"}
-    callbacks = [early_stopping, save_models, TuneReportCheckpointCallback(metrics, on="validation_end")]
+    callbacks = [early_stopping, save_models, train_loss_health, TuneReportCheckpointCallback(metrics, on="validation_end")]
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
                       min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], auto_lr_find=False)
