@@ -47,3 +47,13 @@ class FFNTransformer(nn.Module):
         x = x.flatten(start_dim=1)
         x = self.ffn(x)
         return x
+
+
+if __name__ == '__main__':
+    import torch
+
+    model = FFNTransformer(30, 5, 128, 5, 0.1, 3, 2048, 2048)
+    r = torch.rand(3, 30, 5)
+    print(r)
+    r = model(r)
+    print(r)
