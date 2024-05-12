@@ -4,7 +4,7 @@ from ray.tune import choice
 
 from src.model.lightning_wrapper import ModelVariant
 
-DATASET_DIR = Path('~/.data_typenet').expanduser()
+DATASET_DIR = Path("~/.data_typenet").expanduser()
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
@@ -17,12 +17,10 @@ preprocessing_args = {
     "url_source": "https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip",
     "download_location": str(DATASET_DIR / "Keystrokes.zip"),
     "extract_location": str(DATASET_DIR),
-
     "split_variant": "ByUser",
     "train_ratio": 0.8,
     "val_ratio": 0.1,
     "sample_seed": 42,
-
     "transform_fn": "one_keycode_with_two_key_timings",
     "processed_dataset_path": str(DATASET_DIR / "all.parquet"),
     "train_path": str(DATASET_DIR / "train.parquet"),
@@ -37,7 +35,7 @@ dataset_args = {
     "short_sequence_strategy": choice(["pad_zero", "drop"]),
     "dataset_implementation_variant": "RUST",
     "dataloader_implementation_variant": "RUST",
-    "path": str(DATASET_DIR)
+    "path": str(DATASET_DIR),
 }
 model_args = {
     "model_variant": ModelVariant.FFNTransformer,
@@ -54,6 +52,6 @@ train_args = {
     "min_epochs": 20,
     "max_epochs": 700,
     "early_stopping_patience": 20,
-    "precision": 32,
-    "matmul_precision": "medium"
+    "precision": "bf16",
+    "matmul_precision": "medium",
 }
