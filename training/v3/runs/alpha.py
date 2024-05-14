@@ -47,11 +47,12 @@ model_args = {
     "d_hid_ffn": choice([4096, 6144]),
 }
 train_args = {
-    "tune_runs": 10,
+    "tune_runs": 5,
+    "parallel_runs": 3,
     "lr": 0.0001,
     "min_epochs": 20,
     "max_epochs": 700,
-    "early_stopping_patience": 20,
+    "early_stopping_patience": 50,
     "precision": "bf16",
     "matmul_precision": "medium",
 }

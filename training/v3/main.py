@@ -47,7 +47,8 @@ def start_train(config: dict, experiment_name: str):
     train_loss_health = EarlyStopping(monitor="train_loss", patience=1000, check_finite=True, mode="min")
     save_models = ModelCheckpoint(monitor="val_eer", save_last=True, save_top_k=4, mode="min")
     metrics = {"loss": "val_loss", "eer": "val_eer"}
-    callbacks = [early_stopping, save_models, train_loss_health, TuneReportCheckpointCallback(metrics, on="validation_end")]
+    callbacks = [early_stopping, save_models, train_loss_health,
+                 TuneReportCheckpointCallback(metrics, on="validation_end")]
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
                       min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], auto_lr_find=False)
@@ -58,10 +59,12 @@ def tune_model(config: Config):
     manage_dataset_preprocessing(config.preprocessing_args)
     config_dict = config.config_dict
     num_samples = config_dict["tune_runs"]
+    parallel_runs = config_dict.get("parallel_runs", 1)
     del config_dict["tune_runs"]
+    del config_dict["parallel_runs"]
     trainable = tune.with_parameters(start_train, experiment_name=config_dict["experiment_name"])
     tuner = tune.Tuner(
-        tune.with_resources(trainable, resources={"cpu": cpu_count(), "gpu": 1}),
+        tune.with_resources(trainable, resources={"cpu": cpu_count() / parallel_runs, "gpu": 1 / parallel_runs}),
         tune_config=tune.TuneConfig(
             metric="loss",
             mode="min",
