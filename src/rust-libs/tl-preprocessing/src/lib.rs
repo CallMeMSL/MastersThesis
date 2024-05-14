@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use polars::prelude::{PolarsError};
+use polars::prelude::PolarsError;
 use reqwest::IntoUrl;
 
 use crate::preprocessing::split::split_dataset;

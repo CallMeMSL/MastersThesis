@@ -1,4 +1,5 @@
 use crossbeam_channel::{Receiver, Sender};
+use std::collections::VecDeque;
 use std::sync::Arc;
 use std::thread;
 
@@ -13,7 +14,7 @@ unsafe impl Send for ReadOnlyTensor {}
 unsafe impl Sync for ReadOnlyTensor {}
 
 struct IndexSampler {
-    index_batches: Vec<Vec<usize>>,
+    index_batches: VecDeque<Vec<usize>>,
     batch_size: usize,
     dataset_length: usize,
     is_random: bool,
@@ -23,7 +24,8 @@ struct IndexSampler {
 impl IndexSampler {
     pub fn new(dataset_length: usize, batch_size: usize, is_random: bool) -> Self {
         let rng = thread_rng();
-        let index_batches = Vec::new();
+        let num_unique_batches = (dataset_length as f32 / batch_size as f32).ceil() as usize;
+        let index_batches = VecDeque::with_capacity(num_unique_batches);
         let mut sampler = Self {
             index_batches,
             batch_size,
@@ -36,7 +38,7 @@ impl IndexSampler {
     }
 
     pub fn get_next_batch(&mut self) -> Vec<usize> {
-        let batch = self.index_batches.pop().unwrap();
+        let batch = self.index_batches.pop_front().unwrap();
         // we can unwrap above because of this check
         if self.index_batches.is_empty() {
             self.generate_new_batches();
@@ -45,7 +47,6 @@ impl IndexSampler {
     }
 
     fn generate_new_batches(&mut self) {
-        let mut index_batches = Vec::new();
         let mut indices: Vec<_> = (0..self.dataset_length).collect();
         if self.is_random {
             indices.shuffle(&mut self.rng);
@@ -60,9 +61,8 @@ impl IndexSampler {
                 batch.push(indices[i]);
                 i += 1;
             }
-            index_batches.push(batch);
+            self.index_batches.push_back(batch);
         }
-        self.index_batches = index_batches;
     }
 }
 
@@ -159,7 +159,7 @@ fn main_background_thread(
     }
     'training: loop {
         let batch = sampler.get_next_batch();
-        let chunk_size = batch.len() / num_workers;
+        let chunk_size = (batch.len() as f32 / num_workers as f32).ceil() as usize;
         for (i, sender) in index_senders.iter().enumerate() {
             let start = i * chunk_size;
             let end = start + chunk_size;
@@ -167,7 +167,7 @@ fn main_background_thread(
                 Some(slice) => slice.to_vec(),
                 None => batch[start..].to_vec(), // last worker might receive a smaller chunk
             };
-            if let Err(_) = sender.send(batch_slice) {
+            if sender.send(batch_slice).is_err() {
                 break 'training;
             };
         }
@@ -182,7 +182,7 @@ fn main_background_thread(
         let unpacked_tensor_parts = tensor_parts.into_iter().map(|t| t.0).collect::<Vec<_>>();
         let batch_tensor =
             Tensor::cat(&unpacked_tensor_parts, concat_dimension).to(Device::cuda_if_available());
-        if let Err(_) = iterator_sender.send(ReadOnlyTensor(batch_tensor)) {
+        if iterator_sender.send(ReadOnlyTensor(batch_tensor)).is_err() {
             break 'training;
         };
     }
@@ -194,11 +194,7 @@ fn worker_thread(
     index_receiver: Receiver<Vec<usize>>,
     tensor_sender: Sender<ReadOnlyTensor>,
 ) {
-    loop {
-        let indices = match index_receiver.recv() {
-            Ok(indices) => indices,
-            Err(_) => break,
-        };
+    while let Ok(indices) = index_receiver.recv() {
         let mut tensors = Vec::with_capacity(indices.len());
         for index in indices {
             let get_item_result = dataset.get_item(index);
@@ -216,7 +212,10 @@ fn worker_thread(
             tensors.push(chunk);
         }
         let batch_chunk_tensor = Tensor::cat(&tensors, concat_dimension);
-        if let Err(_) = tensor_sender.send(ReadOnlyTensor(batch_chunk_tensor)) {
+        if tensor_sender
+            .send(ReadOnlyTensor(batch_chunk_tensor))
+            .is_err()
+        {
             break;
         };
     }
@@ -226,17 +225,32 @@ fn worker_thread(
 mod tests {
     use std::sync::Arc;
 
-    use crate::dataloader::TlDataLoader;
+    use crate::dataloader::{IndexSampler, TlDataLoader};
     use crate::get_dataset;
+
+    #[test]
+    fn test_sampler() {
+        let data_len = 48;
+        let batch_size = 7;
+        let mut index_sampler = IndexSampler::new(data_len, batch_size, false);
+        let indices = index_sampler.get_next_batch();
+        assert_eq!(batch_size, indices.len());
+    }
 
     #[test]
     fn test_dataloader() {
         let dataset = Arc::new(get_dataset().unwrap());
-        let batch_size = 32;
+        let batch_size = 7;
+        let full_batches = dataset.get_len() / batch_size;
+        let d_len = dataset.get_len();
+        println!("d_len: {}", d_len);
+        println!("full b: {}", full_batches);
+        let remainder = dataset.get_len() % batch_size;
+        println!("rem b: {}", remainder);
         let num_workers = 3;
         let shuffle = false;
         let prefetch_factor = 2;
-        let dataloader = TlDataLoader::new(
+        let mut dataloader = TlDataLoader::new(
             dataset.clone(),
             batch_size,
             num_workers,
@@ -244,20 +258,15 @@ mod tests {
             prefetch_factor,
         )
         .unwrap();
-        let mut batches = Vec::new();
-        for batch in dataloader.take(5) {
-            batches.push(batch.0);
+        for _ in 0..full_batches {
+            let batch = dataloader.next().unwrap().0;
+            let bbb = batch.size();
+            println!("{:?}", bbb);
+            assert_eq!(batch_size as i64, batch.size()[1])
         }
-        assert_eq!(batches.len(), 5);
-        let actual_batch_size = dataset.get_len(); // 6 < 36
-        assert_eq!(
-            batches[0].size(),
-            vec![
-                3i64,
-                actual_batch_size as i64,
-                dataset.get_sequence_len(),
-                dataset.get_num_features() as i64
-            ]
-        );
+        if remainder != 0 {
+            let final_batch_piece = dataloader.next().unwrap().0;
+            assert_eq!(remainder as i64, final_batch_piece.size()[1])
+        }
     }
 }

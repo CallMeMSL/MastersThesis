@@ -43,15 +43,12 @@ where
     let dir = std::fs::read_dir(origin_folder)?;
     let keystroke_file_names = get_keystroke_file_names(dir).unwrap();
 
-    let result_schema = Arc::new(Schema::from_iter(
-        [
-            Field::new("user", DataType::UInt32),
-            Field::new("test", DataType::UInt32),
-            Field::new("sequence_len", DataType::UInt16),
-            Field::new("features", DataType::List(Box::from(DataType::Binary))),
-        ]
-        .into_iter(),
-    ));
+    let result_schema = Arc::new(Schema::from_iter([
+        Field::new("user", DataType::UInt32),
+        Field::new("test", DataType::UInt32),
+        Field::new("sequence_len", DataType::UInt16),
+        Field::new("features", DataType::List(Box::from(DataType::Binary))),
+    ]));
 
     // LazyFrame.apply needs a function with a static lifetime.
     // We use unsafe to achieve this with functions that are chosen at runtime
@@ -166,13 +163,13 @@ fn regex_cast(cap: &str) -> Result<Cow<str>, TLPError> {
 
 pub fn cast_scientific_notation_to_int(input: Option<&str>) -> Option<Cow<str>> {
     if let Some(input) = input {
-        if input.contains("e") {
-            let op = if input.contains("+") {
+        if input.contains('e') {
+            let op = if input.contains('+') {
                 std::ops::Mul::mul
             } else {
                 std::ops::Div::div
             };
-            let input = input.split("e").collect::<Vec<_>>();
+            let input = input.split('e').collect::<Vec<_>>();
             let mantissa = input[0];
             let exponent = &input[1][1..];
             let mantissa = mantissa.parse::<f64>().unwrap();

@@ -65,6 +65,7 @@ fn extract_dataset_props(
     }
 }
 
+#[allow(clippy::type_complexity)]
 fn extract_preprocessing_props<P>(
     transform_fn: &str,
     processed_dataset_path: P,
@@ -115,6 +116,7 @@ fn extract_split_props(variant: &str, kwargs: &Bound<PyDict>) -> PyResult<SplitS
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 #[pyfunction(signature = (dataset_variant, split_variant, transform_fn, processed_dataset_path, train_path, val_path, test_path, **kwargs))]
 /// Run the preprocessing pipeline
 /// params:

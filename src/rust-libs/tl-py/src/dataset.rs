@@ -61,7 +61,7 @@ impl TlRustDataset {
         self.inner.get_len()
     }
 
-    fn __getitem__<'p>(&self, index: usize, py: Python<'p>) -> PyResult<Py<PyAny>> {
+    fn __getitem__(&self, index: usize, py: Python<'_>) -> PyResult<Py<PyAny>> {
         let res = self
             .inner
             .get_item(index)

@@ -45,7 +45,7 @@ pub fn one_keycode_with_two_key_timings(df: DataFrame) -> PolarsResult<DataFrame
 
     let new_features = stack![Axis(0), keycodes, hl, il, pl, rl]
         .mapv(|v| v as f32)
-        .reversed_axes(); // [sequence_len, 5]
+        .reversed_axes(); // [sequence_len - 1, 5]
 
     let mut buffer = Vec::new();
     new_features.write_npy(&mut buffer).unwrap();
@@ -58,6 +58,8 @@ pub fn one_keycode_with_two_key_timings(df: DataFrame) -> PolarsResult<DataFrame
     ])
 }
 
+// https://github.com/rust-lang/rust-clippy/issues/5808
+#[allow(clippy::reversed_empty_ranges)]
 pub fn one_keycode_with_three_key_timings(df: DataFrame) -> PolarsResult<DataFrame> {
     let (user, test, sequence_len, features) = extract_dataset(df)?;
     let start_time = *features.slice(s![1, 0]).into_scalar();
@@ -87,7 +89,7 @@ pub fn one_keycode_with_three_key_timings(df: DataFrame) -> PolarsResult<DataFra
     let new_features =
         stack![Axis(0), keycodes, hl, du_di, ud_di, dd_di, uu_di, du_tri, ud_tri, dd_tri, uu_tri]
             .mapv(|v| v as f32)
-            .reversed_axes(); // [sequence_len, 10]
+            .reversed_axes(); // [sequence_len - 2, 10]
 
     let mut buffer = Vec::new();
     new_features.write_npy(&mut buffer).unwrap();

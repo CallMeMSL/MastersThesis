@@ -1,9 +1,10 @@
 use intmap::IntMap;
-use kdam::{tqdm, TqdmIterator};
+use kdam::{tqdm, TqdmParallelIterator};
 use ndarray::{Array2, Axis};
 use ndarray_npy::ReadNpyExt;
 use polars::prelude::*;
 use rand::Rng;
+use rayon::prelude::*;
 use tch::Tensor;
 
 use crate::slicer::Slicer;
@@ -59,7 +60,7 @@ impl TlDataset {
         let mut partitioned_df = IntMap::with_capacity(df.column("user")?.unique()?.len());
         for user_df in df
             .drop("features")?
-            .partition_by(&["user"], true)?
+            .partition_by(["user"], true)?
             .into_iter()
         {
             let uid = user_df.column("user")?.u32()?.get(0).unwrap().into();
@@ -102,6 +103,8 @@ impl TlDataset {
         let tensors = entries
             .binary()?
             .into_iter()
+            .collect::<Vec<_>>() // cant par iter over series
+            .into_par_iter()
             .tqdm_with_bar(tqdm!(desc = "Loading tensors"))
             .map(|entry| {
                 let blob = entry.unwrap();
@@ -118,14 +121,7 @@ impl TlDataset {
                 Ok(Tensor::try_from(array)?)
             })
             .collect::<Result<Vec<_>, TlDataloaderError>>()?;
-        /*        let mut tensors = Vec::with_capacity(arrays.len());
-        for arr in arrays {
-            // convert memory layout
-            let array = Array2::<f32>::from_shape_vec(arr.raw_dim(), arr.iter().cloned().collect())?;
-            let tensor = Tensor::try_from(array)?;
-            tensors.push(tensor);//.to_device(Device::cuda_if_available()));
-            pb.update(1)?;
-        }*/
+
         let slicer = if use_random_slice {
             Slicer::Random
         } else {
@@ -266,7 +262,6 @@ mod tests {
             HandleShortSequenceStrategy::PadZero,
         )
         .unwrap();
-        let res = ds.get_item_fit(0).unwrap();
         for i in 0..ds.get_len() {
             let res = ds.get_item_fit(i).unwrap();
             if let TlTensors::Fit {

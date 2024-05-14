@@ -97,8 +97,7 @@ mod tests {
         let val_ratio = 0.2;
         let sample_seed = Some(42);
         let lf =
-            LazyFrame::scan_parquet("../../../test_res/ut.parquet", Default::default()).unwrap();
-        let lf_items_count = lf.clone().collect().unwrap().height();
+            LazyFrame::scan_parquet("../tl-dataloader/test_res/ut.parquet", Default::default()).unwrap();
         let split_fn = split_by_user_ratio(train_ratio, val_ratio, sample_seed).unwrap();
         let SplitDataset { train, val, test } = split_fn(lf).unwrap();
         let train = train
