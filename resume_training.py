@@ -79,6 +79,7 @@ def get_run_id(client, experiment_name, run_name):
 
 
 def train_in_parallel(experiment, run_names_with_paths: list[tuple[str, Path]]):
+    print(run_names_with_paths)
     pool = Pool(ray_remote_args={"num_gpus": 1})
     pool.map(lambda x: start_train(x, experiment), run_names_with_paths)
 
