@@ -47,7 +47,6 @@ def start_train(run_name_with_path: dict, experiment_name: str):
                                    mode="min")
     train_loss_health = EarlyStopping(monitor="train_loss", patience=1000, check_finite=True, mode="min")
     save_models = ModelCheckpoint(monitor="val_eer", save_last=True, save_top_k=4, mode="min")
-    metrics = {"loss": "val_loss", "eer": "val_eer"}
     callbacks = [early_stopping, save_models, train_loss_health]
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
@@ -80,7 +79,7 @@ def get_run_id(client, experiment_name, run_name):
 
 def train_in_parallel(experiment, run_names_with_paths: list[tuple[str, Path]]):
     parallel_runs = len(paths)
-    pool = Pool(parallel_runs)
+    pool = Pool(parallel_runs, ray_remote_args={"num_gpus": 1})
     pool.map(lambda x: start_train(x, experiment), run_names_with_paths)
 
 
