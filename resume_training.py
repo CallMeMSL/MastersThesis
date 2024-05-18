@@ -59,7 +59,7 @@ def download_last_checkpoint(experiment_name: str, run_name: str, tracking_uri: 
     client = mlflow.tracking.MlflowClient()
     experiment_id = client.get_experiment_by_name(experiment_name).experiment_id
     runs = client.search_runs([experiment_id])
-    fitting_runs = [run.info.run_name == run_name for run in runs]
+    fitting_runs = [run for run in runs if run.info.run_name == run_name]
     num_fitting_runs = len(fitting_runs)
     if num_fitting_runs != 1:
         print(f"Found {num_fitting_runs} fitting runs for run {run_name} in experiment {experiment_name}.")
