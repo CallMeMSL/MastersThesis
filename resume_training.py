@@ -1,6 +1,6 @@
 import shutil
 import sys
-from multiprocessing import cpu_count
+from multiprocessing import Pool
 from pathlib import Path
 
 import mlflow
@@ -8,7 +8,6 @@ import torch
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
-from ray.util.multiprocessing import Pool
 from tl_py import run_preprocessing_pipeline
 
 from src.data.Aalto import AaltoDataModule
@@ -79,10 +78,8 @@ def get_run_id(client, experiment_name, run_name):
 
 
 def train_in_parallel(experiment, run_names_with_paths: list[tuple[str, Path]]):
-    run_names_with_paths = list(run_names_with_paths)
-    print(run_names_with_paths)
-    pool = Pool(ray_remote_args={"num_gpus": 1})
-    pool.map(lambda x: start_train(x, experiment), run_names_with_paths)
+    with Pool(len(run_names_with_paths)) as pool:
+        pool.map(lambda x: start_train(x, experiment), run_names_with_paths)
 
 
 if __name__ == '__main__':
