@@ -85,7 +85,7 @@ def tune_model(experiment, run_names_with_paths: list[(str, Path)]):
             trial_dirname_creator=lambda x: "".join(RandomWord().random_words(4))
         ),
         run_config=train.RunConfig(),
-        param_space=tune.choice(run_names_with_paths),
+        param_space={"run_names_with_paths": tune.choice(run_names_with_paths)},
     )
     results = tuner.fit()
     res_conf = results.get_best_result().config
