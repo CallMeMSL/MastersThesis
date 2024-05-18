@@ -1,6 +1,5 @@
 import shutil
 import sys
-from multiprocessing import Pool
 from pathlib import Path
 
 import mlflow
@@ -8,6 +7,7 @@ import torch
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
+from ray.util.multiprocessing import Pool
 from tl_py import run_preprocessing_pipeline
 
 from src.data.Aalto import AaltoDataModule
