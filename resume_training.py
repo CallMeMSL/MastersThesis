@@ -80,7 +80,7 @@ def get_run_id(client, experiment_name, run_name):
 
 def train_in_parallel(experiment, run_names_with_paths: list[tuple[str, Path]]):
     parallel_runs = len(paths)
-    pool = Pool(parallel_runs, ray_remote_args={"num_cpus": cpu_count() / parallel_runs, "num_gpus": 1 / parallel_runs})
+    pool = Pool(ray_remote_args={"num_cpus": cpu_count() / parallel_runs, "num_gpus": 1 / parallel_runs})
     pool.map(lambda x: start_train(x, experiment), run_names_with_paths)
 
 
