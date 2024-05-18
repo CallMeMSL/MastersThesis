@@ -93,4 +93,4 @@ if __name__ == '__main__':
     run_names = sys.argv[2:]
 
     paths = [download_last_checkpoint(e_name, run_name, tui) for run_name in run_names]
-    train_in_parallel(e_name, zip(run_names, paths))
+    train_in_parallel(e_name, list(zip(run_names, paths)))
