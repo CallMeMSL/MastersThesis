@@ -1,5 +1,6 @@
 import shutil
 import sys
+from multiprocessing import cpu_count
 from pathlib import Path
 
 import mlflow
@@ -79,7 +80,7 @@ def get_run_id(client, experiment_name, run_name):
 
 def train_in_parallel(experiment, run_names_with_paths: list[tuple[str, Path]]):
     parallel_runs = len(paths)
-    pool = Pool(parallel_runs, ray_remote_args={"num_gpus": 1})
+    pool = Pool(parallel_runs, ray_remote_args={"cpu": cpu_count() / parallel_runs, "gpu": 1 / parallel_runs})
     pool.map(lambda x: start_train(x, experiment), run_names_with_paths)
 
 
