@@ -29,7 +29,8 @@ def manage_dataset_preprocessing(config: dict):
     run_preprocessing_pipeline(**config)
 
 
-def start_train(run_name_with_path: (str, Path), experiment_name: str):
+def start_train(run_name_with_path: dict, experiment_name: str):
+    run_name_with_path: tuple[str, Path] = run_name_with_path["run_name_with_path"]
     ckpt_path = str(run_name_with_path[1].expanduser())
     model = KeystrokeRecognitionLightningModel.load_from_checkpoint(ckpt_path)
     config = model.hparams
@@ -73,7 +74,7 @@ def download_last_checkpoint(experiment_name: str, run_name: str, tracking_uri: 
     return Path(artifacts_path) / "last.ckpt"
 
 
-def tune_model(experiment, run_names_with_paths: list[(str, Path)]):
+def tune_model(experiment, run_names_with_paths: list[tuple[str, Path]]):
     parallel_runs = len(paths)
     trainable = tune.with_parameters(start_train, experiment_name=experiment)
     tuner = tune.Tuner(
@@ -85,7 +86,7 @@ def tune_model(experiment, run_names_with_paths: list[(str, Path)]):
             trial_dirname_creator=lambda x: "".join(RandomWord().random_words(4))
         ),
         run_config=train.RunConfig(),
-        param_space={"run_names_with_paths": tune.choice(run_names_with_paths)},
+        param_space={"run_names_with_path": tune.choice(run_names_with_paths)},
     )
     results = tuner.fit()
     res_conf = results.get_best_result().config
