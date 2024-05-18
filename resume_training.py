@@ -29,7 +29,7 @@ def manage_dataset_preprocessing(config: dict):
     run_preprocessing_pipeline(**config)
 
 
-def start_train(experiment_name: str, run_name_with_path: (str, Path)):
+def start_train(run_name_with_path: (str, Path), experiment_name: str):
     ckpt_path = str(run_name_with_path[1].expanduser())
     model = KeystrokeRecognitionLightningModel.load_from_checkpoint(ckpt_path)
     config = model.hparams
