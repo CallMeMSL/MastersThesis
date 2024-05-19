@@ -87,7 +87,7 @@ def train_in_parallel(experiment, run_names_with_paths: list[tuple[str, Path]]):
                   "num_cpus": cpu_count() / parallel_runs,
                   "num_gpus": 1 / parallel_runs
               }) as pool:
-        pool.map(lambda x: start_train(x, experiment), run_names_with_paths)
+        pool.map(lambda x: start_train(x, experiment), run_names_with_paths, chunksize=1)
 
 
 if __name__ == '__main__':
