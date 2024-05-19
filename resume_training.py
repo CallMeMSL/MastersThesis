@@ -1,8 +1,10 @@
 import shutil
 import sys
+from multiprocessing import cpu_count
 from pathlib import Path
 
 import mlflow
+import ray
 import torch
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
@@ -98,4 +100,5 @@ if __name__ == '__main__':
     run_names = sys.argv[2:]
 
     paths = [download_last_checkpoint(e_name, run_name, tui) for run_name in run_names]
+    ray.init(num_cpus=cpu_count(), num_gpus=1)
     train_in_parallel(e_name, list(zip(run_names, paths)))
