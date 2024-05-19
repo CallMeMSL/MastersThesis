@@ -37,6 +37,7 @@ def start_train(run_name_with_path: dict, experiment_name: str):
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
     client = mlflow.tracking.MlflowClient("https://mlflow.infra.deepsign.de")
     run_id = get_run_id(client, experiment_name, run_name)
+    mlflow.start_run(run_id) # update run status to running
     logger = MLFlowLogger(experiment_name=experiment_name,
                           tracking_uri="https://mlflow.infra.deepsign.de",
                           run_name=run_name,
