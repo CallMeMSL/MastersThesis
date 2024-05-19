@@ -76,7 +76,7 @@ def get_run_id(client, experiment_name, run_name):
     if num_fitting_runs != 1:
         print(f"Found {num_fitting_runs} fitting runs for run {run_name} in experiment {experiment_name}.")
         sys.exit(1)
-    run_id = runs[0].info.run_id
+    run_id = fitting_runs[0].info.run_id
     return run_id
 
 
