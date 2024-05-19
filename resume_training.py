@@ -1,15 +1,12 @@
 import shutil
 import sys
-from multiprocessing import cpu_count
 from pathlib import Path
 
 import mlflow
-import ray
 import torch
 from pytorch_lightning import Trainer
 from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
-from ray.util.multiprocessing import Pool
 from tl_py import run_preprocessing_pipeline
 
 from src.data.Aalto import AaltoDataModule
@@ -28,9 +25,8 @@ def manage_dataset_preprocessing(config: dict):
     run_preprocessing_pipeline(**config)
 
 
-def start_train(run_name_with_path: dict, experiment_name: str):
-    ckpt_path = str(run_name_with_path[1].expanduser())
-    run_name = run_name_with_path[0]
+def start_train(run_name: str, path: Path, experiment_name: str):
+    ckpt_path = str(path.expanduser())
     model = KeystrokeRecognitionLightningModel.load_from_checkpoint(ckpt_path)
     config = model.hparams
     if "matmul_precision" in config:
@@ -80,15 +76,6 @@ def get_run_id(client, experiment_name, run_name):
     return run_id
 
 
-def train_in_parallel(experiment, run_names_with_paths: list[tuple[str, Path]]):
-    parallel_runs = len(run_names_with_paths)
-    with Pool(parallel_runs,
-              ray_remote_args={
-                  "num_cpus": cpu_count() / parallel_runs,
-                  "num_gpus": 1 / parallel_runs
-              }) as pool:
-        pool.map(lambda x: start_train(x, experiment), run_names_with_paths, chunksize=1)
-
 
 if __name__ == '__main__':
     tui = "https://mlflow.infra.deepsign.de"
@@ -98,8 +85,7 @@ if __name__ == '__main__':
 
     mlflow.set_tracking_uri(tui)
     e_name = sys.argv[1]
-    run_names = sys.argv[2:]
+    r_name = sys.argv[2]
 
-    ray.init(num_cpus=cpu_count(), num_gpus=1)
-    paths = [download_last_checkpoint(e_name, run_name, tui) for run_name in run_names]
-    train_in_parallel(e_name, list(zip(run_names, paths)))
+    p = download_last_checkpoint(e_name, r_name, tui)
+    start_train(r_name, p, e_name)
