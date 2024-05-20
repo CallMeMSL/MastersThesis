@@ -3,17 +3,17 @@ from typing import Any
 
 import torch
 import torch.nn.functional as F
-from pytorch_lightning import LightningModule
 from lightning.pytorch.utilities.types import STEP_OUTPUT
+from pytorch_lightning import LightningModule
 from torch import nn, Tensor
 
-from src.util import approximate_eer
-
-from src.model.zoo.TypeNet import TypeNet
-from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
-from src.model.zoo.GaussianTransformer import GaussianTransformer
-from src.model.zoo.FFNTransformer import FFNTransformer
+from src.model.zoo.DualAttentionTransformer import DualAttentionTransformer
 from src.model.zoo.FFNGaussian import GaussianFFNTransformer
+from src.model.zoo.FFNTransformer import FFNTransformer
+from src.model.zoo.GaussianTransformer import GaussianTransformer
+from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
+from src.model.zoo.TypeNet import TypeNet
+from src.util import approximate_eer
 
 
 class ModelVariant(Enum):
@@ -23,6 +23,7 @@ class ModelVariant(Enum):
     GaussianTransformer = GaussianTransformer
     FFNTransformer = FFNTransformer
     GaussianFFNTransformer = GaussianFFNTransformer
+    DualAttentionTransformer = DualAttentionTransformer
 
 
 class KeystrokeRecognitionLightningModel(LightningModule):

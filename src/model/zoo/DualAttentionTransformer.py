@@ -60,20 +60,20 @@ class TransformerDualAttentionEncoder(nn.Module):
 
 class DualAttentionTransformer(nn.Module):
 
-    def __init__(self, num_layer, num_features, k, temporal_heads, channel_heads, seq_len, out_dim,
+    def __init__(self, num_layers, num_features, k, temporal_heads, channel_heads, seq_len, output_dim,
                  d_hid_ffn=250, ffn_dropout=.1, inner_dropout=.1):
         super(DualAttentionTransformer, self).__init__()
 
         self.pos_encoding = GaussianPositionalEncoding(k, num_features, seq_len)
 
-        self.encoder = TransformerDualAttentionEncoder(num_features, temporal_heads, channel_heads, seq_len, num_layer,
+        self.encoder = TransformerDualAttentionEncoder(num_features, temporal_heads, channel_heads, seq_len, num_layers,
                                                        inner_dropout)
 
         self.ffn = nn.Sequential(
             nn.Linear(seq_len * num_features, d_hid_ffn),
             nn.ReLU(),
             nn.Dropout(ffn_dropout),
-            nn.Linear(d_hid_ffn, out_dim),
+            nn.Linear(d_hid_ffn, output_dim),
             nn.ReLU()
         )
 
