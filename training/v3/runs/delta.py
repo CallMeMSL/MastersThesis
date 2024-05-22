@@ -8,9 +8,9 @@ DATASET_DIR = Path("~/.data_behaveformer").expanduser()
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - Alpha Model",
+    "experiment_name": "MT - Delta Model",
     "log_model": "all",
-    "description": "Transformer without any improvements",
+    "description": "Triplets, GER, Vanilla Transformer",
 }
 preprocessing_args = {
     "dataset_variant": "RemoteUrl",
@@ -30,7 +30,7 @@ preprocessing_args = {
 dataset_args = {
     "batch_size": choice([128, 256, 512]),
     "seq_len": 30,
-    "num_features": 5,
+    "num_features": 10,
     "num_workers": 6,
     "short_sequence_strategy": choice(["pad_zero", "drop"]),
     "dataset_implementation_variant": "RUST",

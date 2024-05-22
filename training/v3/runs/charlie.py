@@ -30,7 +30,7 @@ preprocessing_args = {
 dataset_args = {
     "batch_size": choice([128, 256, 512]),
     "seq_len": 30,
-    "num_features": 5,
+    "num_features": 10,
     "num_workers": 6,
     "short_sequence_strategy": choice(["pad_zero", "drop"]),
     "dataset_implementation_variant": "RUST",
