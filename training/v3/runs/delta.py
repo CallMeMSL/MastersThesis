@@ -1,0 +1,59 @@
+from pathlib import Path
+
+from ray.tune import choice
+
+from src.model.lightning_wrapper import ModelVariant
+
+DATASET_DIR = Path("~/.data_behaveformer").expanduser()
+
+mlflow_args = {
+    "tracking_uri": "https://mlflow.infra.deepsign.de",
+    "experiment_name": "MT - Alpha Model",
+    "log_model": "all",
+    "description": "Transformer without any improvements",
+}
+preprocessing_args = {
+    "dataset_variant": "RemoteUrl",
+    "url_source": "https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip",
+    "download_location": str(DATASET_DIR / "Keystrokes.zip"),
+    "extract_location": str(DATASET_DIR),
+    "split_variant": "ByUser",
+    "train_ratio": 0.8,
+    "val_ratio": 0.1,
+    "sample_seed": 42,
+    "transform_fn": "one_keycode_with_three_key_timings",
+    "processed_dataset_path": str(DATASET_DIR / "all.parquet"),
+    "train_path": str(DATASET_DIR / "train.parquet"),
+    "val_path": str(DATASET_DIR / "val.parquet"),
+    "test_path": str(DATASET_DIR / "test.parquet"),
+}
+dataset_args = {
+    "batch_size": choice([128, 256, 512]),
+    "seq_len": 30,
+    "num_features": 5,
+    "num_workers": 6,
+    "short_sequence_strategy": choice(["pad_zero", "drop"]),
+    "dataset_implementation_variant": "RUST",
+    "dataloader_implementation_variant": "RUST",
+    "path": str(DATASET_DIR),
+}
+model_args = {
+    "model_variant": ModelVariant.GaussianFFNTransformer,
+    "output_dim": 128,
+    "num_heads": choice([1, 5]),
+    "dropout": choice([0.1, 0.3]),
+    "num_layers": choice([3, 5]),
+    "k": choice([20, 25, 30]),
+    "d_hid_transformer": choice([2048, 4096]),
+    "d_hid_ffn": choice([1024, 4096]),
+}
+train_args = {
+    "tune_runs": 5,
+    "parallel_runs": 5,
+    "lr": 0.0001,
+    "min_epochs": 20,
+    "max_epochs": 700,
+    "early_stopping_patience": 50,
+    "precision": "bf16",
+    "matmul_precision": "medium",
+}

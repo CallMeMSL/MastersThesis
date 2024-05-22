@@ -20,7 +20,6 @@ class GaussianTransformer(nn.Module):
         self.linear = nn.Linear(num_features, output_dim)
 
     def forward(self, x):
-        x = x * math.sqrt(self.num_features)  # scaling for better gradient
         x = x + self.pos_encoder(x)
         x = self.transformer_encoder(x)
         x = self.linear(x)

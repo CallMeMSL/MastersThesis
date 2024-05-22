@@ -38,7 +38,7 @@ dataset_args = {
     "path": str(DATASET_DIR),
 }
 model_args = {
-    "model_variant": ModelVariant.DualAttentionTransformer,
+    "model_variant": ModelVariant.DualAttentionTransformerVanillaEncoding,
     "num_layers": choice([1, 2, 3]),
     "temporal_heads": choice([1, 5]),
     "channel_heads": choice([1, dataset_args["seq_len"]]),

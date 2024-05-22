@@ -7,7 +7,7 @@ from src.model.positional_encoding.Gaussian import GaussianPositionalEncoding
 
 class GaussianFFNTransformer(nn.Module):
 
-    def __init__(self, seq_len, num_features, output_dim, num_heads, dropout, num_layers, K, d_hid_transformer=2048,
+    def __init__(self, seq_len, num_features, output_dim, num_heads, dropout, num_layers, k, d_hid_transformer=2048,
                  d_hid_ffn: int = 2048,
                  **kwargs):
         """
@@ -25,7 +25,7 @@ class GaussianFFNTransformer(nn.Module):
         super().__init__()
         self.seq_len = seq_len
         self.num_features = num_features
-        self.pos_encoder = GaussianPositionalEncoding(K, num_features, seq_len)
+        self.pos_encoder = GaussianPositionalEncoding(k, num_features, seq_len)
         encoder_layer = nn.TransformerEncoderLayer(num_features, num_heads, d_hid_transformer, activation="relu",
                                                    dropout=dropout,
                                                    batch_first=True)
