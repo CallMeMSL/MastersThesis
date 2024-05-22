@@ -1,4 +1,7 @@
+import math
+
 import torch
+from positional_encodings.torch_encodings import PositionalEncoding1D
 from torch import nn
 
 from src.model.positional_encoding.Gaussian import GaussianPositionalEncoding
@@ -85,7 +88,36 @@ class DualAttentionTransformer(nn.Module):
         return x
 
 
+class DualAttentionTransformerVanillaEncoding(nn.Module):
+
+    def __init__(self, num_layers, num_features, temporal_heads, channel_heads, seq_len, output_dim,
+                 d_hid_ffn=250, ffn_dropout=.1, inner_dropout=.1, **kwargs):
+        super(DualAttentionTransformerVanillaEncoding, self).__init__()
+
+        self.scaling_factor = math.sqrt(num_features)
+        self.pos_encoding = PositionalEncoding1D(num_features)
+
+        self.encoder = TransformerDualAttentionEncoder(num_features, temporal_heads, channel_heads, seq_len, num_layers,
+                                                       inner_dropout)
+
+        self.ffn = nn.Sequential(
+            nn.Linear(seq_len * num_features, d_hid_ffn),
+            nn.ReLU(),
+            nn.Dropout(ffn_dropout),
+            nn.Linear(d_hid_ffn, output_dim),
+            nn.ReLU()
+        )
+
+    def forward(self, x):
+        x = x * self.scaling_factor
+        x = self.pos_encoding(x)
+        x = self.encoder(x)
+        x = torch.flatten(x, start_dim=1)
+        x = self.ffn(x)
+        return x
+
+
 if __name__ == '__main__':
-    model = DualAttentionTransformer(2, 5, 20, 5, 5, 30, 128).cuda()
+    model = DualAttentionTransformerVanillaEncoding(2, 5,  5, 5, 30, 128).cuda()
     r = torch.rand(3, 30, 5).cuda()
     print(model(r).shape)

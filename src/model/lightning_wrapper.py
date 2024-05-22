@@ -7,7 +7,7 @@ from lightning.pytorch.utilities.types import STEP_OUTPUT
 from pytorch_lightning import LightningModule
 from torch import nn, Tensor
 
-from src.model.zoo.DualAttentionTransformer import DualAttentionTransformer
+from src.model.zoo.DualAttentionTransformer import DualAttentionTransformer, DualAttentionTransformerVanillaEncoding
 from src.model.zoo.FFNGaussian import GaussianFFNTransformer
 from src.model.zoo.FFNTransformer import FFNTransformer
 from src.model.zoo.GaussianTransformer import GaussianTransformer
@@ -24,6 +24,7 @@ class ModelVariant(Enum):
     FFNTransformer = FFNTransformer
     GaussianFFNTransformer = GaussianFFNTransformer
     DualAttentionTransformer = DualAttentionTransformer
+    DualAttentionTransformerVanillaEncoding = DualAttentionTransformerVanillaEncoding
 
 
 class KeystrokeRecognitionLightningModel(LightningModule):
