@@ -30,7 +30,7 @@ pub fn one_keycode_with_two_key_timings(df: DataFrame) -> PolarsResult<DataFrame
     let timings = features
         .slice(s![1.., ..])
         .mapv(|v| (v - start_time) as f64 / 1000.0); // ms to s
-    let keycodes = features.slice(s![0, ..-1]).mapv(|v| v as f64 / 255.0); // normalize keycodes, remove last one
+    let keycodes = features.slice(s![0, ..-1]).mapv(|v| v as f64 / 256.0); // normalize keycodes, remove last one
 
     let a_press = timings.slice(s![0, ..-1]);
     let a_release = timings.slice(s![1, ..-1]);
@@ -53,7 +53,7 @@ pub fn one_keycode_with_two_key_timings(df: DataFrame) -> PolarsResult<DataFrame
     DataFrame::new(vec![
         Series::new("user", &[user]),
         Series::new("test", &[test]),
-        Series::new("sequence_len", &[sequence_len]),
+        Series::new("sequence_len", &[sequence_len - 1]),
         Series::new("features", &[buffer]),
     ])
 }
@@ -66,7 +66,7 @@ pub fn one_keycode_with_three_key_timings(df: DataFrame) -> PolarsResult<DataFra
     let timings = features
         .slice(s![1.., ..])
         .mapv(|v| (v - start_time) as f64 / 1000.0); // ms to s
-    let keycodes = features.slice(s![0, ..-2]).mapv(|v| v as f64 / 255.0); // normalize keycodes, remove last two
+    let keycodes = features.slice(s![0, ..-2]).mapv(|v| v as f64 / 256.0); // normalize keycodes, remove last two
 
     let fst_press = timings.slice(s![0, ..-2]);
     let fst_release = timings.slice(s![1, ..-2]);
@@ -97,7 +97,7 @@ pub fn one_keycode_with_three_key_timings(df: DataFrame) -> PolarsResult<DataFra
     DataFrame::new(vec![
         Series::new("user", &[user]),
         Series::new("test", &[test]),
-        Series::new("sequence_len", &[sequence_len]),
+        Series::new("sequence_len", &[sequence_len - 2]),
         Series::new("features", &[buffer]),
     ])
 }
