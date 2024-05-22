@@ -49,7 +49,7 @@ model_args = {
 }
 train_args = {
     "tune_runs": 5,
-    "parallel_runs": 5,
+    "parallel_runs": 2,
     "lr": 0.0001,
     "min_epochs": 20,
     "max_epochs": 700,

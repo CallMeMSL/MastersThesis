@@ -2,8 +2,6 @@ import shutil
 import sys
 from multiprocessing import cpu_count
 from pathlib import Path
-import random
-from time import sleep
 
 import mlflow
 import torch
@@ -12,8 +10,8 @@ from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
 from pytorch_lightning.loggers import MLFlowLogger
 from ray import tune, train
 from ray.tune.integration.pytorch_lightning import TuneReportCheckpointCallback
-from wonderwords import RandomWord
 from tl_py import run_preprocessing_pipeline
+from wonderwords import RandomWord
 
 from src.data.Aalto import AaltoDataModule
 from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel
@@ -36,8 +34,6 @@ def start_train(config: dict, experiment_name: str):
     name = "".join([w.capitalize() for w in RandomWord().random_words(4)])
     if "matmul_precision" in config:
         torch.set_float32_matmul_precision(config["matmul_precision"])
-    random_timeout = random.randint(1, 300)
-    sleep(random_timeout)
     dataset = AaltoDataModule(**config)
     model = KeystrokeRecognitionLightningModel(**config)
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
