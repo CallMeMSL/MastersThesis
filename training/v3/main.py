@@ -2,6 +2,8 @@ import shutil
 import sys
 from multiprocessing import cpu_count
 from pathlib import Path
+import random
+from time import sleep
 
 import mlflow
 import torch
@@ -34,8 +36,10 @@ def start_train(config: dict, experiment_name: str):
     name = "".join([w.capitalize() for w in RandomWord().random_words(4)])
     if "matmul_precision" in config:
         torch.set_float32_matmul_precision(config["matmul_precision"])
-    model = KeystrokeRecognitionLightningModel(**config)
+    random_timeout = random.randint(1, 300)
+    sleep(random_timeout)
     dataset = AaltoDataModule(**config)
+    model = KeystrokeRecognitionLightningModel(**config)
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
     logger = MLFlowLogger(experiment_name=experiment_name,
                           tracking_uri="https://mlflow.infra.deepsign.de",
