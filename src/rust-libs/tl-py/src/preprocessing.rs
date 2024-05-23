@@ -109,7 +109,17 @@ fn extract_split_props(variant: &str, kwargs: &Bound<PyDict>) -> PyResult<SplitS
                 val_ratio,
                 sample_seed,
             })
-        }
+        },
+        "ByEnrollmentSession" => {
+            let train_ratio = get_extract_checked(kwargs, "train_ratio")?;
+            let val_ratio = get_extract_checked(kwargs, "val_ratio")?;
+            let sample_seed = get_extract_checked(kwargs, "sample_seed").ok();
+            Ok(SplitStrategy::ByEnrollmentSession {
+                train_ratio,
+                val_ratio,
+                sample_seed,
+            })
+        },
         _ => Err(RustBindingError::new_err(format!(
             "Invalid Split Property Variant: '{variant}'"
         ))),
@@ -126,10 +136,10 @@ fn extract_split_props(variant: &str, kwargs: &Bound<PyDict>) -> PyResult<SplitS
 /// - extract_location: str (required if dataset_variant is "ZipFile" or "RemoteUrl")
 /// - url_source: str (required if dataset_variant is "RemoteUrl")
 /// - download_location: str (required if dataset_variant is "RemoteUrl")
-/// split_variant: str (required) either "ByUser"
-/// - train_ratio: f64 (required if split_variant is "ByUser")
-/// - val_ratio: f64 (required if split_variant is "ByUser")
-/// - sample_seed: Option<u64> (optional if split_variant is "ByUser")
+/// split_variant: str (required) either "ByUser" or "ByEnrollmentSession"
+/// - train_ratio: f64 (required if split_variant is "ByUser" or "ByEnrollmentSession")
+/// - val_ratio: f64 (required if split_variant is "ByUser" or "ByEnrollmentSession")
+/// - sample_seed: Option<u64> (optional if split_variant is "ByUser" or "ByEnrollmentSession")
 /// transform_fn: str (required) either "one_keycode_with_two_key_timings" or "one_keycode_with_three_key_timings"
 /// processed_dataset_path: str (required)
 /// train_path: str (required)

@@ -4,7 +4,7 @@ use polars::prelude::PolarsError;
 use reqwest::IntoUrl;
 
 use crate::preprocessing::split::split_dataset;
-use crate::preprocessing::{file_op, preprocess_dataset};
+use crate::preprocessing::{file_op, preprocess_dataset, split};
 
 pub use polars::prelude::{DataFrame, PolarsResult};
 
@@ -74,7 +74,11 @@ pub enum SplitStrategy {
         val_ratio: f32,
         sample_seed: Option<u64>,
     },
-    ByEnrollmentSession,
+    ByEnrollmentSession {
+        train_ratio: f32,
+        val_ratio: f32,
+        sample_seed: Option<u64>,
+    },
 }
 
 pub fn run_preprocessing_pipline<P, U, F>(
@@ -131,10 +135,12 @@ where
             train_ratio,
             val_ratio,
             sample_seed,
-        } => preprocessing::split::split_by_user_ratio(train_ratio, val_ratio, sample_seed)?,
-        SplitStrategy::ByEnrollmentSession => {
-            return Err(TLPError::SplitError("Not implemented yet".into()))
-        }
+        } => split::split_by_user_ratio(train_ratio, val_ratio, sample_seed)?,
+        SplitStrategy::ByEnrollmentSession {
+            train_ratio,
+            val_ratio,
+            sample_seed,
+        } => split::split_by_enrollment_session(train_ratio, val_ratio, sample_seed)?,
     };
     split_dataset(
         &processed_dataset_path,

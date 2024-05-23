@@ -1,7 +1,9 @@
-use crate::TripletLossPreprocessingError;
-use polars::prelude::*;
 use std::fs::OpenOptions;
 use std::path::Path;
+
+use polars::prelude::*;
+
+use crate::TripletLossPreprocessingError;
 
 pub struct SplitDataset {
     pub train: LazyFrame,
@@ -87,6 +89,61 @@ pub fn split_by_user_ratio(
     }))
 }
 
+pub fn split_by_enrollment_session(
+    train_ratio: f32,
+    val_ratio: f32,
+    sample_seed: Option<u64>,
+) -> Result<SplitFunction, TripletLossPreprocessingError> {
+    if train_ratio + val_ratio > 1.0 {
+        return Err(TripletLossPreprocessingError::SplitError(
+            "Ratios can't add up to more than 1".into(),
+        ));
+    }
+    let val_remaining_ratio = val_ratio / (1.0 - train_ratio);
+    let test_ratio = 1.0 - train_ratio - val_ratio;
+    let test_remaining_ratio = test_ratio / (1.0 - train_ratio);
+    let sample_frac = sample_seed.map(|s| (s, Series::new("sample_frac", [1.0])));
+    Ok(Box::new(move |lf: LazyFrame| {
+        let mut df = lf.collect()?;
+        if let Some((seed, series)) = &sample_frac {
+            df = df.sample_frac(series, false, true, Some(*seed))?
+        }
+        let mut train_data = Vec::with_capacity((df.height() as f32 * train_ratio).ceil() as usize);
+        let mut val_data = Vec::with_capacity((df.height() as f32 * val_ratio).ceil() as usize);
+        let mut test_data = Vec::with_capacity((df.height() as f32 * test_ratio).ceil() as usize);
+        for user_df in df.partition_by(["user"], true)?.into_iter() {
+            train_data.push(
+                user_df
+                    .head(Some((user_df.height() as f32 * train_ratio).ceil() as usize))
+                    .lazy(),
+            );
+            let val_train = user_df.tail(Some(
+                (user_df.height() as f32 * (1.0 - train_ratio)).floor() as usize,
+            ));
+            val_data.push(
+                val_train
+                    .head(Some(
+                        (val_train.height() as f32 * val_remaining_ratio).ceil() as usize,
+                    ))
+                    .lazy(),
+            );
+            test_data.push(
+                val_train
+                    .tail(Some(
+                        (val_train.height() as f32 * test_remaining_ratio).floor() as usize,
+                    ))
+                    .lazy(),
+            )
+        }
+
+        let train = concat(train_data, Default::default())?;
+        let val = concat(val_data, Default::default())?;
+        let test = concat(test_data, Default::default())?;
+
+        Ok::<SplitDataset, TripletLossPreprocessingError>(SplitDataset { train, val, test })
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -97,7 +154,8 @@ mod tests {
         let val_ratio = 0.2;
         let sample_seed = Some(42);
         let lf =
-            LazyFrame::scan_parquet("../tl-dataloader/test_res/ut.parquet", Default::default()).unwrap();
+            LazyFrame::scan_parquet("../tl-dataloader/test_res/ut.parquet", Default::default())
+                .unwrap();
         let split_fn = split_by_user_ratio(train_ratio, val_ratio, sample_seed).unwrap();
         let SplitDataset { train, val, test } = split_fn(lf).unwrap();
         let train = train
@@ -119,5 +177,48 @@ mod tests {
         let val_count = val.height();
         let test_count = test.height();
         assert_eq!(train_count, val_count + test_count);
+    }
+
+    fn check_not_in(df: DataFrame, l: u32) {
+        df.lazy()
+            .with_column(lit(l).is_in(col("test")).alias("a"))
+            .select(&[col("a")])
+            .collect()
+            .unwrap()
+            .column("a")
+            .unwrap()
+            .bool()
+            .unwrap()
+            .for_each(|b| assert!(!b.unwrap()));
+    }
+
+    #[test]
+    fn test_split_by_enrollment_session() {
+        let train_ratio = 0.6;
+        let val_ratio = 0.2;
+        let sample_seed = Some(42);
+        let lf =
+            LazyFrame::scan_parquet("../tl-dataloader/test_res/ut.parquet", Default::default())
+                .unwrap();
+        let split_fn = split_by_enrollment_session(train_ratio, val_ratio, sample_seed).unwrap();
+        let SplitDataset { train, val, test } = split_fn(lf).unwrap();
+        let train = train.collect().unwrap();
+        let val = val.collect().unwrap();
+        let test = test.collect().unwrap();
+        for value in train.column("test").unwrap().u32().unwrap() {
+            let value = value.unwrap();
+            check_not_in(val.clone(), value);
+            check_not_in(test.clone(), value);
+        }
+        for value in val.column("test").unwrap().u32().unwrap() {
+            let value = value.unwrap();
+            check_not_in(train.clone(), value);
+            check_not_in(test.clone(), value);
+        }
+        for value in test.column("test").unwrap().u32().unwrap() {
+            let value = value.unwrap();
+            check_not_in(train.clone(), value);
+            check_not_in(val.clone(), value);
+        }
     }
 }

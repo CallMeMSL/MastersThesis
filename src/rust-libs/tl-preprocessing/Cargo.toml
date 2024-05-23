@@ -20,7 +20,8 @@ features = [
     "ndarray",
     "strings",
     "random",
-    "semi_anti_join"
+    "semi_anti_join",
+    "is_in"
 ]
 
 [dependencies]
