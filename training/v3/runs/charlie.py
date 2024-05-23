@@ -45,7 +45,7 @@ model_args = {
     "output_dim": 128,
     "ffn_dropout": choice([0.1, 0.3]),
     "transformer_dropout": choice([0.1, 0.3]),
-    "d_hid_ffn": choice([264, 1024, 4096]),
+    "d_hid_ffn": choice([1024, 4096]),
 }
 train_args = {
     "tune_runs": 5,

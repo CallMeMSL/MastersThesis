@@ -94,7 +94,6 @@ class DualAttentionTransformerVanillaEncoding(nn.Module):
                  d_hid_ffn=250, ffn_dropout=.1, inner_dropout=.1, **kwargs):
         super(DualAttentionTransformerVanillaEncoding, self).__init__()
 
-        self.scaling_factor = math.sqrt(num_features)
         self.pos_encoding = PositionalEncoding1D(num_features)
 
         self.encoder = TransformerDualAttentionEncoder(num_features, temporal_heads, channel_heads, seq_len, num_layers,
@@ -109,7 +108,6 @@ class DualAttentionTransformerVanillaEncoding(nn.Module):
         )
 
     def forward(self, x):
-        x = x * self.scaling_factor
         x = self.pos_encoding(x)
         x = self.encoder(x)
         x = torch.flatten(x, start_dim=1)
