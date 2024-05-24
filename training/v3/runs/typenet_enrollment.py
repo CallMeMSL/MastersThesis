@@ -8,9 +8,9 @@ DATASET_DIR = Path('~/.data_typenet_enroll').expanduser()
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - TypeNet Bigger Dataset",
+    "experiment_name": "MT - TypeNet Enrollment",
     "log_model": "all",
-    "description": "Test Training with ray tuning",
+    "description": "Enrollment split with bigger dataset",
 }
 preprocessing_args = {
     "dataset_variant": "RemoteUrl",
@@ -34,6 +34,7 @@ dataset_args = {
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 6,
+    "short_sequence_strategy": "pad_zero",
     "dataset_implementation_variant": "RUST",
     "dataloader_implementation_variant": "RUST",
     "path": str(DATASET_DIR)
