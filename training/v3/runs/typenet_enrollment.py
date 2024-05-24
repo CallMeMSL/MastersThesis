@@ -46,7 +46,7 @@ model_args = {
     "output_dim": 128,
 }
 train_args = {
-    "tune_runs": 10,
+    "tune_runs": 5,
     "parallel_runs": 3,
     "lr": 0.0001,
     "min_epochs": 20,
