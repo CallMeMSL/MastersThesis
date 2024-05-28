@@ -16,9 +16,9 @@ fn main() {
         val_path: ".data/val.parquet",
         test_path: ".data/test.parquet",
     };
-    let split = SplitStrategy::ByUser {
-        train_ratio: 0.8,
-        val_ratio: 0.1,
+    let split = SplitStrategy::ByEnrollmentSession {
+        train_ratio: 0.66,
+        val_ratio: 0.13,
         sample_seed: None,
     };
     run_preprocessing_pipline(ds, processing, split).unwrap();

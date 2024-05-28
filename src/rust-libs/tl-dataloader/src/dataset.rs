@@ -64,6 +64,9 @@ impl TlDataset {
             .into_iter()
         {
             let uid = user_df.column("user")?.u32()?.get(0).unwrap().into();
+            if is_fit && user_df.height() < 2 {
+                return Err(TlDataloaderError::InsufficientDataError(uid));
+            }
             let mut entries = Vec::with_capacity(user_df.height());
             for i in 0..user_df.height() {
                 entries.insert(

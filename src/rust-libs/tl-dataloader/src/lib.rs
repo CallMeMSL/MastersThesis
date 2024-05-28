@@ -30,6 +30,8 @@ pub enum TlDataloaderError {
     ReadNpyError(#[from] ndarray_npy::ReadNpyError),
     #[error("Couldn't build array by shape")]
     BuildArrayError(#[from] ndarray::ShapeError),
+    #[error("no sufficient data for user {0}")]
+    InsufficientDataError(u64)
 }
 
 pub struct ArrayIndexTestIdPair {
