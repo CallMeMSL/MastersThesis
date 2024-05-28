@@ -20,7 +20,7 @@ preprocessing_args = {
 
     "split_variant": "ByEnrollmentSession",
     "train_ratio": 0.66,
-    "val_ratio": 0.14,
+    "val_ratio": 0.20,
     "sample_seed": 42,
 
     "transform_fn": "one_keycode_with_two_key_timings",
