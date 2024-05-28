@@ -19,8 +19,8 @@ preprocessing_args = {
     "extract_location": str(DATASET_DIR),
 
     "split_variant": "ByEnrollmentSession",
-    "train_ratio": 0.8,
-    "val_ratio": 0.1,
+    "train_ratio": 0.66,
+    "val_ratio": 0.14,
     "sample_seed": 42,
 
     "transform_fn": "one_keycode_with_two_key_timings",
