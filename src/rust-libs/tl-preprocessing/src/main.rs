@@ -18,7 +18,7 @@ fn main() {
     };
     let split = SplitStrategy::ByEnrollmentSession {
         train_ratio: 0.66,
-        val_ratio: 0.13,
+        val_ratio: 0.18,
         sample_seed: None,
     };
     run_preprocessing_pipline(ds, processing, split).unwrap();

@@ -112,28 +112,20 @@ pub fn split_by_enrollment_session(
         let mut val_data = Vec::with_capacity((df.height() as f32 * val_ratio).ceil() as usize);
         let mut test_data = Vec::with_capacity((df.height() as f32 * test_ratio).ceil() as usize);
         for user_df in df.partition_by(["user"], true)?.into_iter() {
-            train_data.push(
-                user_df
-                    .head(Some((user_df.height() as f32 * train_ratio).ceil() as usize))
-                    .lazy(),
-            );
             let val_train = user_df.tail(Some(
                 (user_df.height() as f32 * (1.0 - train_ratio)).floor() as usize,
             ));
-            val_data.push(
-                val_train
-                    .head(Some(
-                        (val_train.height() as f32 * val_remaining_ratio).ceil() as usize,
-                    ))
-                    .lazy(),
-            );
-            test_data.push(
-                val_train
-                    .tail(Some(
-                        (val_train.height() as f32 * test_remaining_ratio).floor() as usize,
-                    ))
-                    .lazy(),
-            )
+            let train_chunk =
+                user_df.head(Some((user_df.height() as f32 * train_ratio).ceil() as usize));
+            let val_chunk = val_train.head(Some(
+                (val_train.height() as f32 * val_remaining_ratio).ceil() as usize,
+            ));
+            let test_chunk = val_train.tail(Some(
+                (val_train.height() as f32 * test_remaining_ratio).floor() as usize,
+            ));
+            train_data.push(train_chunk.lazy());
+            val_data.push(val_chunk.lazy());
+            test_data.push(test_chunk.lazy());
         }
 
         let train = concat(train_data, Default::default())?;
@@ -194,8 +186,8 @@ mod tests {
 
     #[test]
     fn test_split_by_enrollment_session() {
-        let train_ratio = 0.6;
-        let val_ratio = 0.2;
+        let train_ratio = 0.66;
+        let val_ratio = 0.18;
         let sample_seed = Some(42);
         let lf =
             LazyFrame::scan_parquet("../tl-dataloader/test_res/ut.parquet", Default::default())
