@@ -108,4 +108,10 @@ class KeystrokeRecognitionLightningModel(LightningModule):
         scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode='min',
                                                                factor=self.lr_reduction_factor,
                                                                patience=self.lr_reduction_patience, verbose=True)
-        return [opt], [scheduler]
+        return {
+            'optimizer': opt,
+            'lr_scheduler': {
+                'scheduler': scheduler,
+                'monitor': 'val_loss',
+            }
+        }
