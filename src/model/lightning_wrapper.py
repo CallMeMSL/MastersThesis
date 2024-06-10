@@ -1,6 +1,7 @@
 from enum import Enum
 from typing import Any
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 from lightning.pytorch.utilities.types import STEP_OUTPUT
@@ -29,7 +30,8 @@ class ModelVariant(Enum):
 
 class KeystrokeRecognitionLightningModel(LightningModule):
 
-    def __init__(self, model_variant: ModelVariant | str | nn.Module, lr=.001, margin=1, **kwargs: Any):
+    def __init__(self, model_variant: ModelVariant | str | nn.Module, lr=.001, margin=1, custom_optimizer=None,
+                 lr_reduction_factor=0.3, lr_reduction_patience=10, **kwargs: Any):
         super().__init__()
         self.save_hyperparameters()
 
@@ -43,13 +45,23 @@ class KeystrokeRecognitionLightningModel(LightningModule):
             raise ValueError("model_variant must be either ModelVariant, str or nn.Module")
 
         self.lr = lr
+        self.custom_optimizer = custom_optimizer if custom_optimizer is not None else torch.optim.Adam
         self.loss = nn.TripletMarginLoss(margin=margin)
+        self.min_val_eer = 1
+
+        self.lr_reduction_factor = lr_reduction_factor
+        self.lr_reduction_patience = lr_reduction_patience
 
         self._eer_impostor_scores = []
         self._eer_genuine_scores = []
 
     def forward(self, x, *args: Any, **kwargs: Any) -> Tensor:  # passing x is necessary, rest depends on model
         return self.model(x, *args, **kwargs)
+
+    def on_train_start(self) -> None:
+        model_parameters = filter(lambda p: p.requires_grad, self.model.parameters())
+        params = sum([np.prod(p.size()) for p in model_parameters])
+        self.log("trainable_params", params)
 
     def training_step(self, batch, batch_idx, **kwargs: Any) -> STEP_OUTPUT:
         # batch_dim = [3, batch_size, sequence_length, feature_dim]
@@ -84,9 +96,16 @@ class KeystrokeRecognitionLightningModel(LightningModule):
 
         eer = approximate_eer(all_genuine_dist, all_impostor_dist)
         self.log("val_eer", eer)
+        if 0.0001 < eer < self.min_val_eer:
+            self.min_val_eer = eer
+            self.log("min_val_eer", eer)
 
         self._eer_genuine_scores.clear()
         self._eer_impostor_scores.clear()
 
     def configure_optimizers(self) -> Any:
-        return torch.optim.Adam(self.parameters(), lr=self.lr)
+        opt = self.custom_optimizer(self.parameters(), lr=self.lr)
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode='min',
+                                                               factor=self.lr_reduction_factor,
+                                                               patience=self.lr_reduction_patience, verbose=True)
+        return [opt], [scheduler]
