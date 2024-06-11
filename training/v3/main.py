@@ -6,7 +6,7 @@ from pathlib import Path
 import mlflow
 import torch
 from pytorch_lightning import Trainer
-from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint
+from pytorch_lightning.callbacks import EarlyStopping, ModelCheckpoint, LearningRateMonitor
 from pytorch_lightning.loggers import MLFlowLogger
 from ray import tune, train
 from ray.tune.integration.pytorch_lightning import TuneReportCheckpointCallback
@@ -47,7 +47,8 @@ def start_train(config: dict, experiment_name: str):
     train_loss_health = EarlyStopping(monitor="train_loss", patience=1000, check_finite=True, mode="min")
     save_models = ModelCheckpoint(monitor="val_eer", save_last=True, save_top_k=4, mode="min")
     metrics = {"loss": "val_loss", "eer": "val_eer"}
-    callbacks = [early_stopping, save_models, train_loss_health,
+    lr_monitor = LearningRateMonitor(logging_interval='step')
+    callbacks = [early_stopping, save_models, train_loss_health, lr_monitor,
                  TuneReportCheckpointCallback(metrics, on="validation_end")]
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
