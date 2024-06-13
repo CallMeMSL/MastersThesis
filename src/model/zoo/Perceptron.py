@@ -8,8 +8,8 @@ class MLP(nn.Module):
     def __init__(self, seq_len, num_features, output_dim, initial_dimension_growth=2, block_dimension_growth=.8,
                  block_sizes=[7, 5, 3], dropout=.1, **kwargs):
         super().__init__()
-        input_size = seq_len * num_features
-        current_dim_size = input_size * initial_dimension_growth
+        input_size = int(seq_len * num_features)
+        current_dim_size = int(input_size * initial_dimension_growth)
         self.input_layer = nn.Linear(input_size, current_dim_size)
         self.blocks = []
         self.norms = []

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from ray.tune import choice, uniform, quniform
+from ray.tune import choice, quniform
 
 from src.model.lightning_wrapper import ModelVariant
 
