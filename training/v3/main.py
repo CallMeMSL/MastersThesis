@@ -52,7 +52,8 @@ def start_train(config: dict, experiment_name: str):
                  TuneReportCheckpointCallback(metrics, on="validation_end")]
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
-                      min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], auto_lr_find=False)
+                      min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], max_time=config.get("max_time"),
+                      auto_lr_find=False)
     trainer.fit(model, dataset)
 
 

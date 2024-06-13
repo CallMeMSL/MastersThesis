@@ -18,3 +18,5 @@ httpx~=0.25.2
 maturin~=1.4.0
 positional-encodings[pytorch]~=6.0.3
 wonderwords~=2.2.0
+
+seaborn~=0.13.2

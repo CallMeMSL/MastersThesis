@@ -12,6 +12,7 @@ from src.model.zoo.DualAttentionTransformer import DualAttentionTransformer, Dua
 from src.model.zoo.FFNGaussian import GaussianFFNTransformer
 from src.model.zoo.FFNTransformer import FFNTransformer
 from src.model.zoo.GaussianTransformer import GaussianTransformer
+from src.model.zoo.Perceptron import MLP
 from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
 from src.model.zoo.TypeNet import TypeNet
 from src.util import approximate_eer
@@ -26,6 +27,7 @@ class ModelVariant(Enum):
     GaussianFFNTransformer = GaussianFFNTransformer
     DualAttentionTransformer = DualAttentionTransformer
     DualAttentionTransformerVanillaEncoding = DualAttentionTransformerVanillaEncoding
+    MLP = MLP
 
 
 class KeystrokeRecognitionLightningModel(LightningModule):
