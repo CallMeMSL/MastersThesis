@@ -11,8 +11,9 @@ class MLP(nn.Module):
         input_size = int(seq_len * num_features)
         current_dim_size = int(input_size * initial_dimension_growth)
         self.input_layer = nn.Linear(input_size, current_dim_size)
-        self.blocks = []
-        self.norms = []
+        dim_fit_layers = []
+        block_remains = []
+        norms = []
         self.dp = dropout
         for block_size in block_sizes:
             new_dim = int(current_dim_size * block_dimension_growth)
@@ -23,15 +24,21 @@ class MLP(nn.Module):
                 nn.ReLU())
                 for _ in range(block_size - 1)],
                                          nn.Dropout(self.dp))
-            self.blocks.append((dim_fit_layer, block_remain))
-            self.norms.append(nn.LayerNorm(current_dim_size))
+            dim_fit_layers.append(dim_fit_layer)
+            block_remains.append(block_remain)
+            norms.append(nn.LayerNorm(current_dim_size))
+        self.dim_fit_layers = nn.ModuleList(dim_fit_layers)
+        self.block_remains = nn.ModuleList(block_remains)
+        self.norms = nn.ModuleList(norms)
         self.final_layer = nn.Linear(current_dim_size, output_dim)
 
     def forward(self, x):
         x = torch.flatten(x, start_dim=1)
         x = self.input_layer(x)
         x = F.relu(x)
-        for (dim_fit_layer, block_remain), norm in zip(self.blocks, self.norms):
+        for (_, dim_fit_layer), (_, block_remain), (_, norm) in zip(enumerate(self.dim_fit_layers),
+                                                                    enumerate(self.block_remains),
+                                                                    enumerate(self.norms)):
             x = dim_fit_layer(x)
             skip = x
             x = block_remain(x)
@@ -46,8 +53,8 @@ class MLP(nn.Module):
 if __name__ == '__main__':
     seq_l = 30
     d = 5
-    rand_x = torch.rand((64, seq_l, d))
-    model = MLP(seq_l, d, 128)
+    rand_x = torch.rand((64, seq_l, d)).cuda()
+    model = MLP(seq_l, d, 128).cuda()
     out = model(rand_x)
     print(out)
     print(out.shape)
