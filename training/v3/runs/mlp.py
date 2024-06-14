@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from ray.tune import choice, quniform
+from torch.optim import RAdam
 
 from src.model.lightning_wrapper import ModelVariant
 
@@ -50,11 +51,13 @@ model_args = {
     ]),
 }
 train_args = {
+    "custom_optimizer": RAdam,
     "tune_runs": 10,
     "parallel_runs": 5,
-    "lr": 0.0001,
+    "lr": 0.01,
     "min_epochs": 20,
     "max_epochs": 700,
+    "max_time": {"hours": 20},
     "early_stopping_patience": 50,
     "precision": "bf16",
     "matmul_precision": "medium",
