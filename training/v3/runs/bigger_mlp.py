@@ -43,7 +43,7 @@ model_args = {
     "output_dim": 128,
     "initial_dimension_growth": quniform(2.0, 5.0, 1.0),
     "block_dimension_growth": quniform(.6, .8, .1),
-    "transformer_dropout": .1,
+    "dropout": choice(.1, .3),
     "block_sizes": choice([
         [12, 10, 8, 6],
         [20, 10],
@@ -53,7 +53,7 @@ train_args = {
     "custom_optimizer": RAdam,
     "tune_runs": 10,
     "parallel_runs": 5,
-    "lr": 0.01,
+    "lr": 0.001,
     "min_epochs": 20,
     "max_epochs": 700,
     "max_time": {"hours": 20},
