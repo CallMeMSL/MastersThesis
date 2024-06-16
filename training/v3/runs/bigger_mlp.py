@@ -43,7 +43,7 @@ model_args = {
     "output_dim": 128,
     "initial_dimension_growth": quniform(2.0, 5.0, 1.0),
     "block_dimension_growth": quniform(.6, .8, .1),
-    "dropout": choice(.1, .3),
+    "dropout": choice([.1, .3]),
     "block_sizes": choice([
         [12, 10, 8, 6],
         [20, 10],
