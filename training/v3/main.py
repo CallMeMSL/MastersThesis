@@ -73,7 +73,9 @@ def tune_model(config: Config):
             num_samples=num_samples,
             trial_dirname_creator=lambda x: "".join(RandomWord().random_words(4))
         ),
-        run_config=train.RunConfig(),
+        run_config=train.RunConfig(
+            checkpoint_config=train.CheckpointConfig(checkpoint_frequency=0)
+        ),
         param_space=config_dict,
     )
     results = tuner.fit()
