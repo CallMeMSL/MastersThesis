@@ -43,7 +43,7 @@ model_args = {
     "model_variant": ModelVariant.ResNet,
     "output_dim": 128,
     "bottleneck": Bottleneck,
-    "layers": choice([
+    "block": choice([
         [2, 2, 2, 2],
         [3, 4, 6, 3]
     ])
