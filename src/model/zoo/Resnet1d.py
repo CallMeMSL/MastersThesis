@@ -136,7 +136,7 @@ class ResNet1d(nn.Module):
             block: Type[Union[BasicBlock, Bottleneck]],
             layers: List[int],
             num_features: int,
-            num_classes: int = 1000,
+            output_dim: int = 1000,
             zero_init_residual: bool = False,
             groups: int = 1,
             width_per_group: int = 64,
@@ -171,7 +171,7 @@ class ResNet1d(nn.Module):
         self.layer3 = self._make_layer(block, 256, layers[2], stride=2, dilate=replace_stride_with_dilation[1])
         self.layer4 = self._make_layer(block, 512, layers[3], stride=2, dilate=replace_stride_with_dilation[2])
         self.avgpool = nn.AdaptiveAvgPool1d(1)
-        self.fc = nn.Linear(512 * block.expansion, num_classes)
+        self.fc = nn.Linear(512 * block.expansion, output_dim)
 
         for m in self.modules():
             if isinstance(m, nn.Conv1d):
@@ -251,7 +251,7 @@ class ResNet1d(nn.Module):
 
 
 if __name__ == "__main__":
-    model = ResNet1d(Bottleneck, [3, 4, 6, 3], num_features=5, num_classes=128)
+    model = ResNet1d(Bottleneck, [3, 4, 23, 3], num_features=5, output_dim=128)
     t = torch.randn(64, 30, 5)
     y = model(t)
     print(y.shape)
