@@ -142,6 +142,7 @@ class ResNet1d(nn.Module):
             width_per_group: int = 64,
             replace_stride_with_dilation: Optional[List[bool]] = None,
             norm_layer: Optional[Callable[..., nn.Module]] = None,
+            **kwargs
     ) -> None:
         super().__init__()
         if norm_layer is None:
