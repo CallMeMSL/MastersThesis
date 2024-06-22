@@ -43,7 +43,7 @@ def start_train(config: dict, experiment_name: str):
                           log_model=config["log_model"])
 
     early_stopping = EarlyStopping(monitor="val_loss", patience=config["early_stopping_patience"], check_finite=True,
-                                   mode="min")
+                                   strict=False, mode="min")
     train_loss_health = EarlyStopping(monitor="train_loss", patience=1000, check_finite=True, mode="min")
     save_models = ModelCheckpoint(monitor="val_eer", save_last=True, save_top_k=4, mode="min")
     metrics = {"loss": "val_loss", "eer": "val_eer"}
