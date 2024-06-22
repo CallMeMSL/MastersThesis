@@ -51,7 +51,7 @@ model_args = {
 train_args = {
     "custom_optimizer": RAdam,
     "tune_runs": 10,
-    "parallel_runs": 5,
+    "parallel_runs": 3,
     "lr": 0.01,
     "min_epochs": 20,
     "max_epochs": 700,
