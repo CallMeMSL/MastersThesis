@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from ray.tune import choice
-from torch.optim import RAdam
+from torch.optim import RAdam, Adam
 
 from src.model.lightning_wrapper import ModelVariant
 from src.model.zoo.Resnet1d import Bottleneck
@@ -49,9 +49,9 @@ model_args = {
     ])
 }
 train_args = {
-    "custom_optimizer": RAdam,
+    "custom_optimizer": Adam,
     "tune_runs": 10,
-    "parallel_runs": 3,
+    "parallel_runs": 1,
     "lr": 0.01,
     "min_epochs": 20,
     "max_epochs": 700,
