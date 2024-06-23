@@ -251,8 +251,45 @@ class ResNet1d(nn.Module):
         return self._forward_impl(x)
 
 
+class FFNResNet(nn.Module):
+
+    def __init__(
+            self,
+            block: Type[Union[BasicBlock, Bottleneck]],
+            layers: List[int],
+            num_features: int,
+            output_dim: int = 128,
+            zero_init_residual: bool = False,
+            groups: int = 1,
+            width_per_group: int = 64,
+            replace_stride_with_dilation: Optional[List[bool]] = None,
+            norm_layer: Optional[Callable[..., nn.Module]] = None,
+            connection_dim: int = 1000,
+            ffn_hid_dim: int = 1500,
+            ffn_dropout: float = 0.2,
+            **kwargs
+    ) -> None:
+        super().__init__()
+
+        self.resnet = ResNet1d(block, layers, num_features, connection_dim, zero_init_residual, groups, width_per_group,
+                               replace_stride_with_dilation, norm_layer)
+
+        self.ffn = nn.Sequential(
+            nn.Linear(connection_dim, ffn_hid_dim),
+            nn.ReLU(),
+            nn.Dropout(ffn_dropout),
+            nn.Linear(ffn_hid_dim, output_dim),
+            nn.ReLU()
+        )
+
+    def forward(self, x: Tensor) -> Tensor:
+        x = self.resnet(x)
+        x = self.ffn(x)
+        return x
+
+
 if __name__ == "__main__":
-    model = ResNet1d(Bottleneck, [3, 4, 23, 3], num_features=5, output_dim=128)
+    model = FFNResNet(Bottleneck, [3, 4, 23, 3], num_features=5, output_dim=128)
     t = torch.randn(64, 30, 5)
     y = model(t)
     print(y.shape)
