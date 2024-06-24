@@ -52,7 +52,7 @@ train_args = {
     "custom_optimizer": RAdam,
     "tune_runs": 10,
     "parallel_runs": 3,
-    "lr": 0.01,
+    "lr": 0.0001,
     "min_epochs": 10,
     "max_epochs": 700,
     "max_time": {"hours": 20},
