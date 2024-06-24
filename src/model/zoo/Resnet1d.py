@@ -279,7 +279,6 @@ class FFNResNet(nn.Module):
             nn.ReLU(),
             nn.Dropout(ffn_dropout),
             nn.Linear(ffn_hid_dim, output_dim),
-            nn.ReLU()
         )
 
     def forward(self, x: Tensor) -> Tensor:
