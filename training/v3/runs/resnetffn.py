@@ -44,8 +44,9 @@ model_args = {
     "output_dim": 128,
     "block": Bottleneck,
     "layers": choice([
-        [2, 2, 2, 2],
-        [3, 4, 6, 3]
+        # [2, 2, 2, 2],
+        # [3, 4, 6, 3]
+        [5, 5]
     ]),
     "connection_dim": choice([1000, 1500, 2000]),
     "ffn_hid_dim": choice([1000, 1500, 2000]),
