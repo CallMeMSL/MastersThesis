@@ -44,7 +44,10 @@ model_args = {
     "initial_dimension_growth": 4,
     "block_dimension_growth": 1,
     "transformer_dropout": .1,
-    "block_sizes": [5, 5, 5, 5],
+    "block_sizes": choice([
+        [5, 5, 5, 5],
+        [3, 3, 3, 3, 3, 3],
+        [12, 12]]),
 
 }
 train_args = {
