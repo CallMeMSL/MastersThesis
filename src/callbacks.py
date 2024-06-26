@@ -46,7 +46,7 @@ class PlotGradientInMLFlowCallback(Callback):
             ax[i].set_xticklabels(self.layers, rotation="vertical")
             ax[i].set_xlim(left=0, right=len(ave_grads))
             ax[i].set_yscale("log")
-            ax[i].set_ylim(bottom=0, top=0.03)  # zoom in on the lower gradient regions
+            ax[i].set_ylim(bottom=10e-10, top=0.02)  # zoom in on the lower gradient regions
             ax[i].set_title(f"step {self.steps[i]}")
             ax[i].grid(True)
             ax[i].legend([Line2D([0], [0], color="c", lw=4),
