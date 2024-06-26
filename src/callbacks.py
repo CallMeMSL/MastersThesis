@@ -22,6 +22,8 @@ class PlotGradientInMLFlowCallback(Callback):
 
     def on_after_backward(self, trainer, pl_module):
         check_every = trainer.num_training_batches // self.graphs_per_epoch
+        print(f"trainer.global_step: {trainer.global_step}, check_every: {check_every}, trainer.num_training_batches:"
+              f"{trainer.num_training_batches}, graphs_per_epoch: {self.graphs_per_epoch}")
         if trainer.global_step % check_every == 0:
             ave_grads = []
             max_grads = []
