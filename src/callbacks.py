@@ -22,9 +22,6 @@ class PlotGradientInMLFlowCallback(Callback):
 
     def on_after_backward(self, trainer, pl_module):
         check_every = trainer.num_training_batches // self.graphs_per_epoch
-        print(
-            f"\n\ntrainer.global_step: {trainer.global_step}, check_every: {check_every}, trainer.num_training_batches:"
-            f"{trainer.num_training_batches}, graphs_per_epoch: {self.graphs_per_epoch} len(ave_max_grads): {len(self.ave_max_grads)}\n\n")
         if trainer.global_step % check_every == 0:
             ave_grads = []
             max_grads = []
@@ -49,7 +46,7 @@ class PlotGradientInMLFlowCallback(Callback):
             ax[i].set_xticklabels(self.layers, rotation="vertical")
             ax[i].set_xlim(left=0, right=len(ave_grads))
             ax[i].set_yscale("log")
-            ax[i].set_ylim(bottom=-0.001, top=0.03)  # zoom in on the lower gradient regions
+            ax[i].set_ylim(bottom=0, top=0.03)  # zoom in on the lower gradient regions
             ax[i].set_title(f"step {self.steps[i]}")
             ax[i].grid(True)
             ax[i].legend([Line2D([0], [0], color="c", lw=4),
