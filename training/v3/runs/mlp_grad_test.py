@@ -53,7 +53,7 @@ model_args = {
 train_args = {
     "custom_optimizer": Adam,
     "tune_runs": 10,
-    "parallel_runs": 5,
+    "parallel_runs": 3,
     "plot_gradient_flow": True,
     "lr": 0.001,
     "min_epochs": 20,
