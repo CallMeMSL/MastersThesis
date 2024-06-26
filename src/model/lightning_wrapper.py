@@ -16,7 +16,8 @@ from src.model.zoo.Perceptron import MLP
 from src.model.zoo.Resnet1d import ResNet1d, FFNResNet
 from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
 from src.model.zoo.TypeNet import TypeNet
-from src.util import approximate_eer
+from src.util import approximate_eer, plot_grad_flow
+import mlflow
 
 
 class ModelVariant(Enum):
@@ -36,7 +37,7 @@ class ModelVariant(Enum):
 class KeystrokeRecognitionLightningModel(LightningModule):
 
     def __init__(self, model_variant: ModelVariant | str | nn.Module, lr=.001, margin=1, custom_optimizer=None,
-                 lr_reduction_factor=0.3, lr_reduction_patience=10, **kwargs: Any):
+                 lr_reduction_factor=0.3, lr_reduction_patience=10, plot_gradient_flow=False, **kwargs: Any):
         super().__init__()
         self.save_hyperparameters()
 
@@ -53,6 +54,7 @@ class KeystrokeRecognitionLightningModel(LightningModule):
         self.custom_optimizer = custom_optimizer if custom_optimizer is not None else torch.optim.Adam
         self.loss = nn.TripletMarginLoss(margin=margin)
         self.min_val_eer = 1
+        self.plot_gradient_flow = plot_gradient_flow
 
         self.lr_reduction_factor = lr_reduction_factor
         self.lr_reduction_patience = lr_reduction_patience
@@ -77,6 +79,9 @@ class KeystrokeRecognitionLightningModel(LightningModule):
         anchor, positive, negative = torch.split(res, batch_size)
         loss = self.loss(anchor, positive, negative)
         self.log("train_loss", loss, prog_bar=True, on_epoch=True)
+        if self.plot_gradient_flow:
+            fig = plot_grad_flow(self.model.named_parameters())
+            mlflow.log_figure(fig, "gradient_flow.png")
         return loss
 
     def validation_step(self, batch, batch_idx, **kwargs: Any) -> STEP_OUTPUT:
