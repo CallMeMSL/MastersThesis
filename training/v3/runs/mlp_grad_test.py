@@ -45,7 +45,8 @@ model_args = {
     "block_dimension_growth": 1,
     "transformer_dropout": .1,
     "block_sizes": choice([
-        [5, 5, 5, 5],
+        [12, 5, 3],
+        [3, 5, 12],
         [3, 3, 3, 3, 3, 3],
         [12, 12]]),
 
@@ -53,7 +54,7 @@ model_args = {
 train_args = {
     "custom_optimizer": Adam,
     "tune_runs": 10,
-    "parallel_runs": 1,
+    "parallel_runs": 3,
     "plot_gradient_flow": True,
     "graphs_per_epoch": 4,
     "lr": 0.001,

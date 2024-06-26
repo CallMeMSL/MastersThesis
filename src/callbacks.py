@@ -21,7 +21,7 @@ class PlotGradientInMLFlowCallback(Callback):
         plt.rcParams["figure.autolayout"] = True
         for n, p in pl_module.named_parameters():
             if p.requires_grad and ("bias" not in n):
-                self.layers.append(n)
+                self.layers.append(n.removesuffix(".weight"))
 
     def on_after_backward(self, trainer, pl_module):
         check_every = trainer.num_training_batches // self.graphs_per_epoch
