@@ -58,11 +58,14 @@ def plot_grad_flow(named_parameters):
     for n, p in named_parameters:
         if p.requires_grad and ("bias" not in n):
             layers.append(n)
-            ave_grads.append(p.grad.abs().mean())
-            max_grads.append(p.grad.abs().max())
+            grad = p.grad.abs()
+            ave_grads.append(grad.mean())
+            max_grads.append(grad.max())
     fig, ax = plt.subplots()
-    ax.bar(np.arange(len(max_grads)), max_grads, alpha=0.1, lw=1, color="c")
+    max_grads = [x.cpu().numpy() for x in max_grads]
+    ave_grads = [x.cpu().numpy() for x in ave_grads]
     ax.bar(np.arange(len(max_grads)), ave_grads, alpha=0.1, lw=1, color="b")
+    ax.bar(np.arange(len(max_grads)), max_grads, alpha=0.1, lw=1, color="c")
     ax.hlines(0, 0, len(ave_grads) + 1, lw=2, color="k")
     ax.set_xticks(range(0, len(ave_grads), 1))
     ax.set_xticklabels(layers, rotation="vertical")
@@ -100,3 +103,7 @@ class Normalize(nn.Module):
 
     def extra_repr(self) -> str:
         return "dim={dim}".format(dim=self.dim)
+
+
+
+

@@ -51,6 +51,10 @@ def start_train(config: dict, experiment_name: str):
     callbacks = [early_stopping, save_models, train_loss_health, lr_monitor,
                  TuneReportCheckpointCallback(metrics, on="validation_end")]
 
+    if "plot_gradient_flow" in config.keys():
+        from src.callbacks import PlotGradientInMLFlowCallback
+        callbacks.append(PlotGradientInMLFlowCallback(config.get("graphs_per_epoch", 3)))
+
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
                       min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], max_time=config.get("max_time"),
                       auto_lr_find=False)
@@ -86,5 +90,6 @@ def tune_model(config: Config):
 
 
 if __name__ == '__main__':
+    mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
     conf = Config.from_py(sys.argv[1])
-    tune_model(conf)
+    start_train(conf.config_dict, "asdasd")

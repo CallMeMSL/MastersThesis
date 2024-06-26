@@ -79,9 +79,6 @@ class KeystrokeRecognitionLightningModel(LightningModule):
         anchor, positive, negative = torch.split(res, batch_size)
         loss = self.loss(anchor, positive, negative)
         self.log("train_loss", loss, prog_bar=True, on_epoch=True)
-        if self.plot_gradient_flow:
-            fig = plot_grad_flow(self.model.named_parameters())
-            mlflow.log_figure(fig, "gradient_flow.png")
         return loss
 
     def validation_step(self, batch, batch_idx, **kwargs: Any) -> STEP_OUTPUT:
