@@ -7,10 +7,12 @@ from pytorch_lightning.loggers import MLFlowLogger
 
 class PlotGradientInMLFlowCallback(Callback):
 
-    def __init__(self, graphs_per_epoch=3, every_nth_epoch=1, lower_bound=10e-10, upper_bound=0.02, scale="log"):
+    def __init__(self, graphs_per_epoch=3, every_nth_epoch=1, until_epoch=0, lower_bound=10e-10, upper_bound=0.02,
+                 scale="log"):
         super().__init__()
         self.graphs_per_epoch = graphs_per_epoch
         self.every_nth_epoch = every_nth_epoch
+        self.until_epoch = until_epoch
         self.lower_bound = lower_bound
         self.upper_bound = upper_bound
         self.scale = scale
@@ -27,6 +29,8 @@ class PlotGradientInMLFlowCallback(Callback):
                 self.layers.append(n.removesuffix(".weight"))
 
     def on_after_backward(self, trainer, pl_module):
+        if self.until_epoch > 0 and (trainer.current_epoch <= self.until_epoch):
+            return
         if trainer.current_epoch % self.every_nth_epoch != 0:
             return
         average = []
@@ -49,6 +53,10 @@ class PlotGradientInMLFlowCallback(Callback):
             self.steps.append((trainer.global_step - check_every, trainer.global_step))
 
     def on_train_epoch_end(self, trainer, pl_module) -> None:
+        if self.until_epoch > 0 and (trainer.current_epoch <= self.until_epoch):
+            return
+        if trainer.current_epoch % self.every_nth_epoch != 0:
+            return
         fig, ax = plt.subplots(ncols=len(self.ave_max_grads), sharey=True,
                                figsize=(len(self.layers) // 5 * self.graphs_per_epoch, 15))
         fig.suptitle("Gradient flow")
@@ -85,4 +93,3 @@ class PlotGradientInMLFlowCallback(Callback):
 
     def plot_out_of_min_bound_values(self, tensor: np.ndarray):
         return [self.lower_bound * 1.2 if 10e-20 < t < self.lower_bound else 0 for t in tensor]
-
