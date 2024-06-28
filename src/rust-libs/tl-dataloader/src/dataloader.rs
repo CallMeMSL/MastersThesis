@@ -1,9 +1,10 @@
-use crossbeam_channel::{Receiver, Sender};
 use std::collections::VecDeque;
 use std::sync::Arc;
 use std::thread;
 
+use crossbeam_channel::{Receiver, Sender};
 use rand::prelude::*;
+use rand_chacha::ChaCha8Rng;
 use tch::{Device, Tensor};
 
 use crate::dataset::{TlDataset, TlTensors};
@@ -18,12 +19,20 @@ struct IndexSampler {
     batch_size: usize,
     dataset_length: usize,
     is_random: bool,
-    rng: ThreadRng,
+    rng: ChaCha8Rng,
 }
 
 impl IndexSampler {
-    pub fn new(dataset_length: usize, batch_size: usize, is_random: bool) -> Self {
-        let rng = thread_rng();
+    pub fn new(
+        dataset_length: usize,
+        batch_size: usize,
+        is_random: bool,
+        seed: Option<u64>,
+    ) -> Self {
+        let rng = match seed {
+            None => ChaCha8Rng::from_entropy(),
+            Some(s) => ChaCha8Rng::seed_from_u64(s),
+        };
         let num_unique_batches = (dataset_length as f32 / batch_size as f32).ceil() as usize;
         let index_batches = VecDeque::with_capacity(num_unique_batches);
         let mut sampler = Self {
@@ -82,6 +91,7 @@ impl TlDataLoader {
         num_workers: usize,
         shuffle: bool,
         prefetch_factor: usize,
+        seed: Option<u64>,
     ) -> Result<Self, TlDataloaderError> {
         let dataset = dataset.into();
         if batch_size == 0 || num_workers > batch_size {
@@ -97,6 +107,7 @@ impl TlDataLoader {
                 batch_size,
                 num_workers,
                 shuffle,
+                seed,
                 iterator_sender,
             )
         });
@@ -141,9 +152,10 @@ fn main_background_thread(
     batch_size: usize,
     num_workers: usize,
     shuffle: bool,
+    seed: Option<u64>,
     iterator_sender: Sender<ReadOnlyTensor>,
 ) {
-    let mut sampler = IndexSampler::new(dataset.get_len(), batch_size, shuffle);
+    let mut sampler = IndexSampler::new(dataset.get_len(), batch_size, shuffle, seed);
     let concat_dimension = if dataset.get_is_fit() { 1 } else { 0 };
     let mut index_senders = Vec::with_capacity(num_workers);
     let mut tensor_receivers = Vec::with_capacity(num_workers);
@@ -232,7 +244,7 @@ mod tests {
     fn test_sampler() {
         let data_len = 48;
         let batch_size = 7;
-        let mut index_sampler = IndexSampler::new(data_len, batch_size, false);
+        let mut index_sampler = IndexSampler::new(data_len, batch_size, false, None);
         let indices = index_sampler.get_next_batch();
         assert_eq!(batch_size, indices.len());
     }
@@ -256,6 +268,7 @@ mod tests {
             num_workers,
             shuffle,
             prefetch_factor,
+            None
         )
         .unwrap();
         for _ in 0..full_batches {

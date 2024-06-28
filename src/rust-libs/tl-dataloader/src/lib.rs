@@ -1,7 +1,9 @@
+use std::sync::PoisonError;
+
 use polars::prelude::PolarsError;
-use rand::rngs::ThreadRng;
-use rand::seq::SliceRandom;
 use rand::Rng;
+use rand::seq::SliceRandom;
+use rand_chacha::ChaCha8Rng;
 
 #[cfg(test)]
 use crate::dataset::TlDataset;
@@ -31,7 +33,15 @@ pub enum TlDataloaderError {
     #[error("Couldn't build array by shape")]
     BuildArrayError(#[from] ndarray::ShapeError),
     #[error("no sufficient data for user {0}")]
-    InsufficientDataError(u64)
+    InsufficientDataError(u64),
+    #[error("Poison Error")]
+    PoisonError,
+}
+
+impl<T> From<PoisonError<T>> for TlDataloaderError {
+    fn from(_err: PoisonError<T>) -> Self {
+        Self::PoisonError
+    }
 }
 
 pub struct ArrayIndexTestIdPair {
@@ -46,7 +56,7 @@ pub struct IndexTestPairs {
 impl IndexTestPairs {
     /// for negative search
     #[inline]
-    pub fn get_random_index(&self, rng: &mut ThreadRng) -> usize {
+    pub fn get_random_index(&self, rng: &mut ChaCha8Rng) -> usize {
         self.entries.choose(rng).unwrap().index
     }
 
@@ -55,7 +65,7 @@ impl IndexTestPairs {
     pub fn get_random_index_for_different_test(
         &self,
         reference_test: u32,
-        rng: &mut ThreadRng,
+        rng: &mut ChaCha8Rng,
     ) -> usize {
         let mut index = rng.gen_range(0..self.entries.len());
         while self.entries[index].test == reference_test {
@@ -81,5 +91,6 @@ fn get_dataset() -> Result<TlDataset, TlDataloaderError> {
         true,
         true,
         HandleShortSequenceStrategy::Drop,
+        None
     )
 }

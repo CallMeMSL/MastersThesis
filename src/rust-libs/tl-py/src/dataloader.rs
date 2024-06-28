@@ -13,13 +13,14 @@ pub struct TlRustDataLoader {
 #[pymethods]
 impl TlRustDataLoader {
     #[new]
-    #[pyo3(signature = (dataset, batch_size, num_workers, shuffle, prefetch_factor, * * _kwargs))]
+    #[pyo3(signature = (dataset, batch_size, num_workers, shuffle, prefetch_factor, seed = None, * * _kwargs))]
     fn new(
         dataset: &TlRustDataset,
         batch_size: usize,
         num_workers: usize,
         shuffle: bool,
         prefetch_factor: usize,
+        seed: Option<u64>,
         _kwargs: Option<&Bound<PyDict>>,
     ) -> PyResult<Self> {
         let dataset_inner = dataset.get_inner();
@@ -29,6 +30,7 @@ impl TlRustDataLoader {
             num_workers,
             shuffle,
             prefetch_factor,
+            seed
         )
         .map_err(|a| RustBindingError::new_err(a.to_string()))?;
         Ok(Self { inner })

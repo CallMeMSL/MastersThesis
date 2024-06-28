@@ -32,7 +32,7 @@ fn string_strategy_to_enum(strategy: &str) -> PyResult<HandleShortSequenceStrate
 #[pymethods]
 impl TlRustDataset {
     #[new]
-    #[pyo3(signature = (path, return_sequence_len, num_features, is_fit, use_random_slice, short_sequence_strategy = "drop", * * _kwargs))]
+    #[pyo3(signature = (path, return_sequence_len, num_features, is_fit, use_random_slice, short_sequence_strategy = "drop", seed = None, * * _kwargs))]
     fn new(
         path: PathBuf,
         return_sequence_len: i64,
@@ -40,6 +40,7 @@ impl TlRustDataset {
         is_fit: bool,
         use_random_slice: bool,
         short_sequence_strategy: &str,
+        seed: Option<u64>,
         _kwargs: Option<&Bound<PyDict>>,
     ) -> PyResult<Self> {
         let short_sequence_strategy = string_strategy_to_enum(short_sequence_strategy)?;
@@ -51,6 +52,7 @@ impl TlRustDataset {
                 is_fit,
                 use_random_slice,
                 short_sequence_strategy,
+                seed,
             )
             .map_err(|a| RustBindingError::new_err(a.to_string()))?,
         );

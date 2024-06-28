@@ -14,3 +14,5 @@ kdam = { version = "0.5.1", features = ["rayon"] }
 ndarray = "0.15.6"
 ndarray-npy = { version = "0.8.1", default-features = false }
 rayon = "1.9.0"
+use = "0.0.1-pre.0"
+rand_chacha = "0.3.1"

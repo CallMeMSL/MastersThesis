@@ -1,14 +1,17 @@
+use std::sync::Mutex;
+
 use intmap::IntMap;
 use kdam::{tqdm, TqdmParallelIterator};
 use ndarray::{Array2, Axis};
 use ndarray_npy::ReadNpyExt;
 use polars::prelude::*;
-use rand::Rng;
+use rand::{Rng, SeedableRng};
+use rand_chacha::ChaCha8Rng;
 use rayon::prelude::*;
 use tch::Tensor;
 
-use crate::slicer::Slicer;
 use crate::{ArrayIndexTestIdPair, IndexTestPairs, TlDataloaderError};
+use crate::slicer::Slicer;
 
 #[derive(Debug)]
 pub struct SampleInformation {
@@ -30,6 +33,7 @@ pub struct TlDataset {
     is_fit: bool,
     use_random_slice: bool,
     slicer: Slicer,
+    rng: Mutex<ChaCha8Rng>,
 }
 
 // https://discuss.pytorch.org/t/is-inference-thread-safe/88583
@@ -44,6 +48,7 @@ impl TlDataset {
         is_fit: bool,
         use_random_slice: bool,
         handle_short_sequence_strategy: HandleShortSequenceStrategy,
+        rng_seed: Option<u64>,
     ) -> Result<Self, TlDataloaderError> {
         let sequence_len = return_sequence_len.into();
 
@@ -125,11 +130,18 @@ impl TlDataset {
             })
             .collect::<Result<Vec<_>, TlDataloaderError>>()?;
 
+        let rng = match rng_seed {
+            None => ChaCha8Rng::from_entropy(),
+            Some(s) => ChaCha8Rng::seed_from_u64(s),
+        };
+
         let slicer = if use_random_slice {
-            Slicer::Random
+            Slicer::Random(rng.clone().into())
         } else {
             Slicer::Deterministic
         };
+
+        let rng = Mutex::new(rng);
 
         Ok(TlDataset {
             partitioned_df,
@@ -140,6 +152,7 @@ impl TlDataset {
             is_fit,
             use_random_slice,
             slicer,
+            rng
         })
     }
 
@@ -175,7 +188,7 @@ impl TlDataset {
     }
 
     fn get_positive_negative_indices(&self, anchor_index: usize) -> (usize, usize) {
-        let rng = &mut rand::thread_rng();
+        let mut rng = self.rng.lock().unwrap();
         let anchor_sample = &self.index_sample_map[anchor_index];
         let anchor_user = anchor_sample.user;
         let anchor_test = anchor_sample.test;
@@ -184,7 +197,7 @@ impl TlDataset {
             .partitioned_df
             .get(anchor_user)
             .unwrap()
-            .get_random_index_for_different_test(anchor_test, rng);
+            .get_random_index_for_different_test(anchor_test, &mut rng);
 
         let mut negative_index_user = rng.gen_range(0..self.index_sample_map.len());
         while self.index_sample_map[negative_index_user].user == anchor_user {
@@ -194,7 +207,7 @@ impl TlDataset {
             .partitioned_df
             .get(self.index_sample_map[negative_index_user].user)
             .unwrap()
-            .get_random_index(rng);
+            .get_random_index(&mut rng);
         (positive_index, negative_index)
     }
 
@@ -263,6 +276,7 @@ mod tests {
             true,
             false,
             HandleShortSequenceStrategy::PadZero,
+            None
         )
         .unwrap();
         for i in 0..ds.get_len() {
@@ -291,6 +305,7 @@ mod tests {
             true,
             false,
             HandleShortSequenceStrategy::Drop,
+            None
         )
         .unwrap();
         for i in 0..ds.get_len() {

@@ -1,17 +1,25 @@
-use crate::TlDataloaderError;
-use rand::{thread_rng, Rng};
+use std::sync::Mutex;
+
+use rand::Rng;
+use rand_chacha::ChaCha8Rng;
 use tch::{IndexOp, Tensor};
+
+use crate::TlDataloaderError;
 
 pub enum Slicer {
     Deterministic,
-    Random,
+    Random(Mutex<ChaCha8Rng>),
 }
 
 impl Slicer {
-    pub fn slice(&self, t: &Tensor, seq_len: impl Into<i64>) -> Result<Tensor, TlDataloaderError> {
+    pub fn slice(
+        &self,
+        t: &Tensor,
+        seq_len: impl Into<i64>,
+    ) -> Result<Tensor, TlDataloaderError> {
         match self {
             Slicer::Deterministic => deterministic_slice(t, seq_len.into()),
-            Slicer::Random => random_slice(t, seq_len.into()),
+            Slicer::Random(rng) => random_slice(t, seq_len.into(), rng),
         }
     }
 }
@@ -22,9 +30,15 @@ pub fn deterministic_slice(t: &Tensor, seq_len: i64) -> Result<Tensor, TlDataloa
     perform_slice(t, start, end)
 }
 
-pub fn random_slice(t: &Tensor, seq_len: i64) -> Result<Tensor, TlDataloaderError> {
+pub fn random_slice(
+    t: &Tensor,
+    seq_len: i64,
+    rng: &Mutex<ChaCha8Rng>,
+) -> Result<Tensor, TlDataloaderError> {
     let t_len = t.size()[0];
-    let start = thread_rng().gen_range(0..=(t_len - seq_len));
+    let mut guard = rng.lock()?;
+    let start = guard.gen_range(0..=(t_len - seq_len));
+    drop(guard);
     let end = start + seq_len;
     perform_slice(t, start, end)
 }
@@ -35,6 +49,7 @@ fn perform_slice(t: &Tensor, start: i64, end: i64) -> Result<Tensor, TlDataloade
 
 #[cfg(test)]
 mod tests {
+    use rand::SeedableRng;
     use tch::Tensor;
 
     use super::*;
@@ -52,7 +67,8 @@ mod tests {
     fn test_random_slice() {
         let t = Tensor::from_slice(&[1, 2, 3, 4, 5, 6, 7, 8, 9]);
         let seq_len = 3;
-        let t_slice = random_slice(&t, seq_len).unwrap();
+        let rng = Mutex::new(ChaCha8Rng::from_entropy());
+        let t_slice = random_slice(&t, seq_len, &rng).unwrap();
         assert_eq!(t_slice.size(), vec![seq_len]);
     }
 
