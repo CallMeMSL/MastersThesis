@@ -34,6 +34,8 @@ def start_train(config: dict, experiment_name: str):
     name = "".join([w.capitalize() for w in RandomWord().random_words(4)])
     if "matmul_precision" in config:
         torch.set_float32_matmul_precision(config["matmul_precision"])
+    if "seed" in config:
+        torch.manual_seed(config["seed"])
     dataset = AaltoDataModule(**config)
     model = KeystrokeRecognitionLightningModel(**config)
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")

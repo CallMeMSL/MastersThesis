@@ -50,11 +50,57 @@ class MLP(nn.Module):
         return x
 
 
+class StaticMLPBlock(nn.Module):
+
+    def __init__(self, dim, block_size, dropout):
+        super().__init__()
+        self.layers = nn.ModuleList([nn.Linear(dim, dim) for _ in range(block_size)])
+        self.dropout = nn.Dropout(dropout)
+        self.norm = nn.LayerNorm(dim)
+
+    def forward(self, x):
+        skip = x
+        for layer in self.layers:  # add dropout after each layer or each block??
+            x = layer(x)
+            x = F.relu(x)
+        x = self.dropout(x)
+        x = self.norm(x)
+        x += skip
+        x = F.relu(x)
+        return x
+
+
+class StaticDimMLP(nn.Module):
+
+    def __init__(self, seq_len, num_features, output_dim, initial_dimension_growth=2,
+                 block_sizes=[7, 5, 3], dropout=.1, **kwargs):
+        super().__init__()
+        input_size = int(seq_len * num_features)
+        dim_size = int(input_size * initial_dimension_growth)
+        self.input_layer = nn.Linear(input_size, dim_size)
+        self.dp = dropout
+        self.blocks = nn.ModuleList(
+            [StaticMLPBlock(dim_size, block_size, dropout)
+             for block_size in block_sizes]
+        )
+        self.final_layer = nn.Linear(dim_size, output_dim)
+
+    def forward(self, x):
+        x = torch.flatten(x, start_dim=1)
+        x = self.input_layer(x)
+        x = F.relu(x)
+        for block in self.blocks:
+            x = block(x)
+        x = F.dropout(x, self.dp)
+        x = self.final_layer(x)
+        return x
+
+
 if __name__ == '__main__':
     seq_l = 30
     d = 5
     rand_x = torch.rand((64, seq_l, d)).cuda()
-    model = MLP(seq_l, d, 128).cuda()
+    model = StaticDimMLP(seq_l, d, 128).cuda()
     out = model(rand_x)
     print(out)
     print(out.shape)

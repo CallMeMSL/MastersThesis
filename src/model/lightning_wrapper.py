@@ -12,12 +12,11 @@ from src.model.zoo.DualAttentionTransformer import DualAttentionTransformer, Dua
 from src.model.zoo.FFNGaussian import GaussianFFNTransformer
 from src.model.zoo.FFNTransformer import FFNTransformer
 from src.model.zoo.GaussianTransformer import GaussianTransformer
-from src.model.zoo.Perceptron import MLP
+from src.model.zoo.Perceptron import MLP, StaticDimMLP
 from src.model.zoo.Resnet1d import ResNet1d, FFNResNet
 from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
 from src.model.zoo.TypeNet import TypeNet
-from src.util import approximate_eer, plot_grad_flow
-import mlflow
+from src.util import approximate_eer
 
 
 class ModelVariant(Enum):
@@ -30,6 +29,7 @@ class ModelVariant(Enum):
     DualAttentionTransformer = DualAttentionTransformer
     DualAttentionTransformerVanillaEncoding = DualAttentionTransformerVanillaEncoding
     MLP = MLP
+    StaticDimMLP = StaticDimMLP
     ResNet = ResNet1d
     FFNResNet = FFNResNet
 

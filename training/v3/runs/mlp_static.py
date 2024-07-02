@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from ray.tune import choice, quniform
-from torch.optim import RAdam, Adam
+from torch.optim import AdamW
 
 from src.model.lightning_wrapper import ModelVariant
 
@@ -9,9 +9,9 @@ DATASET_DIR = Path("~/.data_typenet").expanduser()
 
 mlflow_args = {
     "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - MLP initial tries",
+    "experiment_name": "MT - MLP static dim",
     "log_model": "all",
-    "description": "Behave Former without Triplets",
+    "description": "MLP static dim with different block sizes and initial dimension growth.",
 }
 preprocessing_args = {
     "dataset_variant": "RemoteUrl",
@@ -29,39 +29,36 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": 256,
+    "batch_size": choice([128, 256, 512]),
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
+    "seed": preprocessing_args["sample_seed"],
     "short_sequence_strategy": "drop",
     "dataset_implementation_variant": "RUST",
     "dataloader_implementation_variant": "RUST",
     "path": str(DATASET_DIR),
 }
 model_args = {
-    "model_variant": ModelVariant.MLP,
+    "model_variant": ModelVariant.StaticDimMLP,
     "output_dim": 128,
-    "initial_dimension_growth": 4,
-    "block_dimension_growth": 1,
-    "transformer_dropout": .1,
+    "initial_dimension_growth": quniform(2.0, 5.0, 1.0),
     "block_sizes": choice([
-        [12, 5, 3],
-        [3, 5, 12],
-        [3, 3, 3, 3, 3, 3],
-        [12, 12]]),
-
+        [7, 5, 3],
+        [12, 3],
+        [5, 5, 5, 5, 5],
+    ]),
 }
 train_args = {
-    "custom_optimizer": Adam,
+    "custom_optimizer": AdamW,
     "tune_runs": 10,
-    "parallel_runs": 3,
-    "plot_gradient_flow": True,
-    "graphs_per_epoch": 4,
-    "lr": 0.001,
+    "parallel_runs": 5,
+    "lr": 0.0005,
     "min_epochs": 20,
     "max_epochs": 700,
     "max_time": {"hours": 20},
     "early_stopping_patience": 50,
-    "precision": "32",
+    "precision": "bf16",
     "matmul_precision": "medium",
+    "plot_gradient_flow": True,
 }
