@@ -64,8 +64,8 @@ class StaticMLPBlock(nn.Module):
             x = layer(x)
             x = F.relu(x)
         x = self.dropout(x)
-        x = self.norm(x)
         x += skip
+        x = self.norm(x)
         x = F.relu(x)
         return x
 
