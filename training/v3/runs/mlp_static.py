@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from ray.tune import choice, quniform
-from torch.optim import AdamW
+from torch.optim import AdamW, Adam
 
 from src.model.lightning_wrapper import ModelVariant
 
@@ -50,10 +50,10 @@ model_args = {
     ]),
 }
 train_args = {
-    "custom_optimizer": AdamW,
+    "custom_optimizer": Adam,
     "tune_runs": 10,
     "parallel_runs": 1,
-    "lr": 0.0005,
+    "lr": 0.0001,
     "min_epochs": 20,
     "max_epochs": 700,
     "max_time": {"hours": 20},
