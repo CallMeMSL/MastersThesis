@@ -125,5 +125,5 @@ class LogGradientFlowCallback(Callback):
                 if p.requires_grad and ("bias" not in n):
                     n = n.removeprefix("model.").removesuffix(".weight")
                     grad = p.grad.abs().cpu()
-                    self.log(f"grad_mean_{n}", grad.mean().item(), on_step=True, on_epoch=True)
-                    self.log(f"grad_max_{n}", grad.max().item(), on_step=True, on_epoch=True)
+                    self.log(f"grad_mean_{n}", grad.mean().item())
+                    self.log(f"grad_max_{n}", grad.max().item())
