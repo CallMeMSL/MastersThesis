@@ -46,16 +46,14 @@ def start_train(config: dict, experiment_name: str):
 
     early_stopping = EarlyStopping(monitor="val_loss", patience=config["early_stopping_patience"], check_finite=True,
                                    strict=False, mode="min")
-    train_loss_health = EarlyStopping(monitor="train_loss", patience=1000, check_finite=True, mode="min")
     save_models = ModelCheckpoint(monitor="val_eer", save_last=True, save_top_k=4, mode="min")
     metrics = {"loss": "val_loss", "eer": "val_eer"}
     lr_monitor = LearningRateMonitor(logging_interval='step')
-    callbacks = [early_stopping, save_models, train_loss_health, lr_monitor,
+    callbacks = [early_stopping, save_models, lr_monitor,
                  TuneReportCheckpointCallback(metrics, on="validation_end")]
 
-    if "plot_gradient_flow" in config.keys():
-        from src.callbacks import PlotGradientInMLFlowCallback
-        callbacks.append(PlotGradientInMLFlowCallback(config.get("graphs_per_epoch", 3)))
+    if "additional_callbacks" in config.keys():
+        callbacks += [f() for f in config["additional_callbacks"]]
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
                       min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], max_time=config.get("max_time"),

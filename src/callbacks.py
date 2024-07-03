@@ -2,7 +2,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from pytorch_lightning import Callback
-from pytorch_lightning.loggers import MLFlowLogger
+from pytorch_lightning.loggers import MLFlowLogger, Logger
 
 
 class PlotGradientInMLFlowCallback(Callback):
@@ -93,3 +93,37 @@ class PlotGradientInMLFlowCallback(Callback):
 
     def plot_out_of_min_bound_values(self, tensor: np.ndarray):
         return [self.lower_bound * 1.2 if 10e-20 < t < self.lower_bound else 0 for t in tensor]
+
+
+class LogGradientFlowCallback(Callback):
+    def __init__(self, every_nth_epoch=1, until_epoch=0, logs_per_epoch=3):
+        super().__init__()
+        self.every_nth_epoch = every_nth_epoch
+        self.until_epoch = until_epoch
+        self.logs_per_epoch = logs_per_epoch
+
+    def on_train_start(self, trainer, pl_module) -> None:
+        if not isinstance(pl_module.logger, MLFlowLogger):
+            print("MLFlowLogger not in use, skipping logging of layer order")
+            return
+        pl_module.logger.experiment.log_param(
+            pl_module.logger.run_id,
+            "layer_order",
+            " ".join([n.removeprefix("model.").removesuffix(".weight")
+                      for n, _ in pl_module.named_parameters()
+                      if "bias" not in n])
+        )
+
+    def on_after_backward(self, trainer, pl_module):
+        if self.until_epoch > 0 and (trainer.current_epoch <= self.until_epoch):
+            return
+        if trainer.current_epoch % self.every_nth_epoch != 0:
+            return
+        check_every = trainer.num_training_batches // self.logs_per_epoch
+        if trainer.global_step % check_every == 0:
+            for n, p in pl_module.named_parameters():
+                if p.requires_grad and ("bias" not in n):
+                    n = n.removeprefix("model.").removesuffix(".weight")
+                    grad = p.grad.abs().cpu()
+                    self.log(f"grad_mean_{n}", grad.mean().item(), on_step=True, on_epoch=True)
+                    self.log(f"grad_max_{n}", grad.max().item(), on_step=True, on_epoch=True)

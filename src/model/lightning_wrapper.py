@@ -68,7 +68,7 @@ class KeystrokeRecognitionLightningModel(LightningModule):
     def on_train_start(self) -> None:
         model_parameters = filter(lambda p: p.requires_grad, self.model.parameters())
         params = sum([np.prod(p.size()) for p in model_parameters])
-        self.log("trainable_params", params)
+        self.log("trainable_params", float(params))
 
     def training_step(self, batch, batch_idx, **kwargs: Any) -> STEP_OUTPUT:
         # batch_dim = [3, batch_size, sequence_length, feature_dim]
