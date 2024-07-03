@@ -3,6 +3,7 @@ from pathlib import Path
 from ray.tune import choice, quniform
 from torch.optim import AdamW, Adam
 
+from src.callbacks import LogGradientFlowCallback
 from src.model.lightning_wrapper import ModelVariant
 
 DATASET_DIR = Path("~/.data_typenet").expanduser()
@@ -60,5 +61,5 @@ train_args = {
     "early_stopping_patience": 50,
     "precision": "bf16",
     "matmul_precision": "medium",
-    "plot_gradient_flow": True,
+    "additional_callbacks": [LogGradientFlowCallback],
 }
