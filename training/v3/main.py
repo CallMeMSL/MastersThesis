@@ -38,9 +38,10 @@ def start_train(config: dict, experiment_name: str):
         torch.manual_seed(config["seed"])
     dataset = AaltoDataModule(**config)
     model = KeystrokeRecognitionLightningModel(**config)
-    mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
+    tracking_uri = config.get("tracking_uri", "https://mlflow.infra.deepsign.de")
+    mlflow.set_tracking_uri(tracking_uri)
     logger = MLFlowLogger(experiment_name=experiment_name,
-                          tracking_uri="https://mlflow.infra.deepsign.de",
+                          tracking_uri=tracking_uri,
                           run_name=name,
                           log_model=config["log_model"])
 
@@ -84,10 +85,7 @@ def tune_model(config: Config):
     )
     results = tuner.fit()
     res_conf = results.get_best_result().config
-    mlflow.set_tracking_uri(config_dict.get("tracking_uri", "https://mlflow.infra.deepsign.de"))
-    experiment = mlflow.set_experiment(config_dict["experiment_name"])
-    experiment.tags["mlflow.note.content"] = str(res_conf)
-
+    print(res_conf)
 
 if __name__ == '__main__':
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
