@@ -30,7 +30,7 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": choice([128, 256, 512]),
+    "batch_size": choice([256, 512, 1024]),
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
@@ -48,6 +48,7 @@ model_args = {
         [7, 5, 3],
         [12, 3],
         [5, 5, 5, 5, 5],
+        [20]
     ]),
 }
 train_args = {
