@@ -84,7 +84,7 @@ def tune_model(config: Config):
     )
     results = tuner.fit()
     res_conf = results.get_best_result().config
-    mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
+    mlflow.set_tracking_uri(config_dict.get("tracking_uri", "https://mlflow.infra.deepsign.de"))
     experiment = mlflow.set_experiment(config_dict["experiment_name"])
     experiment.tags["mlflow.note.content"] = str(res_conf)
 
