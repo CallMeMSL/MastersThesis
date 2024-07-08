@@ -52,58 +52,61 @@ class MLP(nn.Module):
 
 class StaticMLPBlock(nn.Module):
 
-    def __init__(self, dim, block_size, dropout):
+    def __init__(self, dim, block_size, dropout, activation):
         super().__init__()
         self.layers = nn.ModuleList([nn.Linear(dim, dim) for _ in range(block_size)])
         self.dropout = nn.Dropout(dropout)
         self.norm = nn.LayerNorm(dim)
+        self.activation = activation
 
     def forward(self, x):
         skip = x
         for layer in self.layers:  # add dropout after each layer or each block??
             x = layer(x)
-            x = F.relu(x)
+            x = self.activation(x)
         x = self.dropout(x)
         x += skip
         x = self.norm(x)
-        x = F.relu(x)
+        x = self.activation(x)
         return x
 
 
 class StaticMLPBlockRecSkip(nn.Module):
 
-    def __init__(self, dim, block_size, dropout):
+    def __init__(self, dim, block_size, dropout, activation):
         super().__init__()
         self.layers = nn.ModuleList([nn.Linear(dim, dim) for _ in range(block_size)])
         self.dropout = nn.Dropout(dropout)
         self.norm_1 = nn.LayerNorm(dim)
         self.norm_2 = nn.LayerNorm(dim)
+        self.activation = activation
 
     def forward(self, x):
         skip = x
         for layer in self.layers:  # add dropout after each layer or each block??
             x = layer(x)
-            x = F.relu(x)
+            x = self.activation(x)
         x = self.dropout(x)
         x += skip
         x = self.norm_1(x)
         x += skip
         x = self.norm_2(x)
-        x = F.relu(x)
+        x = self.activation(x)
         return x
 
 
 class StaticDimMLP(nn.Module):
 
     def __init__(self, seq_len, num_features, output_dim, initial_dimension_growth=2,
-                 block_sizes=[7, 5, 3], dropout=.1, block_type=StaticMLPBlock, **kwargs):
+                 block_sizes=[7, 5, 3], dropout=.1, block_type=StaticMLPBlock,
+                 block_activation=F.relu, **kwargs):
         super().__init__()
         input_size = int(seq_len * num_features)
         dim_size = int(input_size * initial_dimension_growth)
         self.input_layer = nn.Linear(input_size, dim_size)
         self.dp = dropout
         self.blocks = nn.ModuleList(
-            [block_type(dim_size, block_size, dropout)
+            [block_type(dim_size, block_size, dropout, block_activation)
              for block_size in block_sizes]
         )
         self.final_layer = nn.Linear(dim_size, output_dim)
