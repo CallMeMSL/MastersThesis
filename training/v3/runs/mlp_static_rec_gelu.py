@@ -45,7 +45,7 @@ dataset_args = {
 model_args = {
     "model_variant": ModelVariant.StaticDimMLP,
     "output_dim": 128,
-    "initial_dimension_growth": quniform(3.0, 6.0, 1.0),
+    "initial_dimension_growth": 5,
     "block_sizes": [5, 5, 5, 5, 5],
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
