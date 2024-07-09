@@ -45,14 +45,14 @@ dataset_args = {
 model_args = {
     "model_variant": ModelVariant.StaticDimMLP,
     "output_dim": 128,
-    "initial_dimension_growth": 5,
+    "initial_dimension_growth": quniform(7, 30, 1.0),
     "block_sizes": [5, 5, 5, 5, 5],
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
 }
 train_args = {
-    "custom_optimizer": choice([Adam, AdamW]),
-    "tune_runs": 2,
+    "custom_optimizer": AdamW,
+    "tune_runs": 6,
     "parallel_runs": 2,
     "lr": 0.0001,
     "min_epochs": 20,
