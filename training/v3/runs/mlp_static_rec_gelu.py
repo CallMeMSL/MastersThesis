@@ -13,7 +13,7 @@ DATASET_DIR = Path("~/.data_typenet").expanduser()
 mlflow_args = {
     "tracking_uri": "http://35.209.213.100/",
     "experiment_name": "MT - MLP static recursive skip + gelu",
-    "log_model": "all",
+    "log_model": False,
     "description": "MLP static dim with different block sizes and initial dimension growth.",
 }
 preprocessing_args = {
