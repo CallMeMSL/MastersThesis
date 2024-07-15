@@ -33,7 +33,7 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": 4096,
+    "batch_size": 1024,
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
@@ -55,7 +55,7 @@ model_args = {
 train_args = {
     "custom_optimizer": AdamW,
     "tune_runs": 6,
-    "parallel_runs": 1,
+    "parallel_runs": 2,
     "lr": 0.0001,
     "min_epochs": 20,
     "max_epochs": 700,
