@@ -34,27 +34,52 @@ class ModelVariant(Enum):
     FFNResNet = FFNResNet
 
 
+class ModelWithKeyEncoder(nn.Module):
+
+    def __init__(self, model: nn.Module, key_features, num_features, key_hidden_dim=64, **kwargs):
+        super().__init__()
+        self.new_feature_size = num_features - 1 + key_features
+        self.model = model(num_features=self.new_feature_size, **kwargs)
+        self.key_encoder = nn.Sequential(
+            nn.Linear(1, key_hidden_dim),
+            nn.GELU(),
+            nn.Linear(key_hidden_dim, key_features)
+        )
+
+    def forward(self, x):
+        key = x[:, :, -1:]
+        x = x[:, :, :-1]
+        key = self.key_encoder(key)
+        x = torch.cat((x, key), dim=-1)
+        x = self.model(x)
+        return x
+
+
 class KeystrokeRecognitionLightningModel(LightningModule):
 
     def __init__(self, model_variant: ModelVariant | str | nn.Module, lr=.001, margin=1, custom_optimizer=None,
-                 lr_reduction_factor=0.3, lr_reduction_patience=10, plot_gradient_flow=False, **kwargs: Any):
+                 lr_reduction_factor=0.3, lr_reduction_patience=10, **kwargs: Any):
         super().__init__()
         self.save_hyperparameters()
 
         if isinstance(model_variant, ModelVariant):
-            self.model = model_variant.value(**kwargs)
+            self.model = model_variant.value
         elif isinstance(model_variant, str):
-            self.model = ModelVariant[model_variant].value(**kwargs)
+            self.model = ModelVariant[model_variant].value
         elif isinstance(model_variant, nn.Module):
             self.model = model_variant
         else:
             raise ValueError("model_variant must be either ModelVariant, str or nn.Module")
 
+        if "key_features" in kwargs:
+            self.model = ModelWithKeyEncoder(self.model, **kwargs)
+        else:
+            self.model = self.model(**kwargs)
+
         self.lr = lr
         self.custom_optimizer = custom_optimizer if custom_optimizer is not None else torch.optim.Adam
         self.loss = nn.TripletMarginLoss(margin=margin)
         self.min_val_eer = 1
-        self.plot_gradient_flow = plot_gradient_flow
 
         self.lr_reduction_factor = lr_reduction_factor
         self.lr_reduction_patience = lr_reduction_patience
@@ -88,7 +113,7 @@ class KeystrokeRecognitionLightningModel(LightningModule):
         res = self.forward(repackaged_batch)
         anchor, positive, negative = torch.split(res, batch_size)
         loss = self.loss(anchor, positive, negative)
-        self.log("val_loss", loss, prog_bar=True, on_step=False, on_epoch=True)
+        self.log("val_loss", loss, on_step=False, on_epoch=True)
 
         self._eer_impostor_scores.append(F.pairwise_distance(anchor, negative))
         self._eer_genuine_scores.append(F.pairwise_distance(anchor, positive))
@@ -102,7 +127,7 @@ class KeystrokeRecognitionLightningModel(LightningModule):
         self.log("val_mean_impostor_score", torch.mean(all_impostor_dist))
 
         eer = approximate_eer(all_genuine_dist, all_impostor_dist)
-        self.log("val_eer", eer)
+        self.log("val_eer", eer, prog_bar=True)
         if 0.0001 < eer < self.min_val_eer:
             self.min_val_eer = eer
             self.log("min_val_eer", eer)
