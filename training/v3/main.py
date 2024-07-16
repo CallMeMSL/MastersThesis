@@ -79,7 +79,7 @@ def tune_model(config: Config):
             trial_dirname_creator=lambda x: "".join(RandomWord().random_words(4))
         ),
         run_config=train.RunConfig(
-            checkpoint_config=train.CheckpointConfig(checkpoint_frequency=0)
+            checkpoint_config=train.CheckpointConfig(checkpoint_frequency=0, num_to_keep=1)
         ),
         param_space=config_dict,
     )
