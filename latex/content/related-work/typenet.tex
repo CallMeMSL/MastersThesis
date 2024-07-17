@@ -1,10 +1,16 @@
-\section{Keystroke recognition}
+\section{TypeNet}
 
-Research around keystroke recognition algorithms appeared
-round the end of the last century.
-The first remarkable paper \cite{monroserubin}
-used euclidean distances and
-normal distributions to compare feature vectors.
-In the early 2000s
+The foundation for state-of-the-art deep learning in keystroke biometrics
+is established by the TypeNet paper \cite{acien2021typenet}.
+The aim of this paper is to explore the feasibility and limits
+of deep learning architectures for scaling up free-text keystroke
+biometrics to hundreds of thousands of users.
+For this they proposed an LSTM \cite{hochreiter1997long} based Neural Network.
+They then exhaustively analyzed
+how the performance is affected with different dataset
+preprocessing and learning strategies.
 
+Four different datasets where used for training and evaluation:
+the Dhakal, Palin, Clarkson II and Buffalo Dataset
+\cite{dhakal2018observations, palin2019people, murphy2017shared, sun2016shared}.
 
