@@ -51,6 +51,7 @@ model_args = {
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
     "key_features": 2,
+    "key_hid_layers": 4,
 }
 train_args = {
     "custom_optimizer": AdamW,

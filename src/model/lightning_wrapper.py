@@ -36,15 +36,26 @@ class ModelVariant(Enum):
 
 class ModelWithKeyEncoder(nn.Module):
 
-    def __init__(self, model: nn.Module, key_features, num_features, key_hidden_dim=64, **kwargs):
+    def __init__(self, model: nn.Module, key_features, num_features, key_hidden_dim=64, key_hid_layers=1,
+                 key_dropout=.1, **kwargs):
         super().__init__()
         self.new_feature_size = num_features - 1 + key_features
         self.model = model(num_features=self.new_feature_size, **kwargs)
-        self.key_encoder = nn.Sequential(
-            nn.Linear(1, key_hidden_dim),
-            nn.GELU(),
-            nn.Linear(key_hidden_dim, key_features)
-        )
+        if key_hid_layers > 1:
+            key_encoder_layers = [nn.Linear(1, key_hidden_dim), nn.GELU()]
+            for _ in range(key_hid_layers - 1):
+                key_encoder_layers.append(nn.Linear(key_hidden_dim, key_hidden_dim))
+                key_encoder_layers.append(nn.GELU())
+                key_encoder_layers.append(nn.Dropout(key_dropout))
+            key_encoder_layers.append(nn.Linear(key_hidden_dim, key_features))
+            self.key_encoder = nn.Sequential(*key_encoder_layers)
+        else:
+            self.key_encoder = nn.Sequential(
+                nn.Linear(1, key_hidden_dim),
+                nn.GELU(),
+                nn.Dropout(key_dropout),
+                nn.Linear(key_hidden_dim, key_features)
+            )
 
     def forward(self, x):
         key = x[:, :, -1:]
