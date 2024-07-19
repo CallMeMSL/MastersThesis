@@ -1,0 +1,1084 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global/global}
+    \entry{acien2021typenet}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=8d0f620f272fc6c9c65a1544e04e9db3}{%
+           family={Acien},
+           familyi={A\bibinitperiod},
+           given={Alejandro},
+           giveni={A\bibinitperiod}}}%
+        {{hash=8887f5e87e160432403a11a128b95849}{%
+           family={Morales},
+           familyi={M\bibinitperiod},
+           given={Aythami},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a4a4a94c81b4f76acad47b7847eade11}{%
+           family={Monaco},
+           familyi={M\bibinitperiod},
+           given={John\bibnamedelima V},
+           giveni={J\bibinitperiod\bibinitdelim V\bibinitperiod}}}%
+        {{hash=ac683fed022f61b376b21b79c4d5ea63}{%
+           family={Vera-Rodriguez},
+           familyi={V\bibinithyphendelim R\bibinitperiod},
+           given={Ruben},
+           giveni={R\bibinitperiod}}}%
+        {{hash=28ffabb68593a1a72ec0e2c1dd338d9c}{%
+           family={Fierrez},
+           familyi={F\bibinitperiod},
+           given={Julian},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{e79fee0e0f8a2ffe2cdf7b87ba8b3fd1}
+      \strng{fullhash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{fullhashraw}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{bibnamehash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{authorbibnamehash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{authornamehash}{e79fee0e0f8a2ffe2cdf7b87ba8b3fd1}
+      \strng{authorfullhash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{authorfullhashraw}{a48d00b881a3ee8d3179b91cf01a5692}
+      \field{labelalpha}{Aci+21}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Transactions on Biometrics, Behavior, and Identity Science}
+      \field{number}{1}
+      \field{title}{TypeNet: Deep learning keystroke biometrics}
+      \field{volume}{4}
+      \field{year}{2021}
+      \field{pages}{57\bibrangedash 70}
+      \range{pages}{14}
+    \endentry
+    \entry{Apple:keynote:2010}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=3325b015fbae57ba74629a53f1ead961}{%
+           family={{Apple Inc.}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Apple Inc.}%
+      }
+      \strng{namehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \strng{bibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorbibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authornamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \field{extraname}{1}
+      \field{labelalpha}{App10}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Keynote '09 User Guide}
+      \field{year}{2010}
+    \endentry
+    \entry{Apple:numbers:2010}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=3325b015fbae57ba74629a53f1ead961}{%
+           family={{Apple Inc.}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Apple Inc.}%
+      }
+      \strng{namehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \strng{bibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorbibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authornamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \field{extraname}{2}
+      \field{labelalpha}{App10}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Numbers '09 User Guide}
+      \field{year}{2010}
+    \endentry
+    \entry{Apple:pages:2010}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=3325b015fbae57ba74629a53f1ead961}{%
+           family={{Apple Inc.}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Apple Inc.}%
+      }
+      \strng{namehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \strng{bibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorbibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authornamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \field{extraname}{3}
+      \field{labelalpha}{App10}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{extraalpha}{3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Pages '09 User Guide}
+      \field{year}{2010}
+    \endentry
+    \entry{dhakal2018observations}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=1696b7db197e8b270abec2a31a4de96a}{%
+           family={Dhakal},
+           familyi={D\bibinitperiod},
+           given={Vivek},
+           giveni={V\bibinitperiod}}}%
+        {{hash=85ddbf162c4b7b4a05cd1ad5bfc911cf}{%
+           family={Feit},
+           familyi={F\bibinitperiod},
+           given={Anna\bibnamedelima Maria},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=db3b6a3624f37d3c580dff8ae2a9c807}{%
+           family={Kristensson},
+           familyi={K\bibinitperiod},
+           given={Per\bibnamedelima Ola},
+           giveni={P\bibinitperiod\bibinitdelim O\bibinitperiod}}}%
+        {{hash=bad32a19882b79678a2d60461d489b9e}{%
+           family={Oulasvirta},
+           familyi={O\bibinitperiod},
+           given={Antti},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{1c90dd2982906b3f86d93836bb53fb09}
+      \strng{fullhash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{fullhashraw}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{bibnamehash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{authorbibnamehash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{authornamehash}{1c90dd2982906b3f86d93836bb53fb09}
+      \strng{authorfullhash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{authorfullhashraw}{8af91981eaa851e25c4a371cd9738c1e}
+      \field{labelalpha}{Dha+18}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2018 CHI conference on human factors in computing systems}
+      \field{title}{Observations on typing from 136 million keystrokes}
+      \field{year}{2018}
+      \field{pages}{1\bibrangedash 12}
+      \range{pages}{12}
+    \endentry
+    \entry{WEB:GNU:GPL:2010}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=99ee40c8e1bf42859100ff4d9e1f8dff}{%
+           family={{Free Software Foundation, Inc.}},
+           familyi={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{fullhash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{fullhashraw}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{bibnamehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authorbibnamehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authornamehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authorfullhash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authorfullhashraw}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \field{labelalpha}{Fre10}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{GNU General Public License}
+      \field{urlday}{27}
+      \field{urlmonth}{5}
+      \field{urlyear}{2011}
+      \field{year}{2010}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb http://www.gnu.org/licenses/gpl.html
+      \endverb
+      \verb{url}
+      \verb http://www.gnu.org/licenses/gpl.html
+      \endverb
+    \endentry
+    \entry{hochreiter1997long}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=41b31e29fb2bdbf9f5c9c1b0d5b3e815}{%
+           family={Hochreiter},
+           familyi={H\bibinitperiod},
+           given={Sepp},
+           giveni={S\bibinitperiod}}}%
+        {{hash=288bdbcfe1b91ad7484d7a24f74f99ed}{%
+           family={Schmidhuber},
+           familyi={S\bibinitperiod},
+           given={Jürgen},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {MIT press}%
+      }
+      \strng{namehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{fullhash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{fullhashraw}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{bibnamehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authorbibnamehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authornamehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authorfullhash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authorfullhashraw}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \field{labelalpha}{HS97}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Neural computation}
+      \field{number}{8}
+      \field{title}{Long short-term memory}
+      \field{volume}{9}
+      \field{year}{1997}
+      \field{pages}{1735\bibrangedash 1780}
+      \range{pages}{46}
+    \endentry
+    \entry{Jurgens:2000}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=cf2a771fb8eedff01d8c70bd6be97dfd}{%
+           family={Jürgens},
+           familyi={J\bibinitperiod},
+           given={Manuela},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {FernUniversität Gesamthochschule in Hagen}%
+      }
+      \strng{namehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{bibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorbibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authornamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \field{extraname}{1}
+      \field{labelalpha}{Jür00}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{LaTeX: eine Einführung und ein bisschen mehr}
+      \field{year}{2000}
+    \endentry
+    \entry{Jurgens:1995}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=cf2a771fb8eedff01d8c70bd6be97dfd}{%
+           family={Jürgens},
+           familyi={J\bibinitperiod},
+           given={Manuela},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {FernUniversität Gesamthochschule in Hagen}%
+      }
+      \strng{namehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{bibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorbibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authornamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \field{extraname}{2}
+      \field{labelalpha}{Jür95}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{LaTeX: Fortgeschrittene Anwendungen}
+      \field{year}{1995}
+    \endentry
+    \entry{Kohm:2011}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=ef6495d81d29fa9940e9d8ca208f831e}{%
+           family={Kohm},
+           familyi={K\bibinitperiod},
+           given={Markus},
+           giveni={M\bibinitperiod}}}%
+        {{hash=3f334cedb5d4e8744d0e2b2f8be538fd}{%
+           family={Jens-Uwe-Morawski},
+           familyi={J\bibinithyphendelim U\bibinithyphendelim M\bibinitperiod}}}%
+      }
+      \strng{namehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{fullhash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{fullhashraw}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{bibnamehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authorbibnamehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authornamehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authorfullhash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authorfullhashraw}{73a192998d01cef0b6e42c98d2138f17}
+      \field{labelalpha}{KJ11}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{KOMA-Script: Die Anleitung}
+      \field{year}{2011}
+    \endentry
+    \entry{WEB:Miede:2011}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=649da87eb5b9d8d2ebdb1d3fbd59d0f1}{%
+           family={Miede},
+           familyi={M\bibinitperiod},
+           given={André},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{bibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorbibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authornamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \field{extraname}{1}
+      \field{labelalpha}{Mie11}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{A Classic Thesis Style by André Miede}
+      \field{urlday}{27}
+      \field{urlmonth}{5}
+      \field{urlyear}{2011}
+      \field{year}{2011}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb http://www.miede.de/index.php?page=classicthesis
+      \endverb
+      \verb{url}
+      \verb http://www.miede.de/index.php?page=classicthesis
+      \endverb
+    \endentry
+    \entry{Miede:2011}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=649da87eb5b9d8d2ebdb1d3fbd59d0f1}{%
+           family={Miede},
+           familyi={M\bibinitperiod},
+           given={André},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{bibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorbibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authornamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \field{extraname}{2}
+      \field{labelalpha}{Mie11}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{A Classic Thesis Style: An Homage to The Elements of Typographic Style}
+      \field{year}{2011}
+    \endentry
+    \entry{murphy2017shared}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=8747ede0538f94c184820399c5a6e4f1}{%
+           family={Murphy},
+           familyi={M\bibinitperiod},
+           given={Christopher},
+           giveni={C\bibinitperiod}}}%
+        {{hash=d6578d094826a41902084f95702c4cfa}{%
+           family={Huang},
+           familyi={H\bibinitperiod},
+           given={Jiaju},
+           giveni={J\bibinitperiod}}}%
+        {{hash=10542eaec98e001966b7cff01593f2e9}{%
+           family={Hou},
+           familyi={H\bibinitperiod},
+           given={Daqing},
+           giveni={D\bibinitperiod}}}%
+        {{hash=ea34f2cd4cbfeee5220c6fadf1fba5d8}{%
+           family={Schuckers},
+           familyi={S\bibinitperiod},
+           given={Stephanie},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{f44ca89de063f43b37213ba05dbdb13b}
+      \strng{fullhash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{fullhashraw}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{bibnamehash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{authorbibnamehash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{authornamehash}{f44ca89de063f43b37213ba05dbdb13b}
+      \strng{authorfullhash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{authorfullhashraw}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \field{labelalpha}{Mur+17}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2017 IEEE international joint conference on biometrics (IJCB)}
+      \field{title}{Shared dataset on natural human-computer interaction to support continuous authentication research}
+      \field{year}{2017}
+      \field{pages}{525\bibrangedash 530}
+      \range{pages}{6}
+    \endentry
+    \entry{palin2019people}{inproceedings}{}{}
+      \name{author}{5}{}{%
+        {{hash=e7d9944631f722bc7e64e8ed65d30135}{%
+           family={Palin},
+           familyi={P\bibinitperiod},
+           given={Kseniia},
+           giveni={K\bibinitperiod}}}%
+        {{hash=85ddbf162c4b7b4a05cd1ad5bfc911cf}{%
+           family={Feit},
+           familyi={F\bibinitperiod},
+           given={Anna\bibnamedelima Maria},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=8d6838760af424cedd01742cb06531d6}{%
+           family={Kim},
+           familyi={K\bibinitperiod},
+           given={Sunjun},
+           giveni={S\bibinitperiod}}}%
+        {{hash=db3b6a3624f37d3c580dff8ae2a9c807}{%
+           family={Kristensson},
+           familyi={K\bibinitperiod},
+           given={Per\bibnamedelima Ola},
+           giveni={P\bibinitperiod\bibinitdelim O\bibinitperiod}}}%
+        {{hash=bad32a19882b79678a2d60461d489b9e}{%
+           family={Oulasvirta},
+           familyi={O\bibinitperiod},
+           given={Antti},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{fdeb5f4158106f53ac3d395c94f536d4}
+      \strng{fullhash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{fullhashraw}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{bibnamehash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{authorbibnamehash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{authornamehash}{fdeb5f4158106f53ac3d395c94f536d4}
+      \strng{authorfullhash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{authorfullhashraw}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \field{labelalpha}{Pal+19}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 21st International Conference on Human-Computer Interaction with Mobile Devices and Services}
+      \field{title}{How do people type on mobile devices? Observations from a study with 37,000 volunteers}
+      \field{year}{2019}
+      \field{pages}{1\bibrangedash 12}
+      \range{pages}{12}
+    \endentry
+    \entry{sun2016shared}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=e370bbef075aa0a774c24c1a6c93c672}{%
+           family={Sun},
+           familyi={S\bibinitperiod},
+           given={Yan},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=e3968f77263f60ecc40f577065cfe68f}{%
+           family={Ceker},
+           familyi={C\bibinitperiod},
+           given={Hayreddin},
+           giveni={H\bibinitperiod}}}%
+        {{hash=aa8ae472950d04d2cc8a9f1be8001c88}{%
+           family={Upadhyaya},
+           familyi={U\bibinitperiod},
+           given={Shambhu},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{df7a669b91c1009de82e3545eb466785}
+      \strng{fullhash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{fullhashraw}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{bibnamehash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{authorbibnamehash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{authornamehash}{df7a669b91c1009de82e3545eb466785}
+      \strng{authorfullhash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{authorfullhashraw}{565f35510ff41afa1c3581b276f4ab8d}
+      \field{labelalpha}{SCU16}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2016 IEEE international workshop on information forensics and security (WIFS)}
+      \field{title}{Shared keystroke dataset for continuous authentication}
+      \field{year}{2016}
+      \field{pages}{1\bibrangedash 6}
+      \range{pages}{6}
+    \endentry
+  \enddatalist
+  \datalist[entry]{nty/global/518ED29525738CEBDAC49C49E60EA9D3/global/global/global}
+    \entry{acien2021typenet}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=8d0f620f272fc6c9c65a1544e04e9db3}{%
+           family={Acien},
+           familyi={A\bibinitperiod},
+           given={Alejandro},
+           giveni={A\bibinitperiod}}}%
+        {{hash=8887f5e87e160432403a11a128b95849}{%
+           family={Morales},
+           familyi={M\bibinitperiod},
+           given={Aythami},
+           giveni={A\bibinitperiod}}}%
+        {{hash=a4a4a94c81b4f76acad47b7847eade11}{%
+           family={Monaco},
+           familyi={M\bibinitperiod},
+           given={John\bibnamedelima V},
+           giveni={J\bibinitperiod\bibinitdelim V\bibinitperiod}}}%
+        {{hash=ac683fed022f61b376b21b79c4d5ea63}{%
+           family={Vera-Rodriguez},
+           familyi={V\bibinithyphendelim R\bibinitperiod},
+           given={Ruben},
+           giveni={R\bibinitperiod}}}%
+        {{hash=28ffabb68593a1a72ec0e2c1dd338d9c}{%
+           family={Fierrez},
+           familyi={F\bibinitperiod},
+           given={Julian},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{e79fee0e0f8a2ffe2cdf7b87ba8b3fd1}
+      \strng{fullhash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{fullhashraw}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{bibnamehash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{authorbibnamehash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{authornamehash}{e79fee0e0f8a2ffe2cdf7b87ba8b3fd1}
+      \strng{authorfullhash}{a48d00b881a3ee8d3179b91cf01a5692}
+      \strng{authorfullhashraw}{a48d00b881a3ee8d3179b91cf01a5692}
+      \field{labelalpha}{Aci+21}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Transactions on Biometrics, Behavior, and Identity Science}
+      \field{number}{1}
+      \field{title}{TypeNet: Deep learning keystroke biometrics}
+      \field{volume}{4}
+      \field{year}{2021}
+      \field{pages}{57\bibrangedash 70}
+      \range{pages}{14}
+    \endentry
+    \entry{Apple:keynote:2010}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=3325b015fbae57ba74629a53f1ead961}{%
+           family={{Apple Inc.}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Apple Inc.}%
+      }
+      \strng{namehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \strng{bibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorbibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authornamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \field{extraname}{1}
+      \field{labelalpha}{App10}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelprefix}{@}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Keynote '09 User Guide}
+      \field{year}{2010}
+    \endentry
+    \entry{Apple:numbers:2010}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=3325b015fbae57ba74629a53f1ead961}{%
+           family={{Apple Inc.}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Apple Inc.}%
+      }
+      \strng{namehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \strng{bibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorbibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authornamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \field{extraname}{2}
+      \field{labelalpha}{App10}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelprefix}{@}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Numbers '09 User Guide}
+      \field{year}{2010}
+    \endentry
+    \entry{Apple:pages:2010}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=3325b015fbae57ba74629a53f1ead961}{%
+           family={{Apple Inc.}},
+           familyi={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Apple Inc.}%
+      }
+      \strng{namehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{fullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \strng{bibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorbibnamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authornamehash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhash}{3325b015fbae57ba74629a53f1ead961}
+      \strng{authorfullhashraw}{3325b015fbae57ba74629a53f1ead961}
+      \field{extraname}{3}
+      \field{labelalpha}{App10}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelprefix}{@}
+      \field{extraalpha}{3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Pages '09 User Guide}
+      \field{year}{2010}
+    \endentry
+    \entry{dhakal2018observations}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=1696b7db197e8b270abec2a31a4de96a}{%
+           family={Dhakal},
+           familyi={D\bibinitperiod},
+           given={Vivek},
+           giveni={V\bibinitperiod}}}%
+        {{hash=85ddbf162c4b7b4a05cd1ad5bfc911cf}{%
+           family={Feit},
+           familyi={F\bibinitperiod},
+           given={Anna\bibnamedelima Maria},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=db3b6a3624f37d3c580dff8ae2a9c807}{%
+           family={Kristensson},
+           familyi={K\bibinitperiod},
+           given={Per\bibnamedelima Ola},
+           giveni={P\bibinitperiod\bibinitdelim O\bibinitperiod}}}%
+        {{hash=bad32a19882b79678a2d60461d489b9e}{%
+           family={Oulasvirta},
+           familyi={O\bibinitperiod},
+           given={Antti},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{1c90dd2982906b3f86d93836bb53fb09}
+      \strng{fullhash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{fullhashraw}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{bibnamehash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{authorbibnamehash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{authornamehash}{1c90dd2982906b3f86d93836bb53fb09}
+      \strng{authorfullhash}{8af91981eaa851e25c4a371cd9738c1e}
+      \strng{authorfullhashraw}{8af91981eaa851e25c4a371cd9738c1e}
+      \field{labelalpha}{Dha+18}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2018 CHI conference on human factors in computing systems}
+      \field{title}{Observations on typing from 136 million keystrokes}
+      \field{year}{2018}
+      \field{pages}{1\bibrangedash 12}
+      \range{pages}{12}
+    \endentry
+    \entry{WEB:GNU:GPL:2010}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=99ee40c8e1bf42859100ff4d9e1f8dff}{%
+           family={{Free Software Foundation, Inc.}},
+           familyi={F\bibinitperiod}}}%
+      }
+      \strng{namehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{fullhash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{fullhashraw}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{bibnamehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authorbibnamehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authornamehash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authorfullhash}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \strng{authorfullhashraw}{99ee40c8e1bf42859100ff4d9e1f8dff}
+      \field{labelalpha}{Fre10}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{GNU General Public License}
+      \field{urlday}{27}
+      \field{urlmonth}{5}
+      \field{urlyear}{2011}
+      \field{year}{2010}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb http://www.gnu.org/licenses/gpl.html
+      \endverb
+      \verb{url}
+      \verb http://www.gnu.org/licenses/gpl.html
+      \endverb
+    \endentry
+    \entry{hochreiter1997long}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=41b31e29fb2bdbf9f5c9c1b0d5b3e815}{%
+           family={Hochreiter},
+           familyi={H\bibinitperiod},
+           given={Sepp},
+           giveni={S\bibinitperiod}}}%
+        {{hash=288bdbcfe1b91ad7484d7a24f74f99ed}{%
+           family={Schmidhuber},
+           familyi={S\bibinitperiod},
+           given={Jürgen},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {MIT press}%
+      }
+      \strng{namehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{fullhash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{fullhashraw}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{bibnamehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authorbibnamehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authornamehash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authorfullhash}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \strng{authorfullhashraw}{4c2e1e2e1ac91e1df9d4f7b85ebe39b4}
+      \field{labelalpha}{HS97}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Neural computation}
+      \field{number}{8}
+      \field{title}{Long short-term memory}
+      \field{volume}{9}
+      \field{year}{1997}
+      \field{pages}{1735\bibrangedash 1780}
+      \range{pages}{46}
+    \endentry
+    \entry{Jurgens:2000}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=cf2a771fb8eedff01d8c70bd6be97dfd}{%
+           family={Jürgens},
+           familyi={J\bibinitperiod},
+           given={Manuela},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {FernUniversität Gesamthochschule in Hagen}%
+      }
+      \strng{namehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{bibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorbibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authornamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \field{extraname}{1}
+      \field{labelalpha}{Jür00}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{LaTeX: eine Einführung und ein bisschen mehr}
+      \field{year}{2000}
+    \endentry
+    \entry{Jurgens:1995}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=cf2a771fb8eedff01d8c70bd6be97dfd}{%
+           family={Jürgens},
+           familyi={J\bibinitperiod},
+           given={Manuela},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {FernUniversität Gesamthochschule in Hagen}%
+      }
+      \strng{namehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{fullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{bibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorbibnamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authornamehash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhash}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \strng{authorfullhashraw}{cf2a771fb8eedff01d8c70bd6be97dfd}
+      \field{extraname}{2}
+      \field{labelalpha}{Jür95}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{LaTeX: Fortgeschrittene Anwendungen}
+      \field{year}{1995}
+    \endentry
+    \entry{Kohm:2011}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=ef6495d81d29fa9940e9d8ca208f831e}{%
+           family={Kohm},
+           familyi={K\bibinitperiod},
+           given={Markus},
+           giveni={M\bibinitperiod}}}%
+        {{hash=3f334cedb5d4e8744d0e2b2f8be538fd}{%
+           family={Jens-Uwe-Morawski},
+           familyi={J\bibinithyphendelim U\bibinithyphendelim M\bibinitperiod}}}%
+      }
+      \strng{namehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{fullhash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{fullhashraw}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{bibnamehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authorbibnamehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authornamehash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authorfullhash}{73a192998d01cef0b6e42c98d2138f17}
+      \strng{authorfullhashraw}{73a192998d01cef0b6e42c98d2138f17}
+      \field{labelalpha}{KJ11}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{KOMA-Script: Die Anleitung}
+      \field{year}{2011}
+    \endentry
+    \entry{WEB:Miede:2011}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=649da87eb5b9d8d2ebdb1d3fbd59d0f1}{%
+           family={Miede},
+           familyi={M\bibinitperiod},
+           given={André},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{bibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorbibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authornamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \field{extraname}{1}
+      \field{labelalpha}{Mie11}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelprefix}{@}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{A Classic Thesis Style by André Miede}
+      \field{urlday}{27}
+      \field{urlmonth}{5}
+      \field{urlyear}{2011}
+      \field{year}{2011}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb http://www.miede.de/index.php?page=classicthesis
+      \endverb
+      \verb{url}
+      \verb http://www.miede.de/index.php?page=classicthesis
+      \endverb
+    \endentry
+    \entry{Miede:2011}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=649da87eb5b9d8d2ebdb1d3fbd59d0f1}{%
+           family={Miede},
+           familyi={M\bibinitperiod},
+           given={André},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{fullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{bibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorbibnamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authornamehash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhash}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \strng{authorfullhashraw}{649da87eb5b9d8d2ebdb1d3fbd59d0f1}
+      \field{extraname}{2}
+      \field{labelalpha}{Mie11}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelprefix}{@}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{A Classic Thesis Style: An Homage to The Elements of Typographic Style}
+      \field{year}{2011}
+    \endentry
+    \entry{murphy2017shared}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=8747ede0538f94c184820399c5a6e4f1}{%
+           family={Murphy},
+           familyi={M\bibinitperiod},
+           given={Christopher},
+           giveni={C\bibinitperiod}}}%
+        {{hash=d6578d094826a41902084f95702c4cfa}{%
+           family={Huang},
+           familyi={H\bibinitperiod},
+           given={Jiaju},
+           giveni={J\bibinitperiod}}}%
+        {{hash=10542eaec98e001966b7cff01593f2e9}{%
+           family={Hou},
+           familyi={H\bibinitperiod},
+           given={Daqing},
+           giveni={D\bibinitperiod}}}%
+        {{hash=ea34f2cd4cbfeee5220c6fadf1fba5d8}{%
+           family={Schuckers},
+           familyi={S\bibinitperiod},
+           given={Stephanie},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{f44ca89de063f43b37213ba05dbdb13b}
+      \strng{fullhash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{fullhashraw}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{bibnamehash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{authorbibnamehash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{authornamehash}{f44ca89de063f43b37213ba05dbdb13b}
+      \strng{authorfullhash}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \strng{authorfullhashraw}{6c585b1ec2b83ad0ced033dbc429a42d}
+      \field{labelalpha}{Mur+17}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2017 IEEE international joint conference on biometrics (IJCB)}
+      \field{title}{Shared dataset on natural human-computer interaction to support continuous authentication research}
+      \field{year}{2017}
+      \field{pages}{525\bibrangedash 530}
+      \range{pages}{6}
+    \endentry
+    \entry{palin2019people}{inproceedings}{}{}
+      \name{author}{5}{}{%
+        {{hash=e7d9944631f722bc7e64e8ed65d30135}{%
+           family={Palin},
+           familyi={P\bibinitperiod},
+           given={Kseniia},
+           giveni={K\bibinitperiod}}}%
+        {{hash=85ddbf162c4b7b4a05cd1ad5bfc911cf}{%
+           family={Feit},
+           familyi={F\bibinitperiod},
+           given={Anna\bibnamedelima Maria},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=8d6838760af424cedd01742cb06531d6}{%
+           family={Kim},
+           familyi={K\bibinitperiod},
+           given={Sunjun},
+           giveni={S\bibinitperiod}}}%
+        {{hash=db3b6a3624f37d3c580dff8ae2a9c807}{%
+           family={Kristensson},
+           familyi={K\bibinitperiod},
+           given={Per\bibnamedelima Ola},
+           giveni={P\bibinitperiod\bibinitdelim O\bibinitperiod}}}%
+        {{hash=bad32a19882b79678a2d60461d489b9e}{%
+           family={Oulasvirta},
+           familyi={O\bibinitperiod},
+           given={Antti},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{fdeb5f4158106f53ac3d395c94f536d4}
+      \strng{fullhash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{fullhashraw}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{bibnamehash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{authorbibnamehash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{authornamehash}{fdeb5f4158106f53ac3d395c94f536d4}
+      \strng{authorfullhash}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \strng{authorfullhashraw}{3bce8dcb9efe2ad50acae0cbeacc431f}
+      \field{labelalpha}{Pal+19}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 21st International Conference on Human-Computer Interaction with Mobile Devices and Services}
+      \field{title}{How do people type on mobile devices? Observations from a study with 37,000 volunteers}
+      \field{year}{2019}
+      \field{pages}{1\bibrangedash 12}
+      \range{pages}{12}
+    \endentry
+    \entry{sun2016shared}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=e370bbef075aa0a774c24c1a6c93c672}{%
+           family={Sun},
+           familyi={S\bibinitperiod},
+           given={Yan},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=e3968f77263f60ecc40f577065cfe68f}{%
+           family={Ceker},
+           familyi={C\bibinitperiod},
+           given={Hayreddin},
+           giveni={H\bibinitperiod}}}%
+        {{hash=aa8ae472950d04d2cc8a9f1be8001c88}{%
+           family={Upadhyaya},
+           familyi={U\bibinitperiod},
+           given={Shambhu},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{df7a669b91c1009de82e3545eb466785}
+      \strng{fullhash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{fullhashraw}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{bibnamehash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{authorbibnamehash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{authornamehash}{df7a669b91c1009de82e3545eb466785}
+      \strng{authorfullhash}{565f35510ff41afa1c3581b276f4ab8d}
+      \strng{authorfullhashraw}{565f35510ff41afa1c3581b276f4ab8d}
+      \field{labelalpha}{SCU16}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelprefix}{@}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2016 IEEE international workshop on information forensics and security (WIFS)}
+      \field{title}{Shared keystroke dataset for continuous authentication}
+      \field{year}{2016}
+      \field{pages}{1\bibrangedash 6}
+      \range{pages}{6}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

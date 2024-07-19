@@ -14,3 +14,46 @@ Four different datasets where used for training and evaluation:
 the Dhakal, Palin, Clarkson II and Buffalo Dataset
 \cite{dhakal2018observations, palin2019people, murphy2017shared, sun2016shared}.
 % todo datensätze
+The Dhakal Dataset was used for training with Desktop inputs
+while the Palin Dataset contains input data from mobile phones.
+The other two datasets where used to determine
+the regularization ability of the network across datasets.
+
+The paper proposes a preprocessing pipeline which extracts 5 features
+for each key press.
+Four of these are timings between the current and next key press,
+which are illustrated in figure \ref{fig:typenet:encoding}.
+The timings are converted to seconds,
+which scales the timings for continuous typing between 0 and 1 most of the time.
+The final feature is the key code of the pressed key normalized
+into the range from zero to one by dividing the key code by 255.
+
+\begin{figure}[htb]
+	\centering
+	\begin{subfigure}[t]{0.54\textwidth}
+		\centering
+		\includegraphics[scale=0.1]{figs/typenet/encoding.png}
+		\caption{
+			Timing encoding used as features.
+			\\
+			HL: Hold Latency,
+			PL: Press Latency,
+			\\
+			IL: Inter-Key Latency,
+			RL: Release Latency.
+		}
+		\label{fig:typenet:encoding}
+	\end{subfigure}
+	\begin{subfigure}[t]{0.45\textwidth}
+		\centering
+		\input{figs/typenet/arch.tex}
+		\caption{
+			TypeNet architecture
+		}
+		\label{fig:typenet:arch}
+	\end{subfigure}
+	\caption{TypeNet \cite{acien2021typenet} features and architecture}
+\end{figure}
+
+
+test
