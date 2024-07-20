@@ -66,6 +66,27 @@ class ModelWithKeyEncoder(nn.Module):
         return x
 
 
+class ModelWithKeyEmbeddings(nn.Module):
+
+    def __init__(self, model, num_features, key_embedding_dim, num_embeddings=255, **kwargs):
+        super().__init__()
+        self.new_feature_size = num_features - 1 + key_embedding_dim
+        self.embedding = nn.Embedding(num_embeddings, key_embedding_dim)
+        self.model = model(num_features=self.new_feature_size, **kwargs)
+
+    def forward(self, x):
+        key = (x[:, :, -1:] * 255).long()
+        x = x[:, :, :-1]
+        key = self.embedding(key)
+        x = torch.cat((x, key), dim=-1)
+        x = self.model(x)
+        return x
+
+
+
+
+
+
 class KeystrokeRecognitionLightningModel(LightningModule):
 
     def __init__(self, model_variant: ModelVariant | str | nn.Module, lr=.001, margin=1, custom_optimizer=None,
@@ -84,6 +105,8 @@ class KeystrokeRecognitionLightningModel(LightningModule):
 
         if "key_features" in kwargs:
             self.model = ModelWithKeyEncoder(self.model, **kwargs)
+        elif "key_embedding_dim" in kwargs:
+            self.model = ModelWithKeyEmbeddings(self.model, **kwargs)
         else:
             self.model = self.model(**kwargs)
 
