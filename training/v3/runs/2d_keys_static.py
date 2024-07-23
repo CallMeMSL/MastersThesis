@@ -55,7 +55,7 @@ model_args = {
 train_args = {
     "custom_optimizer": AdamW,
     "tune_runs": 10,
-    "parallel_runs": 2,
+    "parallel_runs": 3,
     "lr": 0.0001,
     "min_epochs": 20,
     "max_epochs": 700,
