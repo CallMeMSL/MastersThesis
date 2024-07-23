@@ -122,6 +122,33 @@ class StaticDimMLP(nn.Module):
         return x
 
 
+class FixedStaticDimMLP(nn.Module):
+
+    def __init__(self, seq_len, num_features, output_dim, dim_size=960,
+                 block_sizes=[7, 5, 3], dropout=.1, block_type=StaticMLPBlock,
+                 block_activation=F.relu, **kwargs):
+        super().__init__()
+        input_size = int(seq_len * num_features)
+        self.input_layer = nn.Linear(input_size, dim_size)
+        self.dp = dropout
+        self.activation = block_activation
+        self.blocks = nn.ModuleList(
+            [block_type(dim_size, block_size, dropout, block_activation)
+             for block_size in block_sizes]
+        )
+        self.final_layer = nn.Linear(dim_size, output_dim)
+
+    def forward(self, x):
+        x = torch.flatten(x, start_dim=1)
+        x = self.input_layer(x)
+        x = self.activation(x)
+        for block in self.blocks:
+            x = block(x)
+        x = F.dropout(x, self.dp)
+        x = self.final_layer(x)
+        return x
+
+
 if __name__ == '__main__':
     seq_l = 30
     d = 5

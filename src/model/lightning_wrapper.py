@@ -12,7 +12,7 @@ from src.model.zoo.DualAttentionTransformer import DualAttentionTransformer, Dua
 from src.model.zoo.FFNGaussian import GaussianFFNTransformer
 from src.model.zoo.FFNTransformer import FFNTransformer
 from src.model.zoo.GaussianTransformer import GaussianTransformer
-from src.model.zoo.Perceptron import MLP, StaticDimMLP
+from src.model.zoo.Perceptron import MLP, StaticDimMLP, FixedStaticDimMLP
 from src.model.zoo.Resnet1d import ResNet1d, FFNResNet
 from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
 from src.model.zoo.TypeNet import TypeNet
@@ -32,6 +32,7 @@ class ModelVariant(Enum):
     StaticDimMLP = StaticDimMLP
     ResNet = ResNet1d
     FFNResNet = FFNResNet
+    FixedStaticDimMLP = FixedStaticDimMLP
 
 
 class ModelWithKeyEncoder(nn.Module):
