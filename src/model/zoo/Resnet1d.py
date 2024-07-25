@@ -7,7 +7,7 @@ from torch import Tensor
 
 class SimpleConv1d(nn.Module):
 
-    def __init__(self, seq_len, num_features: int, output_dim: int):
+    def __init__(self, seq_len, num_features: int, output_dim: int, **kwargs):
         super().__init__()
         self.conv = nn.Conv1d(seq_len, output_dim, num_features)
 
