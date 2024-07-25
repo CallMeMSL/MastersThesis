@@ -5,6 +5,18 @@ import torch.nn as nn
 from torch import Tensor
 
 
+class SimpleConv1d(nn.Module):
+
+    def __init__(self, seq_len, num_features: int, output_dim: int):
+        super().__init__()
+        self.conv = nn.Conv1d(seq_len, output_dim, num_features)
+
+    def forward(self, x: Tensor) -> Tensor:
+        x = self.conv(x)
+        x = x.squeeze()
+        return x
+
+
 def conv3x3(in_planes: int, out_planes: int, stride: int = 1, groups: int = 1, dilation: int = 1) -> nn.Conv1d:
     """3x3 convolution with padding"""
     return nn.Conv1d(
