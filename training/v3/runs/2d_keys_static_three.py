@@ -35,7 +35,7 @@ preprocessing_args = {
 dataset_args = {
     "batch_size": 1024,
     "seq_len": 30,
-    "num_features": 5,
+    "num_features": 10,
     "num_workers": 2,
     "seed": preprocessing_args["sample_seed"],
     "short_sequence_strategy": "drop",
@@ -46,11 +46,11 @@ dataset_args = {
 model_args = {
     "model_variant": ModelVariant.FixedStaticDimMLP,
     "output_dim": 128,
-    "dim_size": choice([900, 960]),
+    "dim_size": 960,
     "block_sizes": [5, 5, 5, 5, 5],
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
-    "key_embedding_dim": tune.choice([6, 8, 10]),
+    "key_embedding_dim": 6,
 }
 train_args = {
     "custom_optimizer": AdamW,
@@ -61,7 +61,7 @@ train_args = {
     "max_epochs": 700,
     "max_time": {"hours": 20},
     "early_stopping_patience": 50,
-    "precision": "bf16",
+    "precision": 32,
     "matmul_precision": "medium",
     "additional_callbacks": [LogGradientFlowCallback],
 }
