@@ -46,11 +46,11 @@ dataset_args = {
 model_args = {
     "model_variant": ModelVariant.FixedStaticDimMLP,
     "output_dim": 128,
-    "dim_size": 960,
+    "dim_size": choice([900, 960]),
     "block_sizes": [5, 5, 5, 5, 5],
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
-    "key_embedding_dim": 6,
+    "key_embedding_dim": tune.choice([6, 8, 10]),
 }
 train_args = {
     "custom_optimizer": AdamW,
@@ -61,7 +61,7 @@ train_args = {
     "max_epochs": 700,
     "max_time": {"hours": 20},
     "early_stopping_patience": 50,
-    "precision": 32,
+    "precision": "bf16",
     "matmul_precision": "medium",
     "additional_callbacks": [LogGradientFlowCallback],
 }
