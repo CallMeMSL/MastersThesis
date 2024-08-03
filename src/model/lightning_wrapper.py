@@ -90,7 +90,7 @@ class ModelWithKeyEmbeddings(nn.Module):
 class KeystrokeRecognitionLightningModel(LightningModule):
 
     def __init__(self, model_variant: ModelVariant | str | nn.Module, lr=.001, margin=1, custom_optimizer=None,
-                 lr_reduction_factor=0.3, lr_reduction_patience=10, **kwargs: Any):
+                 lr_reduction_factor=0.3, lr_reduction_patience=10, swap_loss=False, **kwargs: Any):
         super().__init__()
         self.save_hyperparameters()
 
@@ -112,7 +112,7 @@ class KeystrokeRecognitionLightningModel(LightningModule):
 
         self.lr = lr
         self.custom_optimizer = custom_optimizer if custom_optimizer is not None else torch.optim.Adam
-        self.loss = nn.TripletMarginLoss(margin=margin)
+        self.loss = nn.TripletMarginLoss(margin=margin, swap=swap_loss)
         self.min_val_eer = 1
 
         self.lr_reduction_factor = lr_reduction_factor
