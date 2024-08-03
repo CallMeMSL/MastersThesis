@@ -35,7 +35,7 @@ preprocessing_args = {
 dataset_args = {
     "batch_size": 1024,
     "seq_len": 30,
-    "num_features": 10,
+    "num_features": 5,
     "num_workers": 2,
     "seed": preprocessing_args["sample_seed"],
     "short_sequence_strategy": "drop",
