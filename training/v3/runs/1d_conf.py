@@ -44,7 +44,7 @@ dataset_args = {
     "path": str(DATASET_DIR),
 }
 model_args = {
-    "model_variant": ModelVariant.SimpleConv,
+    "model_variant": ModelVariant.FeatureChannelConv1d,
     "output_dim": 128,
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
