@@ -5,6 +5,8 @@ import torch.nn as nn
 from torch import Tensor
 from torch.nn import functional as F
 
+from src.model.zoo.Perceptron import StaticMLPBlockRecSkip
+
 
 class SimpleConv1d(nn.Module):
 
@@ -44,7 +46,8 @@ class FeatureChannelConv1d(nn.Module):
         ])
         self.pool = nn.MaxPool1d(pooling_size)
         self.final_conv = nn.Conv1d(chan_comb, f_conv_channels, 2)
-        self.descriptor = nn.Linear(f_conv_channels * f_conv_out, output_dim)
+        self.descriptor = StaticMLPBlockRecSkip(f_conv_channels * f_conv_out, 5, 0.1, F.gelu)
+        self.fc = nn.Linear(f_conv_channels * f_conv_out, output_dim)
 
     def forward(self, x: Tensor) -> Tensor:
         x = x.permute(0, 2, 1)
@@ -55,6 +58,7 @@ class FeatureChannelConv1d(nn.Module):
         x = F.gelu(x)
         x = x.flatten(start_dim=1)
         x = self.descriptor(x)
+        x = self.fc(x)
         return x
 
 
