@@ -164,7 +164,7 @@ fn main_background_thread(
         let (index_sender, index_receiver) = crossbeam_channel::bounded(1);
         let (tensor_sender, tensor_receiver) = crossbeam_channel::bounded(1);
         thread::spawn(move || {
-            worker_thread(dataset, concat_dimension, index_receiver, tensor_sender)
+            worker_thread(dataset, concat_dimension, index_receiver, tensor_sender, seed)
         });
         index_senders.push(index_sender);
         tensor_receivers.push(tensor_receiver);
@@ -205,11 +205,16 @@ fn worker_thread(
     concat_dimension: i64,
     index_receiver: Receiver<Vec<usize>>,
     tensor_sender: Sender<ReadOnlyTensor>,
+    seed: Option<u64>,
 ) {
+    let mut rng = match seed {
+        None => ChaCha8Rng::from_entropy(),
+        Some(s) => ChaCha8Rng::seed_from_u64(s),
+    };
     while let Ok(indices) = index_receiver.recv() {
         let mut tensors = Vec::with_capacity(indices.len());
         for index in indices {
-            let get_item_result = dataset.get_item(index);
+            let get_item_result = dataset.get_item(index, &mut rng);
             let aalto_tensors = get_item_result.unwrap(); // just let it panic
             let chunk = match aalto_tensors {
                 // Dim: [3, 1, seq_len, num_features] -> concat at dim 1
@@ -268,9 +273,9 @@ mod tests {
             num_workers,
             shuffle,
             prefetch_factor,
-            None
+            None,
         )
-        .unwrap();
+            .unwrap();
         for _ in 0..full_batches {
             let batch = dataloader.next().unwrap().0;
             let bbb = batch.size();

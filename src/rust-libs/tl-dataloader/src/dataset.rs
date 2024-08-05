@@ -1,17 +1,15 @@
-use std::sync::Mutex;
-
 use intmap::IntMap;
 use kdam::{tqdm, TqdmParallelIterator};
 use ndarray::{Array2, Axis};
 use ndarray_npy::ReadNpyExt;
 use polars::prelude::*;
-use rand::{Rng, SeedableRng};
+use rand::Rng;
 use rand_chacha::ChaCha8Rng;
 use rayon::prelude::*;
 use tch::Tensor;
 
 use crate::{ArrayIndexTestIdPair, IndexTestPairs, TlDataloaderError};
-use crate::slicer::Slicer;
+use crate::slicer::{deterministic_slice, random_slice};
 
 #[derive(Debug)]
 pub struct SampleInformation {
@@ -32,8 +30,6 @@ pub struct TlDataset {
     tensors: Vec<Tensor>,
     is_fit: bool,
     use_random_slice: bool,
-    slicer: Slicer,
-    rng: Mutex<ChaCha8Rng>,
 }
 
 // https://discuss.pytorch.org/t/is-inference-thread-safe/88583
@@ -48,7 +44,6 @@ impl TlDataset {
         is_fit: bool,
         use_random_slice: bool,
         handle_short_sequence_strategy: HandleShortSequenceStrategy,
-        rng_seed: Option<u64>,
     ) -> Result<Self, TlDataloaderError> {
         let sequence_len = return_sequence_len.into();
 
@@ -130,18 +125,6 @@ impl TlDataset {
             })
             .collect::<Result<Vec<_>, TlDataloaderError>>()?;
 
-        let rng = match rng_seed {
-            None => ChaCha8Rng::from_entropy(),
-            Some(s) => ChaCha8Rng::seed_from_u64(s),
-        };
-
-        let slicer = if use_random_slice {
-            Slicer::Random(rng.clone().into())
-        } else {
-            Slicer::Deterministic
-        };
-
-        let rng = Mutex::new(rng);
 
         Ok(TlDataset {
             partitioned_df,
@@ -151,8 +134,6 @@ impl TlDataset {
             num_features,
             is_fit,
             use_random_slice,
-            slicer,
-            rng
         })
     }
 
@@ -160,25 +141,28 @@ impl TlDataset {
         self.index_sample_map.len()
     }
 
-    pub fn get_item(&self, anchor_index: usize) -> TlDataloaderResult {
+
+    pub fn get_item(&self, index: usize, rng: &mut ChaCha8Rng) -> TlDataloaderResult {
         if self.is_fit {
-            self.get_item_fit(anchor_index)
+            self.get_item_fit(index, rng)
         } else {
-            self.get_item_test(anchor_index)
+            self.get_item_test(index, rng)
         }
     }
 
-    fn get_item_fit(&self, anchor_index: usize) -> TlDataloaderResult {
-        let (positive_index, negative_index) = self.get_positive_negative_indices(anchor_index);
-        let anchor = self
-            .slicer
-            .slice(&self.tensors[anchor_index], self.sequence_len)?;
-        let positive = self
-            .slicer
-            .slice(&self.tensors[positive_index], self.sequence_len)?;
-        let negative = self
-            .slicer
-            .slice(&self.tensors[negative_index], self.sequence_len)?;
+
+    fn get_item_fit(&self, anchor_index: usize, rng: &mut ChaCha8Rng) -> TlDataloaderResult {
+        let (positive_index, negative_index) = self.get_positive_negative_indices(anchor_index, rng);
+        let (anchor, positive, negative) = if self.use_random_slice {
+            (random_slice(&self.tensors[anchor_index], self.sequence_len, rng)?,
+             random_slice(&self.tensors[positive_index], self.sequence_len, rng)?,
+             random_slice(&self.tensors[negative_index], self.sequence_len, rng)?)
+        } else {
+            (deterministic_slice(&self.tensors[anchor_index], self.sequence_len)?,
+             deterministic_slice(&self.tensors[positive_index], self.sequence_len)?,
+             deterministic_slice(&self.tensors[negative_index], self.sequence_len)?)
+        };
+
 
         Ok(TlTensors::Fit {
             anchor,
@@ -187,8 +171,7 @@ impl TlDataset {
         })
     }
 
-    fn get_positive_negative_indices(&self, anchor_index: usize) -> (usize, usize) {
-        let mut rng = self.rng.lock().unwrap();
+    fn get_positive_negative_indices(&self, anchor_index: usize, rng: &mut ChaCha8Rng) -> (usize, usize) {
         let anchor_sample = &self.index_sample_map[anchor_index];
         let anchor_user = anchor_sample.user;
         let anchor_test = anchor_sample.test;
@@ -197,7 +180,7 @@ impl TlDataset {
             .partitioned_df
             .get(anchor_user)
             .unwrap()
-            .get_random_index_for_different_test(anchor_test, &mut rng);
+            .get_random_index_for_different_test(anchor_test, rng);
 
         let mut negative_index_user = rng.gen_range(0..self.index_sample_map.len());
         while self.index_sample_map[negative_index_user].user == anchor_user {
@@ -207,13 +190,18 @@ impl TlDataset {
             .partitioned_df
             .get(self.index_sample_map[negative_index_user].user)
             .unwrap()
-            .get_random_index(&mut rng);
+            .get_random_index(rng);
         (positive_index, negative_index)
     }
 
-    fn get_item_test(&self, index: usize) -> TlDataloaderResult {
-        let x = self.slicer.slice(&self.tensors[index], self.sequence_len)?;
-        Ok(TlTensors::Test(x))
+    fn get_item_test(&self, index: usize, rng: &mut ChaCha8Rng) -> TlDataloaderResult {
+        Ok(TlTensors::Test(
+            if self.use_random_slice {
+                random_slice(&self.tensors[index], self.sequence_len, rng)?
+            } else {
+                deterministic_slice(&self.tensors[index], self.sequence_len)?
+            },
+        ))
     }
 
     pub fn get_is_fit(&self) -> bool {
@@ -246,6 +234,7 @@ pub enum TlTensors {
 
 #[cfg(test)]
 mod tests {
+    use rand_chacha::rand_core::SeedableRng;
     use crate::{get_dataset, get_ds_path};
 
     use super::*;
@@ -259,9 +248,10 @@ mod tests {
     #[test]
     fn test_get_fit() {
         let ds = get_dataset().unwrap();
-        let res = ds.get_item_fit(0).unwrap();
+        let mut rng = &mut ChaCha8Rng::from_entropy();
+        let res = ds.get_item_fit(0, &mut rng).unwrap();
         assert!(matches!(res, TlTensors::Fit { .. }));
-        let res = ds.get_item_test(1).unwrap();
+        let res = ds.get_item_test(1, &mut rng).unwrap();
         assert!(matches!(res, TlTensors::Test { .. }));
     }
 
@@ -269,6 +259,7 @@ mod tests {
     fn pad_short_sequence() {
         let df_path = get_ds_path();
         let seq_len = 800;
+        let mut rng = &mut ChaCha8Rng::from_entropy();
         let ds = TlDataset::from_parquet(
             df_path,
             seq_len,
@@ -276,11 +267,10 @@ mod tests {
             true,
             false,
             HandleShortSequenceStrategy::PadZero,
-            None
         )
-        .unwrap();
+            .unwrap();
         for i in 0..ds.get_len() {
-            let res = ds.get_item_fit(i).unwrap();
+            let res = ds.get_item_fit(i, &mut rng).unwrap();
             if let TlTensors::Fit {
                 anchor,
                 positive,
@@ -298,6 +288,7 @@ mod tests {
     fn drop_short_sequence() {
         let df_path = get_ds_path();
         let seq_len = 30;
+        let mut rng = &mut ChaCha8Rng::from_entropy();
         let ds = TlDataset::from_parquet(
             df_path,
             seq_len,
@@ -305,11 +296,10 @@ mod tests {
             true,
             false,
             HandleShortSequenceStrategy::Drop,
-            None
         )
-        .unwrap();
+            .unwrap();
         for i in 0..ds.get_len() {
-            let res = ds.get_item_fit(i).unwrap();
+            let res = ds.get_item_fit(i, &mut rng).unwrap();
             if let TlTensors::Fit {
                 anchor,
                 positive,

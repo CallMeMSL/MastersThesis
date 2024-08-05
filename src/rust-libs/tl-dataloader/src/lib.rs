@@ -91,6 +91,5 @@ fn get_dataset() -> Result<TlDataset, TlDataloaderError> {
         true,
         true,
         HandleShortSequenceStrategy::Drop,
-        None
     )
 }
