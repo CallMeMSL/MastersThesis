@@ -2980,7 +2980,6 @@ dependencies = [
  "rayon",
  "tch",
  "thiserror",
- "use",
 ]
 
 [[package]]
@@ -3008,6 +3007,7 @@ dependencies = [
  "crossbeam-channel",
  "num",
  "pyo3",
+ "rand_chacha",
  "tch",
  "thiserror",
  "tl-dataloader",
@@ -3176,12 +3176,6 @@ dependencies = [
  "idna",
  "percent-encoding",
 ]
-
-[[package]]
-name = "use"
-version = "0.0.1-pre.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f916b8b6102de89f9999988ddc8e9bd0f119a8344e06bb19b0b03fb655769035"
 
 [[package]]
 name = "uuid"

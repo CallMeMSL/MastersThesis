@@ -4,6 +4,8 @@ use std::sync::Arc;
 use crate::RustBindingError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
+use rand_chacha::ChaCha8Rng;
+use rand_chacha::rand_core::SeedableRng;
 use tch::python::PyTensor;
 use tl_dataloader::dataset::{HandleShortSequenceStrategy, TlDataset, TlTensors};
 
@@ -32,7 +34,7 @@ fn string_strategy_to_enum(strategy: &str) -> PyResult<HandleShortSequenceStrate
 #[pymethods]
 impl TlRustDataset {
     #[new]
-    #[pyo3(signature = (path, return_sequence_len, num_features, is_fit, use_random_slice, short_sequence_strategy = "drop", seed = None, * * _kwargs))]
+    #[pyo3(signature = (path, return_sequence_len, num_features, is_fit, use_random_slice, short_sequence_strategy = "drop", * * _kwargs))]
     fn new(
         path: PathBuf,
         return_sequence_len: i64,
@@ -64,7 +66,7 @@ impl TlRustDataset {
     fn __getitem__(&self, index: usize, py: Python<'_>) -> PyResult<Py<PyAny>> {
         let res = self
             .inner
-            .get_item(index)
+            .get_item(index, &mut ChaCha8Rng::from_entropy())
             .map_err(|a| RustBindingError::new_err(a.to_string()))?;
         Ok(tl_tensor_into_py(res, py))
     }

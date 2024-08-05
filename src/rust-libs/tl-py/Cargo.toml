@@ -16,6 +16,7 @@ num = "0.4.1"
 crossbeam-channel = "0.5.11"
 tl-dataloader = { path = "../tl-dataloader" }
 tl-preprocessing = { path = "../tl-preprocessing" }
+rand_chacha = "0.3.1"
 
 
 
