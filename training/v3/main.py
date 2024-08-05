@@ -90,4 +90,5 @@ def tune_model(config: Config):
 if __name__ == '__main__':
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
     conf = Config.from_py(sys.argv[1])
+    manage_dataset_preprocessing(conf.config_dict)
     start_train(conf.config_dict, "asdasd")
