@@ -13,7 +13,7 @@ DATASET_DIR = Path("~/.data_typenet").expanduser()
 
 mlflow_args = {
     "tracking_uri": "http://35.209.213.100/",
-    "experiment_name": "MT - SimpleConf",
+    "experiment_name": "MT - 1D Conv",
     "log_model": "all",
     "description": "MLP static dim with different block sizes and initial dimension growth.",
 }
