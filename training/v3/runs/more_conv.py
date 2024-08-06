@@ -44,7 +44,7 @@ dataset_args = {
     "path": str(DATASET_DIR),
 }
 model_args = {
-    "model_variant": ModelVariant.LittleConvs,
+    "model_variant": ModelVariant.MoreConvs,
     "output_dim": 128,
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
