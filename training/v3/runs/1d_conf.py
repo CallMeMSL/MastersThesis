@@ -60,7 +60,7 @@ train_args = {
     "max_epochs": 700,
     "max_time": {"hours": 20},
     "early_stopping_patience": 50,
-    "precision": "bf16",
+    "precision": 32,
     "matmul_precision": "medium",
     "additional_callbacks": [LogGradientFlowCallback],
 }
