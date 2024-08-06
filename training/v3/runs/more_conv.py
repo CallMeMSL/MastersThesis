@@ -61,6 +61,6 @@ train_args = {
     "max_time": {"hours": 20},
     "early_stopping_patience": 50,
     "precision": 32,
-    "matmul_precision": "medium",
+    "matmul_precision": "highest",
     "additional_callbacks": [LogGradientFlowCallback],
 }
