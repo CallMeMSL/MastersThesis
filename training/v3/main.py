@@ -58,7 +58,7 @@ def start_train(config: dict, experiment_name: str):
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
                       min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], max_time=config.get("max_time"),
-                      auto_lr_find=False)
+                      auto_lr_find=False, gradient_clip_val=config.get("gradient_clip_val", 0.1),)
     trainer.fit(model, dataset)
 
 
