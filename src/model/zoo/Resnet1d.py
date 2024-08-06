@@ -20,47 +20,6 @@ class SimpleConv1d(nn.Module):
         return x
 
 
-class FeatureChannelConv1d(nn.Module):
-    """
-    Conv1d with features channel.
-
-    """
-
-    def __init__(self, seq_len, num_features: int, output_dim: int, **kwargs):
-        super().__init__()
-
-        chan_1 = 8
-        chan_2 = 16
-        chan_3 = 32
-        chan_comb = chan_1 + chan_2 + chan_3
-        f_conv_channels = chan_comb * 2
-
-        pooling_size = 3
-        pool_out = seq_len // pooling_size
-        f_conv_out = pool_out - 1
-
-        self.convs = nn.ModuleList([
-            nn.Conv1d(num_features, chan_1, 1, padding=0),
-            nn.Conv1d(num_features, chan_2, 3, padding=1),
-            nn.Conv1d(num_features, chan_3, 5, padding=2)
-        ])
-        self.pool = nn.MaxPool1d(pooling_size)
-        self.final_conv = nn.Conv1d(chan_comb, f_conv_channels, 2)
-        # self.descriptor = StaticMLPBlockRecSkip(f_conv_channels * f_conv_out, 5, 0.1, F.gelu)
-        self.fc = nn.Linear(f_conv_channels * f_conv_out, output_dim)
-
-    def forward(self, x: Tensor) -> Tensor:
-        x = x.permute(0, 2, 1)
-        x = torch.cat([conv(x) for conv in self.convs], dim=1)
-        x = F.gelu(x)
-        x = self.pool(x)
-        x = self.final_conv(x)
-        x = F.gelu(x)
-        x = x.flatten(start_dim=1)
-        # x = self.descriptor(x)
-        x = self.fc(x)
-        return x
-
 
 def conv3x3(in_planes: int, out_planes: int, stride: int = 1, groups: int = 1, dilation: int = 1) -> nn.Conv1d:
     """3x3 convolution with padding"""
@@ -358,7 +317,7 @@ class FFNResNet(nn.Module):
 
 
 if __name__ == "__main__":
-    model = FeatureChannelConv1d(30, num_features=5, output_dim=128)
+    model = SimpleConv1d(30, num_features=5, output_dim=128)
     t = torch.randn(64, 30, 5)
     y = model(t)
     print(y.shape)

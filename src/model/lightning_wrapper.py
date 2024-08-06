@@ -13,7 +13,8 @@ from src.model.zoo.FFNGaussian import GaussianFFNTransformer
 from src.model.zoo.FFNTransformer import FFNTransformer
 from src.model.zoo.GaussianTransformer import GaussianTransformer
 from src.model.zoo.Perceptron import MLP, StaticDimMLP, FixedStaticDimMLP
-from src.model.zoo.Resnet1d import ResNet1d, FFNResNet, SimpleConv1d, FeatureChannelConv1d
+from src.model.zoo.Resnet1d import ResNet1d, FFNResNet, SimpleConv1d
+from src.model.zoo.Convolutions import LittleConvs
 from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
 from src.model.zoo.TypeNet import TypeNet
 from src.util import approximate_eer
@@ -34,7 +35,7 @@ class ModelVariant(Enum):
     FFNResNet = FFNResNet
     FixedStaticDimMLP = FixedStaticDimMLP
     SimpleConv = SimpleConv1d
-    FeatureChannelConv1d = FeatureChannelConv1d
+    LittleConvs = LittleConvs
 
 
 class ModelWithKeyEncoder(nn.Module):

@@ -33,7 +33,7 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": 1024,
+    "batch_size": choice([1500, 2000, 3000]),
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
@@ -44,7 +44,7 @@ dataset_args = {
     "path": str(DATASET_DIR),
 }
 model_args = {
-    "model_variant": ModelVariant.FeatureChannelConv1d,
+    "model_variant": ModelVariant.LittleConvs,
     "output_dim": 128,
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
@@ -52,7 +52,7 @@ model_args = {
 }
 train_args = {
     "custom_optimizer": AdamW,
-    "swap_loss": choice([True, False]),
+    "swap_loss": True,
     "tune_runs": 4,
     "parallel_runs": 3,
     "lr": 0.0001,
