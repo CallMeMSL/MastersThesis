@@ -2,28 +2,28 @@
 % https://github.com/mkofinas/tikz-tutorial/blob/main/img/tutorial/transformers/transformers.tex
 
 \begin{tikzpicture}[
-    rotate=-90, transform shape,
+    rotate=-90,
+    transform shape,
+    scale=0.85,
     module/.style={draw, very thick, rounded corners, minimum width=12ex, outer sep=0},
     embmodule/.style={module, fill=red!20},
     mhamodule/.style={module, fill=blue!20},
     lnmodule/.style={module, fill=yellow!20},
     ffnmodule/.style={module, fill=cyan!20},
     arrow/.style={-stealth', thick, rounded corners},
-  ] 
-    \node[ffnmodule, align=left] (mask) {Masking};
+  ]
+    \node[ffnmodule, align=left] (features) {Feature\\Extraction};
+    \node[above=of features, lnmodule, align=center, yshift=-1cm] (mask) {Masking};
     \node[above=of mask, lnmodule, align=center, yshift=-0.2cm] (bn1) {Batch Norm};
     \node[above=of bn1, mhamodule, align=center, yshift=-1cm] (lstm1) {LSTM (128)};
     \node[above=of lstm1, embmodule, align=center, yshift=-0.2cm] (dp) {Dropout};
     \node[above=of dp, lnmodule, align=center, yshift=-0.2cm] (bn2) {Batch Norm};
     \node[above=of bn2, mhamodule, align=center, yshift=-1cm] (lstm2) {LSTM (128)};
-
+    \node[above=of lstm2, align=center, yshift=-0.2cm] (out) {Output\\Embedding};
 
     \draw[arrow] (mask) -- (bn1);
     \draw[arrow] (lstm1) -- (dp);
     \draw[arrow] (dp) -- (bn2);
-
-  
-
-  
+    \draw[arrow] (lstm2) -- (out);
 
 \end{tikzpicture}

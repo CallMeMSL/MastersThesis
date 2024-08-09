@@ -165,7 +165,7 @@ Cargo.lock
 out
 
 *.aux
-*.bbl
+*.bbl*
 *.bcf
 *.blg
 *.fdb_latexmk

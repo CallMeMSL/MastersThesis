@@ -1,3 +1,7 @@
 Dhakal
 Palin
 TypeNet
+LSTMs
+Softmax
+intra-class
+intra

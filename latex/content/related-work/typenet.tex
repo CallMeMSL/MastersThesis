@@ -28,32 +28,131 @@ which scales the timings for continuous typing between 0 and 1 most of the time.
 The final feature is the key code of the pressed key normalized
 into the range from zero to one by dividing the key code by 255.
 
-\begin{figure}[htb]
+\begin{figure}[!htb]
 	\centering
-	\begin{subfigure}[t]{0.54\textwidth}
+	\begin{subfigure}[t]{0.44\textwidth}
 		\centering
 		\includegraphics[scale=0.1]{figs/typenet/encoding.png}
 		\caption{
 			Timing encoding used as features.
-			\\
 			HL: Hold Latency,
 			PL: Press Latency,
-			\\
 			IL: Inter-Key Latency,
 			RL: Release Latency.
 		}
 		\label{fig:typenet:encoding}
 	\end{subfigure}
-	\begin{subfigure}[t]{0.45\textwidth}
+	\begin{subfigure}[t]{0.55\textwidth}
 		\centering
 		\input{figs/typenet/arch.tex}
 		\caption{
-			TypeNet architecture
+			TypeNet architecture.
+			The Network output of the second LSTM at the last time step.
 		}
 		\label{fig:typenet:arch}
 	\end{subfigure}
 	\caption{TypeNet \cite{acien2021typenet} features and architecture}
 \end{figure}
 
+For the Architecture, the researchers decided to use a
+Recurrent Neural Network (RNN) \cite{Rumelhart1986LearningIR}.
+The RNN Structure is composed of two LSTMs with 128 units and recurrent dropout ($p = 0.2$).
+Before each LSTM layer batch normalization and
+between them dropout is performed ($p = 0.5$).
+The architecture is depicted in \ref{fig:typenet:arch}.
 
-test
+The selection of the number of units and layers was based on experimental results.
+The researchers observed only marginal improvements with higher values and
+aimed to mitigate the risk of overfitting.
+In order to train the model with sequences of different lengths in a single batch,
+shorter sequences received padding while for longer sequences the end got truncated.
+Due to masking, no gradients were computed for the padding.
+The final output of the network is a $1 \times 128$ feature vector to recognize a subject.
+The trained RNN is then used as a feature extractor
+that recognizes subjects via a distant measure.
+The is also supped to identify subject without seeing their inputs during training.
+
+The researchers experimented with three different loss function for training the model.
+Softmax, Triplet and Contrastive loss.
+The Softmax loss turns the problem into a classification task and is defined as:
+$$\mathcal{L}_s = -\text{log} \frac{e^{f^C_{I_i}(x_i)}}{\sum^C_{c=1}e^{f^C_c(x_i)}}$$
+where $C$ is the number of Classes used for learning (i.e. identities),
+$\mathbf{f}^C = [f^1,...,f^C]$, where all elements of $\mathbf{f}^C$ will tend to $0$
+except for $f^C_{I_i}$ which will tend to $1$.
+Note that $C$ is a super index to differentiate between $\mathbf{f}$ and $\mathbf{f}^C$,
+see \ref{fig:typenet:softmax}.
+The added dense layer in \ref{fig:typenet:softmax} is to account for the fact that
+the Softmax function is not able to optimize the margin, which is a problem when a high
+intra-class variance might be present.
+The dense layer also maps the output of the RNN from a
+$1 \times 128$ vector to a $1 \times C$ vector.
+During training the model will learn discriminative information from the keystroke sequence
+and will learn to map them onto a class.
+The embedding vectors $\mathbf{f}(\mathbf{x})$ will be close in case both keystroke
+sequences belong to the same subject and vice versa.
+
+\begin{figure}[!htb]
+	\centering
+	\begin{subfigure}[t]{0.38\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figs/typenet/softmax.png}
+		\caption{Softmax Loss}
+		\label{fig:typenet:softmax}
+	\end{subfigure}
+	\begin{subfigure}[t]{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figs/typenet/contrastive.png}
+		\caption{Contrastive Loss}
+		\label{fig:typenet:contrastive}
+	\end{subfigure}
+	\begin{subfigure}[t]{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figs/typenet/triplet.png}
+		\caption{Triplet Loss}
+		\label{fig:typenet:triplet}
+	\end{subfigure}
+	\caption{Learning architecture for the different loss functions.
+	The goal is to find the most discriminant embedding space $f(\pmb{x})$.}
+\end{figure}
+
+The Contrastive loss calculates the euclidean distance between outputs.
+The model will learn to make the distance small between genuine pairs and
+large for an impostor pair by computing this loss function:
+$$\mathcal{L}_{CL} =
+(1-L_{ij})\frac{||\mathbf{f}(\mathbf{x}_i)-\mathbf{f}(\mathbf{x}_j)||^2}{2}
++ L_{ij} \frac{\text{max}^2\{0,\alpha - ||\mathbf{f}(\mathbf{x}_i)-\mathbf{f}(\mathbf{x}_j)||\}}{2}$$
+where $L_{ij}$ is the associated label
+($0$ for a genuine, 1 for an impostor pair) and $\alpha \ge 0$ is the margin.
+The network is then trained using a Siamese architecture, see \ref{fig:typenet:contrastive}.
+
+The Triplet Loss enables learning from positive and negative examples at the same time
+using an anchor point ($A$), a positive example ($P$)
+that is different data sample from the same class
+and a negative example ($N$) that is from a different class:
+$$\mathcal{L}_{TL} = \text{max} \{0,
+||\mathbf{f}(\mathbf{x}_A)-\mathbf{f}(\mathbf{x}_P)||^2 -
+||\mathbf{f}(\mathbf{x}_A)-\mathbf{f}(\mathbf{x}_N)||^2 + \alpha \}$$
+where $\alpha$ is the margin.
+This Loss function is able to learn intra- and inter-class relation
+without the need of explicit class labels.
+During training the distance between the anchor and positive embedding vectors
+(inter-class) is minimized
+while the distance between anchor and the negative embedding vector is maximized.
+
+For model training, only the first $68$ thousand subjects were used.
+All remaining participants were used for model evaluation.
+For the Softmax loss, $C = 10,000$ due to memory constrains.
+This means that 58 thousand subjects were dropped from the training set.
+For the Contrastive Loss,
+they generate genuine and impostor pairs using all keystroke sequences 
+of the user available.
+This yields $15 \cdot 67,999 \cdot 15 = 15,300,000$ impostor pairs
+and $15 \cdot 14/2 = 105$ genuine pairs for each user.
+During training the samples were chosen randomly and balanced between impostor and genuine samples. 
+Random triplets were chosen in the same way for triplet loss training.
+The same dataset ratios were also applied to the mobile training set,
+which contains fewer samples.
+
+Subject authentication works by comparing gallery samples $x_{i,g}$ belonging to the subject $i$
+in the test set to a query sample $x_{j,q}$. When $i = j$ it is a genuine match,
+otherwise an impostor match.
