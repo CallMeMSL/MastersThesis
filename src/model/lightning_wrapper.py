@@ -16,7 +16,7 @@ from src.model.zoo.Perceptron import MLP, StaticDimMLP, FixedStaticDimMLP
 from src.model.zoo.Resnet1d import ResNet1d, FFNResNet, SimpleConv1d
 from src.model.zoo.Convolutions import LittleConvs, MoreConvs, LittleConvsMLP
 from src.model.zoo.SimpleTransformer import SimpleTransformer, SoftmaxTransformer
-from src.model.zoo.TypeNet import TypeNet
+from src.model.zoo.TypeNet import TypeNet, TypeNetMLP
 from src.util import approximate_eer
 
 
@@ -38,6 +38,7 @@ class ModelVariant(Enum):
     LittleConvs = LittleConvs
     LittleConvsMLP = LittleConvsMLP
     MoreConvs = MoreConvs
+    TypeNetMLP = TypeNetMLP
 
 
 class ModelWithKeyEncoder(nn.Module):
