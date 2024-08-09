@@ -12,7 +12,7 @@ class TypeNetMLP(nn.Module):
         self.rnn = TypeNet(num_features, output_dim, between_lstm_dropout, **kwargs)
         mlp_dim_size = 960
         self.adjust = nn.Linear(output_dim, mlp_dim_size)
-        self.mlp = StaticMLPBlockRecSkip(mlp_dim_size, 5, .1, nn.GELU)
+        self.mlp = StaticMLPBlockRecSkip(mlp_dim_size, 5, .1, F.gelu)
         self.final = nn.Linear(mlp_dim_size, output_dim)
 
     def forward(self, x):
