@@ -167,6 +167,12 @@ class KeystrokeRecognitionLightningModel(LightningModule):
 
         eer = approximate_eer(all_genuine_dist, all_impostor_dist)
         self.log("val_eer", eer, prog_bar=True)
+
+        avg_batch_eer = torch.tensor(
+                [approximate_eer(g, i) for g, i in zip(self._eer_genuine_scores, self._eer_impostor_scores)]
+            ).mean()
+        self.log("val_avg_batch_eer", avg_batch_eer)
+
         if 0.0001 < eer < self.min_val_eer:
             self.min_val_eer = eer
             self.log("min_val_eer", eer)
