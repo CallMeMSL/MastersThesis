@@ -115,15 +115,15 @@ sequences belong to the same subject and vice versa.
 	The goal is to find the most discriminant embedding space $f(\pmb{x})$.}
 \end{figure}
 
-The Contrastive loss calculates the euclidean distance between outputs.
+The Contrastive loss calculates the Euclidean distance between outputs.
 The model will learn to make the distance small between genuine pairs and
 large for an impostor pair by computing this loss function:
 $$\mathcal{L}_{CL} =
 (1-L_{ij})\frac{||\mathbf{f}(\mathbf{x}_i)-\mathbf{f}(\mathbf{x}_j)||^2}{2}
 + L_{ij} \frac{\text{max}^2\{0,\alpha - ||\mathbf{f}(\mathbf{x}_i)-\mathbf{f}(\mathbf{x}_j)||\}}{2}$$
 where $L_{ij}$ is the associated label
-($0$ for a genuine, 1 for an impostor pair) and $\alpha \ge 0$ is the margin.
-The network is then trained using a Siamese architecture, see \ref{fig:typenet:contrastive}.
+($0$ for a genuine pair, 1 for an impostor pair) and $\alpha \ge 0$ is the margin.
+The network is then trained using a Siamese architecture; see \ref{fig:typenet:contrastive}.
 
 The Triplet Loss enables learning from positive and negative examples at the same time
 using an anchor point ($A$), a positive example ($P$)
@@ -133,24 +133,23 @@ $$\mathcal{L}_{TL} = \text{max} \{0,
 ||\mathbf{f}(\mathbf{x}_A)-\mathbf{f}(\mathbf{x}_P)||^2 -
 ||\mathbf{f}(\mathbf{x}_A)-\mathbf{f}(\mathbf{x}_N)||^2 + \alpha \}$$
 where $\alpha$ is the margin.
-This Loss function is able to learn intra- and inter-class relation
+This loss function is able to learn intra- and inter-class relation
 without the need of explicit class labels.
-During training the distance between the anchor and positive embedding vectors
+During training, the distance between the anchor and positive embedding vectors
 (inter-class) is minimized
 while the distance between anchor and the negative embedding vector is maximized.
 
 For model training, only the first $68$ thousand subjects were used.
 All remaining participants were used for model evaluation.
-For the Softmax loss, $C = 10,000$ due to memory constrains.
+For the Softmax loss, $C = 10,000$ due to memory constraints.
 This means that 58 thousand subjects were dropped from the training set.
 For the Contrastive Loss,
-they generate genuine and impostor pairs using all keystroke sequences 
+they generate genuine and impostor pairs using all keystroke sequences
 of the user available.
 This yields $15 \cdot 67,999 \cdot 15 = 15,300,000$ impostor pairs
 and $15 \cdot 14/2 = 105$ genuine pairs for each user.
-During training the samples were chosen randomly and balanced between impostor
-and genuine samples. 
-Random triplets were chosen in the same way for triplet loss training.
+During training, the samples were chosen randomly and balanced between impostor and genuine samples.
+Random triplets were chosen the same way for triplet loss training.
 The same dataset ratios were also applied to the mobile training set,
 which contains fewer samples.
 
