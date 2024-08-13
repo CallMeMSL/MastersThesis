@@ -148,11 +148,27 @@ they generate genuine and impostor pairs using all keystroke sequences
 of the user available.
 This yields $15 \cdot 67,999 \cdot 15 = 15,300,000$ impostor pairs
 and $15 \cdot 14/2 = 105$ genuine pairs for each user.
-During training the samples were chosen randomly and balanced between impostor and genuine samples. 
+During training the samples were chosen randomly and balanced between impostor
+and genuine samples. 
 Random triplets were chosen in the same way for triplet loss training.
 The same dataset ratios were also applied to the mobile training set,
 which contains fewer samples.
 
-Subject authentication works by comparing gallery samples $x_{i,g}$ belonging to the subject $i$
-in the test set to a query sample $x_{j,q}$. When $i = j$ it is a genuine match,
+\newcommand{\gallerysample}{\mathbf{x}_{i,g}}
+\newcommand{\querysample}{\mathbf{x}_{j,q}}
+\newcommand{\galleryembedding}{\mathbf{f}(\gallerysample)}
+\newcommand{\queryembedding}{\mathbf{f}(\querysample)}
+
+Subject authentication works by comparing gallery samples $\gallerysample$
+belonging to the subject $i$
+in the test set to a query sample $\querysample$. When $i = j$ it is a genuine match,
 otherwise an impostor match.
+The test score is the average Euclidean distance between each gallery embedding vector
+$\galleryembedding$ and the query embedding vector $\queryembedding$:
+$$s^q_{i,j} = \frac{1}{G}\sum^G_{g=1}||\galleryembedding-\queryembedding||$$
+where $G$ is the number of enrollment samples and $q$ is the query sample of subject $j$.
+From the 15 samples per subject, 5 sequences are retained as true test scores and $1 \leq G \leq 10$.
+This means that the performance of the model is a function dependent on the number of enrollment examples.
+For impostor scores they choose to vary the number of enrolled subjects $k$ in $100 \le k \le K$ where $K$ is
+$100,000$ in the desktop and $30,000$ in the mobile scenario. The results are computed with the Equal Error Rate (EER).
+The EER is computed for each subject and then averaged over all $k$ subjects.
