@@ -7,17 +7,17 @@ of deep learning architectures for scaling up free-text keystroke
 biometrics to hundreds of thousands of users.
 For this they proposed an LSTM \cite{hochreiter1997long} based Neural Network.
 They then exhaustively analyzed
-how the performance is affected with different dataset
-preprocessing and learning strategies.
+how performance is affected with different dataset
+pre-processing and learning strategies.
 
-Four different datasets where used for training and evaluation:
+Four different datasets were used for training and evaluation:
 the Dhakal, Palin, Clarkson II and Buffalo Dataset
 \cite{dhakal2018observations, palin2019people, murphy2017shared, sun2016shared}.
 % todo datensätze
-The Dhakal Dataset was used for training with Desktop inputs
+The Dhakal Dataset was used for training with desktop input,
 while the Palin Dataset contains input data from mobile phones.
-The other two datasets where used to determine
-the regularization ability of the network across datasets.
+The other two data sets were used to determine
+the regularization ability of the network across data sets.
 
 The paper proposes a preprocessing pipeline which extracts 5 features
 for each key press.
@@ -26,7 +26,7 @@ which are illustrated in figure \ref{fig:typenet:encoding}.
 The timings are converted to seconds,
 which scales the timings for continuous typing between 0 and 1 most of the time.
 The final feature is the key code of the pressed key normalized
-into the range from zero to one by dividing the key code by 255.
+in the range from zero to one by dividing the key code by 255.
 
 \begin{figure}[!htb]
 	\centering
@@ -54,11 +54,11 @@ into the range from zero to one by dividing the key code by 255.
 	\caption{TypeNet \cite{acien2021typenet} features and architecture}
 \end{figure}
 
-For the Architecture, the researchers decided to use a
+For the architecture, the researchers decided to use a
 Recurrent Neural Network (RNN) \cite{Rumelhart1986LearningIR}.
 The RNN Structure is composed of two LSTMs with 128 units and recurrent dropout ($p = 0.2$).
 Before each LSTM layer batch normalization and
-between them dropout is performed ($p = 0.5$).
+dropout between them is performed ($p = 0.5$).
 The architecture is depicted in \ref{fig:typenet:arch}.
 
 The selection of the number of units and layers was based on experimental results.
@@ -72,8 +72,8 @@ The trained RNN is then used as a feature extractor
 that recognizes subjects via a distant measure.
 The is also supped to identify subject without seeing their inputs during training.
 
-The researchers experimented with three different loss function for training the model.
-Softmax, Triplet and Contrastive loss.
+The researchers experimented with three different loss functions to train the model.
+Softmax, Triplet, and Contrastive loss.
 The Softmax loss turns the problem into a classification task and is defined as:
 $$\mathcal{L}_s = -\text{log} \frac{e^{f^C_{I_i}(x_i)}}{\sum^C_{c=1}e^{f^C_c(x_i)}}$$
 where $C$ is the number of Classes used for learning (i.e. identities),
@@ -82,11 +82,11 @@ except for $f^C_{I_i}$ which will tend to $1$.
 Note that $C$ is a super index to differentiate between $\mathbf{f}$ and $\mathbf{f}^C$,
 see \ref{fig:typenet:softmax}.
 The added dense layer in \ref{fig:typenet:softmax} is to account for the fact that
-the Softmax function is not able to optimize the margin, which is a problem when a high
-intra-class variance might be present.
+the Softmax function is not able to optimize the margin,
+which is a problem when there might be a high intraclass variance.
 The dense layer also maps the output of the RNN from a
 $1 \times 128$ vector to a $1 \times C$ vector.
-During training the model will learn discriminative information from the keystroke sequence
+During training, the model will learn discriminative information from the keystroke sequence
 and will learn to map them onto a class.
 The embedding vectors $\mathbf{f}(\mathbf{x})$ will be close in case both keystroke
 sequences belong to the same subject and vice versa.
@@ -148,7 +148,7 @@ they generate genuine and impostor pairs using all keystroke sequences
 of the user available.
 This yields $15 \cdot 67,999 \cdot 15 = 15,300,000$ impostor pairs
 and $15 \cdot 14/2 = 105$ genuine pairs for each user.
-During training, the samples were chosen randomly and balanced between impostor and genuine samples.
+During training, samples were randomly chosen and balanced between impostor and genuine samples.
 Random triplets were chosen the same way for triplet loss training.
 The same dataset ratios were also applied to the mobile training set,
 which contains fewer samples.
@@ -166,8 +166,38 @@ The test score is the average Euclidean distance between each gallery embedding 
 $\galleryembedding$ and the query embedding vector $\queryembedding$:
 $$s^q_{i,j} = \frac{1}{G}\sum^G_{g=1}||\galleryembedding-\queryembedding||$$
 where $G$ is the number of enrollment samples and $q$ is the query sample of subject $j$.
-From the 15 samples per subject, 5 sequences are retained as true test scores and $1 \leq G \leq 10$.
+Of the 15 samples per subject, 5 sequences are retained as true test scores and $1 \leq G \leq 10$.
 This means that the performance of the model is a function dependent on the number of enrollment examples.
-For impostor scores they choose to vary the number of enrolled subjects $k$ in $100 \le k \le K$ where $K$ is
-$100,000$ in the desktop and $30,000$ in the mobile scenario. The results are computed with the Equal Error Rate (EER).
-The EER is computed for each subject and then averaged over all $k$ subjects.
+For impostor scores, they choose to vary the number of subjects enrolled $k$ in $100 \le k \le K$ where $K$ is
+$100,000$ on the desktop and $30,000$ in the mobile scenario. The results are computed with the Equal Error Rate (EER).
+The EER is calculated for each subject and then averaged over all $k$ subjects.
+
+The researchers then analyzed the authentication performance of the network depending on the length of the keystroke sequence $M$ and the number of gallery samples $G$.
+The results showed diminishing returns for $M \ge 70$.
+However, adding more sequences to the gallery shows greater improvements with about $50\%$
+relative error reduction when going from $G=1$ to $10$ sequences independent of $M$.
+They report the best results with $M = 70$, $G = 10$ and Triplet Loss (EER = $1.2\%$).
+The second best was the Contrastive Loss ($3.9\%$).
+The worst results resulted with the Softmax Loss ($6.0\%$).
+The mobile data set produced the same placement order, just with overall worse numbers.
+Table \ref{tab:TypeNetResults} shows the results in detail.
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        \multicolumn{1}{|c|}{ $M$ } & \multicolumn{5}{|c|}{$G$} \\
+        \hline
+         & 1 & 2 & 5 & 7 & 10 \\
+         \hline
+        30  & 17.2/10.7/8.6 & 14.1/9.0/6.4  & 13.3/7.3/4.6  & 12.7/6.8/4.1  & 11.5/3.7/3.7  \\
+        50  & 16.8/8.2/5.4  & 13.1/6.7/3.6  & 10.8/5.4/2.2  & 9.2/4.8/1.8   & 8.8/4.3/1.6 \\
+        70  & 14.1/7.7/4.5  & 10.4/6.2/2.8  & 7.5/4.8/1.7   & 6.7/4.3/1.4   & 6.0/3.9/1.2 \\
+        100 & 13.8/7.7/4.2  & 10.1/6.0/2.7  & 7.4/4.7/1.6   & 6.4/4.3/1.5   & 5.7/3.9/1.2 \\
+        150 & 13.8/7.7/4.1  & 10.1/6.0/2.7  & 7.4/4.7/1.6  & 6.5/4.3/1.4   & 5.8/3.8/1.2  \\
+        \hline
+    \end{tabular}
+    \caption{Data table showing the number of keys per sequence ($M$) against the number of enrollment sequences per subject ($G$).
+    Results are the EER for the Softmax/Contrastive/Triplet Loss.}
+    \label{tab:TypeNetResults}
+\end{table}
