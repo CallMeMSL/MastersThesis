@@ -51,6 +51,7 @@ train_args = {
     "custom_optimizer": Adam,
     "tune_runs": 4,
     "lr": 0.0001,
+    "parallel_runs": 2,
     "min_epochs": 20,
     "max_epochs": 700,
     "early_stopping_patience": 20,
