@@ -37,7 +37,7 @@ class TypeNet(nn.Module):
         self.link_LSTMs = link_LSTMs
         self.lstm_2 = nn.LSTM(output_dim, output_dim, batch_first=True)
         self.seq_len = seq_len
-        self._zero_dummy = torch.Tensor([0] * num_features)
+        self._zero_dummy = torch.Tensor([0] * num_features).cuda()
 
     def forward(self, x: Tensor) -> Tensor:
         lengths = self.calculate_batch_seq_len(x)
