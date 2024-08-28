@@ -120,6 +120,20 @@ fn extract_split_props(variant: &str, kwargs: &Bound<PyDict>) -> PyResult<SplitS
                 sample_seed,
             })
         },
+        "TypeNet" => {
+            let train_min_seq_len = get_extract_checked(kwargs, "train_min_seq_len")?;
+            let train_users = get_extract_checked(kwargs, "train_users")?;
+            let num_fitting_inputs_for_train = get_extract_checked(kwargs, "num_fitting_inputs_for_train")?;
+            let val_enrollment_samples = get_extract_checked(kwargs, "val_enrollment_samples")?;
+            let sample_seed = get_extract_checked(kwargs, "sample_seed").ok();
+            Ok(SplitStrategy::TypeNet {
+                train_min_seq_len,
+                train_users,
+                num_fitting_inputs_for_train,
+                val_enrollment_samples,
+                sample_seed,
+            })
+        },
         _ => Err(RustBindingError::new_err(format!(
             "Invalid Split Property Variant: '{variant}'"
         ))),
@@ -136,7 +150,11 @@ fn extract_split_props(variant: &str, kwargs: &Bound<PyDict>) -> PyResult<SplitS
 /// - extract_location: str (required if dataset_variant is "ZipFile" or "RemoteUrl")
 /// - url_source: str (required if dataset_variant is "RemoteUrl")
 /// - download_location: str (required if dataset_variant is "RemoteUrl")
-/// split_variant: str (required) either "ByUser" or "ByEnrollmentSession"
+/// split_variant: str (required) either "ByUser", "ByEnrollmentSession" or "TypeNet"
+/// - train_min_seq_len: i64 (required if split_variant is "TypeNet")
+/// - train_users: i64 (required if split_variant is "TypeNet")
+/// - num_fitting_inputs_for_train: i64 (required if split_variant is "TypeNet")
+/// - val_enrollment_samples: i64 (required if split_variant is "TypeNet")
 /// - train_ratio: f64 (required if split_variant is "ByUser" or "ByEnrollmentSession")
 /// - val_ratio: f64 (required if split_variant is "ByUser" or "ByEnrollmentSession")
 /// - sample_seed: Option<u64> (optional if split_variant is "ByUser" or "ByEnrollmentSession")

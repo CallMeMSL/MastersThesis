@@ -79,6 +79,13 @@ pub enum SplitStrategy {
         val_ratio: f32,
         sample_seed: Option<u64>,
     },
+    TypeNet {
+        train_min_seq_len: u32,
+        train_users: u32,
+        num_fitting_inputs_for_train: u32,
+        val_enrollment_samples: u32,
+        sample_seed: Option<u64>,
+    },
 }
 
 pub fn run_preprocessing_pipline<P, U, F>(
@@ -141,6 +148,19 @@ where
             val_ratio,
             sample_seed,
         } => split::split_by_enrollment_session(train_ratio, val_ratio, sample_seed)?,
+        SplitStrategy::TypeNet {
+            train_min_seq_len,
+            train_users,
+            num_fitting_inputs_for_train,
+            val_enrollment_samples,
+            sample_seed,
+        } => split::type_net_split(
+            train_min_seq_len,
+            train_users,
+            num_fitting_inputs_for_train,
+            val_enrollment_samples,
+            sample_seed,
+        )?,
     };
     split_dataset(
         &processed_dataset_path,

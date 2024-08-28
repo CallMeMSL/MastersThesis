@@ -89,6 +89,66 @@ pub fn split_by_user_ratio(
     }))
 }
 
+pub fn type_net_split(
+    train_min_seq_len: u32,
+    train_users: u32,
+    num_fitting_inputs_for_train: u32,
+    val_enrollment_samples: u32,
+    sample_seed: Option<u64>,
+) -> Result<SplitFunction, TripletLossPreprocessingError> {
+    Ok(Box::new(move |lf: LazyFrame| {
+        let df = lf.clone();
+        let train_users = lf
+            .clone()
+            .group_by([col("user")])
+            .agg([col("sequence_len")
+                .gt_eq(lit(train_min_seq_len))
+                .sum()
+                .gt_eq(lit(num_fitting_inputs_for_train))
+                .alias("candidate")])
+            .filter(col("candidate"))
+            .select([col("user")])
+            .collect()?
+            .sample_n(&Series::new("num", [train_users]), false, true, sample_seed)?
+            .lazy();
+
+        let val_test_users = df
+            .clone()
+            .select(&[col("user")])
+            .unique_stable(None, Default::default())
+            .anti_join(train_users.clone(), col("user"), col("user"))
+            .collect()?;
+
+        let val_test_enrollments = df
+            .clone()
+            .select(&[col("user"), col("test")])
+            .lazy()
+            .anti_join(val_test_users.lazy(), col("user"), col("user"))
+            .collect()?;
+
+        let val_take = Series::new("num", [val_enrollment_samples]);
+        let mut val_data = Vec::new();
+        let mut test_data = Vec::new();
+        for df in val_test_enrollments.partition_by(&["user"], true)? {
+            let val_sample = df.sample_n(&val_take, false, true, sample_seed)?.lazy();
+            let test_sample = df
+                .clone()
+                .lazy()
+                .anti_join(val_sample.clone(), col("test"), col("test"));
+            test_data.push(test_sample);
+            val_data.push(val_sample);
+        }
+        let val = concat(val_data, Default::default())?;
+        let test = concat(test_data, Default::default())?;
+
+        let train = train_users.left_join(df.clone(), col("user"), col("user"));
+        let val = val.left_join(df.clone(), col("user"), col("user"));
+        let test = test.left_join(df.clone(), col("user"), col("user"));
+
+        Ok::<SplitDataset, TripletLossPreprocessingError>(SplitDataset { train, val, test })
+    }))
+}
+
 pub fn split_by_enrollment_session(
     train_ratio: f32,
     val_ratio: f32,
