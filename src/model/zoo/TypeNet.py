@@ -94,6 +94,36 @@ def calculate_unsort_batch_indices(batch_indices, sort_indices):
     return batch_indices[unsort_indices]
 
 
+class TypeNetUnpadded(nn.Module):
+
+    def __init__(self, num_features, output_dim, between_lstm_dropout=.5, link_LSTMs=True, **kwargs):
+        super().__init__()
+        self.batch_norm_1 = nn.BatchNorm1d(num_features)
+        self.lstm_1 = nn.LSTM(num_features, output_dim, batch_first=True)
+        self.batch_norm_2 = nn.BatchNorm1d(output_dim)
+        self.dp = nn.Dropout(between_lstm_dropout)
+        self.link_LSTMs = link_LSTMs
+        self.lstm_2 = nn.LSTM(output_dim, output_dim, batch_first=True)
+
+    def forward(self, x: Tensor) -> Tensor:
+        x = torch.permute(x, (0, 2, 1))
+        x = self.batch_norm_1(x)
+        x = torch.permute(x, (0, 2, 1))
+
+        x, (h, c) = self.lstm_1(x)
+        link = (h, c) if self.link_LSTMs else None
+
+        x = self.dp(x)
+
+        x = torch.permute(x, (0, 2, 1))
+        x = self.batch_norm_2(x)
+        x = torch.permute(x, (0, 2, 1))
+
+        x, _ = self.lstm_2(x, link)
+        x = x[:, -1, :]  # output on last time-step
+        return x
+
+
 if __name__ == '__main__':
     data = torch.randn((63, 30, 5))
     import random
