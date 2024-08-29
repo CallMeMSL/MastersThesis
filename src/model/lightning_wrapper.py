@@ -187,3 +187,34 @@ class KeystrokeRecognitionLightningModel(LightningModule):
                 'monitor': 'val_loss',
             }
         }
+
+
+class SlowKeystrokeRecognitionLightningModel(KeystrokeRecognitionLightningModel):
+    """
+    Same model just no batch repackaging, should make a difference for batch norm
+    """
+
+    def __init__(self, *args, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+
+    def training_step(self, batch, batch_idx, **kwargs: Any) -> STEP_OUTPUT:
+        # batch_dim = [3, batch_size, sequence_length, feature_dim]
+        a, p, n = batch
+        anchor = self.forward(a)
+        positive = self.forward(p)
+        negative = self.forward(n)
+        loss = self.loss(anchor, positive, negative)
+        self.log("train_loss", loss, prog_bar=True, on_epoch=True)
+        return loss
+
+    def validation_step(self, batch, batch_idx, **kwargs: Any) -> STEP_OUTPUT:
+        a, p, n = batch
+        anchor = self.forward(a)
+        positive = self.forward(p)
+        negative = self.forward(n)
+        loss = self.loss(anchor, positive, negative)
+        self.log("val_loss", loss, on_step=False, on_epoch=True)
+
+        self._eer_impostor_scores.append(F.pairwise_distance(anchor, negative))
+        self._eer_genuine_scores.append(F.pairwise_distance(anchor, positive))
+        return loss

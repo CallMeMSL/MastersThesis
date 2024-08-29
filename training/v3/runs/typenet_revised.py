@@ -32,7 +32,7 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": choice([32, 64, 128]),
+    "batch_size": 512,
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
@@ -42,15 +42,17 @@ dataset_args = {
     "path": str(DATASET_DIR)
 }
 model_args = {
+    "margin": 1.5,
+    "slow_mode": True,
     "model_variant": ModelVariant.TypeNetLSTM,
     "between_lstm_dropout": choice([0.1, .3, 0.5]),
-    "link_LSTMs": choice([True, False]),
+    "link_LSTMs": False,
     "output_dim": 128,
 }
 train_args = {
     "custom_optimizer": Adam,
     "tune_runs": 4,
-    "lr": 0.0001,
+    "lr": 0.05,
     "parallel_runs": 1,
     "min_epochs": 20,
     "max_epochs": 700,

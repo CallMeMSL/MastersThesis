@@ -14,7 +14,7 @@ from tl_py import run_preprocessing_pipeline
 from wonderwords import RandomWord
 
 from src.data.Aalto import AaltoDataModule
-from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel
+from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel, SlowKeystrokeRecognitionLightningModel
 from training.v3.defs import Config
 
 
@@ -37,7 +37,10 @@ def start_train(config: dict, experiment_name: str):
     if "seed" in config:
         torch.manual_seed(config["seed"])
     dataset = AaltoDataModule(**config)
-    model = KeystrokeRecognitionLightningModel(**config)
+    if "slow_mode" in config and config["slow_mode"]:
+        model = SlowKeystrokeRecognitionLightningModel(**config)
+    else:
+        model = KeystrokeRecognitionLightningModel(**config)
     tracking_uri = config.get("tracking_uri", "https://mlflow.infra.deepsign.de")
     mlflow.set_tracking_uri(tracking_uri)
     logger = MLFlowLogger(experiment_name=experiment_name,
