@@ -34,7 +34,6 @@ class LittleConvs(nn.Module):
         ])
         self.pool = nn.MaxPool1d(pooling_size)
         self.final_conv = nn.Conv1d(chan_comb, f_conv_channels, 2)
-        # self.descriptor = StaticMLPBlockRecSkip(f_conv_channels * f_conv_out, 5, 0.1, F.gelu)
         self.fc = nn.Linear(f_conv_channels * f_conv_out, output_dim)
 
     def forward(self, x: Tensor) -> Tensor:
@@ -45,7 +44,6 @@ class LittleConvs(nn.Module):
         x = self.final_conv(x)
         x = F.gelu(x)
         x = x.flatten(start_dim=1)
-        # x = self.descriptor(x)
         x = self.fc(x)
         return x
 
@@ -74,6 +72,8 @@ class LittleConvsMLP(nn.Module):
             nn.Conv1d(num_features, chan_2, 3, padding=1),
             nn.Conv1d(num_features, chan_3, 5, padding=2)
         ])
+        # mehr conv layer, kein max pool
+        # research question stellen -> beantworten
         self.pool = nn.MaxPool1d(pooling_size)
         self.final_conv = nn.Conv1d(chan_comb, f_conv_channels, 2)
         self.descriptor = StaticMLPBlockRecSkip(f_conv_channels * f_conv_out, 2, 0.1, F.gelu)
