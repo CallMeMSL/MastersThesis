@@ -76,15 +76,16 @@ class ModelWithKeyEncoder(nn.Module):
 
 class ModelWithKeyEmbeddings(nn.Module):
 
-    def __init__(self, model, num_features, key_embedding_dim, num_embeddings=256, **kwargs):
+    def __init__(self, model, num_features, key_embedding_dim, num_embeddings=256, key_loc=-1, **kwargs):
         super().__init__()
         self.key_embedding_dim = key_embedding_dim
         self.new_feature_size = num_features - 1 + key_embedding_dim
         self.embedding = nn.Embedding(num_embeddings, key_embedding_dim)
+        self.key_loc = key_loc
         self.model = model(num_features=self.new_feature_size, **kwargs)
 
     def forward(self, x):
-        key = (x[:, :, -1:] * 255).long()
+        key = (x[:, :, self.key_loc:] * 255).long()
         key = key.clamp(0, 255)
         x = x[:, :, :-1]
         key = self.embedding(key).view(-1, x.shape[-2], self.key_embedding_dim)
@@ -113,6 +114,9 @@ class KeystrokeRecognitionLightningModel(LightningModule):
             self.model = ModelWithKeyEncoder(self.model, **kwargs)
         elif "key_embedding_dim" in kwargs:
             self.model = ModelWithKeyEmbeddings(self.model, **kwargs)
+        elif "key_embedding_dim_fixed" in kwargs:
+            self.model = ModelWithKeyEmbeddings(self.model, key_loc=0,
+                                                key_embedding_dim=kwargs["key_embedding_dim_fixed"], **kwargs)
         else:
             self.model = self.model(**kwargs)
 
