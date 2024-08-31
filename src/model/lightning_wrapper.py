@@ -76,7 +76,7 @@ class ModelWithKeyEncoder(nn.Module):
 
 class ModelWithKeyEmbeddings(nn.Module):
 
-    def __init__(self, model, num_features, key_embedding_dim, num_embeddings=256, key_loc=-1, **kwargs):
+    def __init__(self, model, num_features, key_embedding_dim, num_embeddings=257, key_loc=-1, **kwargs):
         super().__init__()
         self.key_embedding_dim = key_embedding_dim
         self.new_feature_size = num_features - 1 + key_embedding_dim
@@ -85,9 +85,9 @@ class ModelWithKeyEmbeddings(nn.Module):
         self.model = model(num_features=self.new_feature_size, **kwargs)
 
     def forward(self, x):
-        key = (x[:, :, self.key_loc:] * 255).long()
-        key = key.clamp(0, 255)
-        x = x[:, :, :-1]
+        key = (x[:, :, self.key_loc:] * 256).long()
+        key = key.clamp(0, 257)
+        x = x[:, :, :-1] if self.key_loc == -1 else x[:, :, 1:]
         key = self.embedding(key).view(-1, x.shape[-2], self.key_embedding_dim)
         x = torch.cat((x, key), dim=-1)
         x = self.model(x)
