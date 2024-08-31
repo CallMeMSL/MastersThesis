@@ -85,11 +85,11 @@ class ModelWithKeyEmbeddings(nn.Module):
         self.model = model(num_features=self.new_feature_size, **kwargs)
 
     def forward(self, x):
-        key = (x[:, :, self.key_loc:] * 256).long()
-        key = key.clamp(0, 257)
+        key = (x[:, :, self.key_loc] * 256).long()
+        key = key.clamp(0, 256)
         x = x[:, :, :-1] if self.key_loc == -1 else x[:, :, 1:]
-        key = self.embedding(key).view(-1, x.shape[-2], self.key_embedding_dim)
-        x = torch.cat((x, key), dim=-1)
+        embeddings = self.embedding(key)
+        x = torch.cat((x, embeddings), dim=-1)
         x = self.model(x)
         return x
 
@@ -223,3 +223,11 @@ class SlowKeystrokeRecognitionLightningModel(KeystrokeRecognitionLightningModel)
         self._eer_impostor_scores.append(F.pairwise_distance(anchor, negative))
         self._eer_genuine_scores.append(F.pairwise_distance(anchor, positive))
         return loss
+
+
+if __name__ == '__main__':
+    data = torch.randn((63, 30, 5))
+
+    model = KeystrokeRecognitionLightningModel(ModelVariant.LittleConvsMLP, num_features=5, output_dim=128, seq_len=30,
+                                               key_embedding_dim_fixed=8)
+    o = model(data)
