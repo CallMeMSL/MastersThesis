@@ -5,6 +5,7 @@ import torch.nn as nn
 from torch import Tensor
 from torch.nn import functional as F
 
+from src.model.zoo.Embedding import AaltoEmbedding
 from src.model.zoo.Perceptron import StaticMLPBlockRecSkip
 
 
@@ -91,6 +92,19 @@ class LittleConvsMLP(nn.Module):
         x = self.fc(x)
         return x
 
+
+class AaltoEmbMiniConv(nn.Module):
+
+    def __init__(self, seq_len, output_dim: int, **kwargs):
+        super().__init__()
+
+        self.embeddings = AaltoEmbedding()
+        self.cnn = LittleConvsMLP(seq_len, self.embeddings.output_dim, output_dim)
+
+    def forward(self, x: Tensor) -> Tensor:
+        x = self.embeddings(x)
+        x = self.cnn(x)
+        return x
 
 
 class MoreConvs(nn.Module):
