@@ -106,6 +106,7 @@ class TypeNetUnpadded(nn.Module):
         self.lstm_2 = nn.LSTM(output_dim, output_dim, batch_first=True)
 
     def forward(self, x: Tensor) -> Tensor:
+        x = x.clamp(-5, 256)
         x = torch.permute(x, (0, 2, 1))
         x = self.batch_norm_1(x)
         x = torch.permute(x, (0, 2, 1))

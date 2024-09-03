@@ -20,8 +20,11 @@ class AaltoEmbedding(nn.Module):
 
         self.output_dim = key_dim + hl_dim + il_dim + pl_dim + rl_dim
 
-    def get_index_from_bin(self, x, bin_buffer) -> Tensor:
+    @staticmethod
+    def get_index_from_bin(x, bin_buffer) -> Tensor:
         """
+        returns the index for the bin_embedding using the bin_buffer as reference
+
         x shape: (batch_size, seq_len, 1)
         bin_buffer: one from the buffers
         """
@@ -44,8 +47,8 @@ class AaltoEmbedding(nn.Module):
 
 
 if __name__ == '__main__':
-    x = torch.rand((2, 30, 5))
+    sample = torch.rand((2, 30, 5))
     model = AaltoEmbedding()
-    out = model(x)
+    out = model(sample)
     print(out)
     print(out.shape)
