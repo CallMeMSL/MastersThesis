@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from ray.tune import choice
-from torch.optim import Adam
+from torch.optim import Adam, AdamW
 
 from src.callbacks import LogGradientFlowCallback
 from src.model.lightning_wrapper import ModelVariant
@@ -50,9 +50,9 @@ model_args = {
     "output_dim": 128,
 }
 train_args = {
-    "custom_optimizer": Adam,
+    "custom_optimizer": AdamW,
     "tune_runs": 4,
-    "lr": 0.05,
+    "lr": 0.003,
     "parallel_runs": 1,
     "min_epochs": 20,
     "max_epochs": 700,
