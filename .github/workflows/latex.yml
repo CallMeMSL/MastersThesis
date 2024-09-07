@@ -5,19 +5,24 @@ on:
       paths:
         - 'latex/**'
 
-
 jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v2
-      - run: mv latex/* .
+      #- run: mv latex/* .
       - name: Generate PDF document
-        uses: hspaans/latexmk-action@v1
+#        uses: hspaans/latexmk-action@v1
+#        with:
+#          format: pdf
+#          filename: ./my-thesis.tex
+        uses: yegor256/latexmk-action@0.12.0
         with:
-          format: pdf
-          filename: ./my-thesis.tex
+          cmd: latexmk
+          path: latex
+          opts: -pdf
+          packages: tikz
 
       - name: Upload PDF
         uses: int128/upload-artifact-wiki-action@v1
