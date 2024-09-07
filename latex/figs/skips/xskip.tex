@@ -1,0 +1,17 @@
+\begin{tikzpicture}[auto, node distance=2cm,>=latex']
+    % Nodes
+    \node [draw, rectangle, rounded corners, fill=blue!20] (add) {addition};
+    \node [below=of add] (input) {$x$};
+    \node [right=of input, draw, rectangle, rounded corners, fill=orange!20, yshift=35, xshift=-30] (f) {$F(x, W)$};
+    \node [left=of f, xshift=57] (lambda) {$\lambda$};
+    \node [left=of f, xshift=35] (mult) {\huge $\otimes$};
+    
+
+    % Lines
+    \draw [->] (input) -- (mult.south);                      % Direct path from x to addition
+    \draw [->] (mult) -- (add);
+    \draw [->] (lambda) -- (mult);
+    \draw [->] (input) -- (f.south);                  % Branch from x to F(x,W)
+    \draw [->] (f.north) -- (add.east);            % Output of F(x,W) to multiplier
+    \draw [->] (add) -- ++(0,1) node[above] {$y$};    % Final output
+\end{tikzpicture}
