@@ -1,0 +1,22 @@
+\begin{tikzpicture}[auto, node distance=1cm,>=latex']
+    % Nodes
+    \node [] (input) {$x$};
+    \node [right=of input, draw, rectangle, rounded corners, fill=orange!20, minimum width={width("Layer Norm")+2pt}] (f) {$F(x, W)$};
+    \node [above of=f, draw, rectangle, rounded corners, fill=blue!20, minimum width={width("Layer Norm")+2pt}] (add1) {addition};
+    \node [above=of add1, draw, rectangle, rounded corners, fill=cyan!20, minimum width={width("Layer Norm")+2pt}, yshift=-18] (ln1) {Layer Norm};
+    \node [above of=ln1, draw, rectangle, rounded corners, fill=blue!20, minimum width={width("Layer Norm")+2pt}] (add2) {addition};
+    \node [above=of add2, draw, rectangle, rounded corners, fill=cyan!20, minimum width={width("Layer Norm")+2pt}, yshift=-18] (ln2) {Layer Norm};
+    
+
+    % Lines
+            
+    \draw [->] (input) -- (f.west);               
+    \draw [->] (f) -- (add1);  
+    \draw [->] (input) -- (add1.west); 
+    \draw [->] (add1) -- (ln1);
+    \draw [->] (ln1) -- (add2);
+    \draw [->] (input) -- (add2.west); 
+    \draw [->] (add2) -- (ln2);
+    \draw [->] (ln2) -- ++(0,0.7) node[above] {$y$};
+    
+\end{tikzpicture}

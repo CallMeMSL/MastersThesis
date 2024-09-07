@@ -1,0 +1,33 @@
+\begin{tikzpicture}
+    % Define points for the first triplet (A, P, N)
+    \coordinate (A) at (0,0);
+    \coordinate (P) at (2,1);
+    \coordinate (N) at (4,-1);
+
+    % Draw points
+    \filldraw[blue] (A) circle (2pt) node[anchor=north, text=black] {Anchor (A)};
+    \filldraw[green] (P) circle (2pt) node[anchor=west, text=black] {Positive (P)};
+    \filldraw[red] (N) circle (2pt) node[anchor=north, text=black] {Negative (N)};
+
+    % Draw lines between points
+    \draw[thick, dashed, green] (A) -- (P) node[midway, above] {$\| A - P \|$};
+    \draw[thick, dashed, red] (A) -- (N) node[midway, below] {$\| A - N \|$};
+
+    % Draw swap arrow
+    \draw[->, very thick] (4,0) -- (6,0) node[midway, above] {Anchor Swap};
+
+    % Define points for the swapped triplet (P as anchor)
+    \coordinate (A2) at (8,0);
+    \coordinate (P2) at (10,1);
+    \coordinate (N2) at (12,-1);
+
+    % Draw points after swap
+    \filldraw[green] (P2) circle (2pt) node[anchor=west, text=black] {New Anchor (P)};
+    \filldraw[blue] (A2) circle (2pt) node[anchor=north, text=black] {Old Anchor (A)};
+    \filldraw[red] (N2) circle (2pt) node[anchor=north, text=black] {Negative (N)};
+
+    % Draw lines after swap
+    \draw[thick, dashed, green] (P2) -- (A2) node[midway, above] {$\| A - P \|$};
+    \draw[thick, dashed, blue] (P2) -- (N2) node[midway, below] {$\| P - N \|$};
+
+\end{tikzpicture}

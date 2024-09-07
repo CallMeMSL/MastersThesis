@@ -1,0 +1,79 @@
+\section{Triplet Mining}
+
+This paper introduces an advanced application of triplet-based learning,
+focusing on its broader implications for discriminative learning tasks.
+Although the study focuses on computer vision, particularly local feature descriptors,
+the methodology used is significant for machine learning tasks that involve learning finegrained distinctions between examples.
+
+The main innovation lies in the use of triplet learning,
+which enhances the network's ability to learn robust feature representations by considering relative relationships between three examples simultaneously:
+an anchor, a positive example, and a negative example.
+The objective in this approach is to ensure that the anchor is more similar to the positive example than to the negative one.
+Unlike pair-based approaches, where only two examples (a positive and a negative)
+are presented to the model, the triplet method leverages the relationship among three examples,
+forcing the model to balance between minimizing the distance between the anchor and positive,
+while maximizing the distance between the anchor and negative.
+This results in more nuanced representations, which improves the discriminative ability of the model in various domains.
+This corresponds to the results of \hyperref[chap:rel:TypeNet]{TypeNet}.
+
+In this specific context,
+the authors apply triplet learning to improve local feature
+descriptors, tools that extract unique and
+distinguishing characteristics from an image patch.
+Traditional methods like SIFT have been foundational in this area,
+but recent work in deep learning has shown that CNNs
+can significantly improve the quality of these descriptors. 
+However, previous learning approaches relied mainly on pairs of image patches
+(positive and negative), which limited the model’s ability to learn complex relationships.
+The triplet learning strategy proposed here offers a more refined approach by allowing the
+network to learn richer representations based
+on the relative differences among multiple examples.
+
+The significant contribution of the paper is the introduction of
+in-triplet hard-negative mining.
+Hard-negative mining is a technique commonly used to focus the learning process
+on the most challenging negative examples, those that are difficult to distinguish
+from positive ones.
+In traditional methods, hard negatives are mined from the entire dataset,
+which can be computationally expensive,
+as it requires repeated scans through the data to find the most informative negative examples.
+In-triplet hard-negative mining offers a more efficient solution
+by selecting the hardest negative within the triplet itself,
+defined as the negative example closest to the anchor in the feature space.
+This eliminates the need for additional passes through the data
+and reduces computational overhead while maintaining the benefits of hard-negative mining.
+As a result, the learning process remains focused on the most
+difficult cases without sacrificing efficiency.
+
+\begin{figure}[!htb]
+	\centering
+    %\resizebox{0.8\textwidth}{!}{
+		\input{latex/figs/anchor-swap}
+    %}
+    \caption{Visualization of anchor swapping when $\| P - N \| < \| A - N \|$.}
+	\label{fig:triplet:swap}
+\end{figure}
+
+The intuition behind it is that we want to minimize the distance
+between the anchor sample and the negative sample in order to yield a greater loss for the iteration step.
+This will "move" the generated embeddings more, because the model will be adjusted to push the
+negative sample outside of the margin.
+This is visualized in figure \ref{fig:triplet:swap}.
+This is also essentially a free performance improvement, because we don't need an additional forward pass and just need to compute an additional distance, which is negligible.
+
+To validate their approach,
+the authors apply triplet learning to the task of learning local feature descriptors
+for image patches in computer vision.
+Descriptors such as SIFT \cite{lowe2004distinctive}
+are used to identify key points in images and encode
+them as unique vectors that
+can be compared across different images to find correspondences.
+Although traditional hand-made descriptors have been highly effective,
+CNN based descriptors have demonstrated superior performance
+due to their ability to learn from large datasets.
+The authors propose a shallow CNN architecture:
+two convolutional layers followed by fully connected layers that
+uses triplet learning to improve the quality of the descriptors it generates.
+This shallow architecture is intentionally designed to be computationally efficient,
+enabling real-time applications such as augmented reality or autonomous driving.
+The shallow CNN architecture was able to outperform sift and deeper CNNs at a fraction of the computational cost.

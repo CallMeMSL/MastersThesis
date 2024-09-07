@@ -1,0 +1,107 @@
+\section{Skip Connections}
+
+\citet{liu2021rethinkingskipconnectionlayer} investigated on how different normalization variants
+interact with skip connections\cite{he2016deep}.
+Skip connections allow the bypassing of non-linear layers,
+which helps alleviate issues such as vanishing and exploding gradients,
+making them crucial in networks like ResNets and Transformers.
+However, the paper challenges the assumption that the scaling factor in skip connections
+should always be one, suggesting that improper scaling can lead to severe optimization problems.
+
+The authors propose three main variants of skip connections to address these issues:
+Expanded Skip Connection,
+Expanded Skip Connection with Layer Normalization,
+and Recursive Skip Connection with Layer Normalization.
+Each approach adjusts the way the input and transformed output are integrated in the network.
+The Expanded Skip Connection increases the influence of the input
+by multiplying it by a scaling factor $\lambda > 1$. 
+
+\begin{equation}
+    y = \lambda x + F(x, W) 
+\end{equation}
+
+where $F$ is some non-linear component, parameterized by $W$, of the network.
+The function is visualized in figure \ref{fig:skips:xskip}.
+However, experiments
+show that while increasing $\lambda$ amplifies the input signal,
+it can also lead to gradient instability, resulting in degraded performance.
+To counter these issues,
+the authors introduce Layer Normalization into the skip connection.
+The Expanded Skip Connection with Layer Normalization applies normalization after the scaling,
+which rescales the features in the
+"feature space" rather than the "sample space" like Batch Normalization.
+Layer Normalization helps stabilize the gradient during optimization,
+improving the model’s ability to train deeper networks.
+The authors find that applying LN after scaling allows for more effective training,
+particularly in deeper models.
+
+\begin{figure}[!htb]
+	\centering
+	\begin{subfigure}[t]{0.2\textwidth}
+		\centering
+		\input{latex/figs/skips/vanilla}
+		\caption{
+			Skip Connection defined by \citet{he2016deep}.
+		}
+		\label{fig:skips:vanilla}
+	\end{subfigure}
+ 	\begin{subfigure}[t]{0.24\textwidth}
+		\centering
+		\input{latex/figs/skips/xskip}
+		\caption{
+			Expanded Skip Connection.
+		}
+		\label{fig:skips:xskip}
+	\end{subfigure}
+  	\begin{subfigure}[t]{0.24\textwidth}
+		\centering
+		\input{latex/figs/skips/lnxskip}
+		\caption{
+			Expanded Skip Connection with Layer Normalization.
+		}
+		\label{fig:skips:lnxskip}
+	\end{subfigure}
+   	\begin{subfigure}[t]{0.25\textwidth}
+		\centering
+		\input{latex/figs/skips/recskip}
+		\caption{
+			Recursive Skip Connection with Layer Normalization ($\lambda = 2$).
+		}
+		\label{fig:skips:recskip}
+	\end{subfigure}
+	\caption{Skip connection variants.}
+\end{figure}
+
+The most significant contribution is the Recursive Skip Connection with Layer Normalization.
+In this approach, the skip connection is applied recursively,
+meaning that the skip connection is added to the output of the previous skip connection,
+and Layer Normalization is applied at each stage.
+The recursive nature of this method is described by:
+
+\begin{equation}
+    \begin{split}
+        y_1 &= \text{LN}(x + F(x, W)) \\
+  y_\lambda &= \text{LN}(x + y_{\lambda-1})
+    \end{split}
+\end{equation}
+
+This recursive formulation allows for gradual modulation of the input and the transformed output.
+It enables the model to incorporate more information from the input at each recursive step,
+while Layer Normalization ensures that the optimization process remains stable.
+For example, when $\lambda = 2$, the model combines the input and the transformed output as
+$y_2 = \text{LN}(x + \text{LN}(x + F(x, W)))$.
+This is visualized in figure \ref{fig:skips:recskip}.
+
+The authors conduct extensive experiments to test these methods.
+They show that the Recursive Skip Connection with Layer Normalization
+consistently outperforms traditional skip connections, especially in very deep models.
+The empirical results highlight that skip connections without normalization can cause
+gradients to explode or vanish, particularly in deeper layers.
+However, by incorporating Layer Normalization and recursively applying the skip connection,
+the gradient norm stabilizes, leading to smoother optimization and improved performance.
+
+Recursive Skip Connections not only stabilizes training,
+but also improve parameter efficiency.
+The authors demonstrate that this approach can achieve performance comparable to or even
+better than traditional methods with fewer parameters,
+making it highly efficient for models with limited computational resources.

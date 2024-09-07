@@ -1,0 +1,22 @@
+The prime example of a deep learning model is the Feedforward Deep Network,
+also known as the Multilayer Perceptron (MLP).
+An MLP is essentially a mathematical function $f^*$ that maps a set of input values $x$ to output values $y$. This function is created by composing numerous simpler functions $f$, to achieve a complex function approximation, so that
+$$ f^* (x) = f^n (... f^2 (f^1 (x))) = \hat{y} \approx y$$
+where $f^i(x) = \phi^i (x \cdot \omega^i + b^i)$ with $b^i$ and $\omega^i$ being the respective trainable weight and bias (collectively called parameters) and $\phi^i$ being the nonlinear activation function of the $i$-th layer.
+$\hat{y}$ is the output of the network for $x$, which should be approximately $y$, which is the expected output of the function.
+The degree to which $\hat{y}$ can approximate for all
+possible values of x depends on the network architecture and the trained weights.
+
+The process of determining good parameters is called backpropagation.
+Backpropagation is a fundamental algorithm in machine learning, particularly used to train artificial neural networks.
+For this, we first perform a forward pass, which means that we just calculate $\hat{y}$ for $x$.
+Afterwards, we calculate the loss with a loss function $\mathcal{L}$.
+There are a large number of established loss functions that can be used during training, and
+which one is suitable for the task depends on the training data and desired output.
+A valid loss function, for example, would be the output of the model $\hat{y}$ and the ground truth $y$, if the ground truth is given.
+One thing they all have in common is that they take $\hat{y}$ as input and return a loss,
+which is a metric to quantify the error in the output of the network for the given input data.
+Since we want to make the loss as small as possible, we would like to find the global minimum of $L$.
+The loss gradient with respect to each parameter can be calculated using backpropagation \cite{Goodfellow-et-al-2016}.
+These calculated gradients are then used to update the parameters with an optimizer
+(e.g., Stochastic Gradient Descent \cite{amari1993backpropagation}, Adam \cite{kingma2017adammethodstochasticoptimization}).
