@@ -10,7 +10,7 @@ DATASET_DIR = Path("~/.data_typenet_small_padding_30_min").expanduser()
 
 mlflow_args = {
     "tracking_uri": "http://35.209.213.100/",
-    "experiment_name": "MT - Typenet revised unpadded",
+    "experiment_name": "MT - Typenet revised unpadded low lr",
     "log_model": "all",
     "description": "retry typenet",
 }
@@ -32,7 +32,7 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": 512,
+    "batch_size": 32,
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
@@ -52,7 +52,7 @@ model_args = {
 train_args = {
     "custom_optimizer": AdamW,
     "tune_runs": 4,
-    "lr": 0.003,
+    "lr": 0.0001,
     "parallel_runs": 1,
     "min_epochs": 20,
     "max_epochs": 700,
