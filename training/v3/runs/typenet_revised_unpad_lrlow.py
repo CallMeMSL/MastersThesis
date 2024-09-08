@@ -6,7 +6,7 @@ from torch.optim import Adam, AdamW
 from src.callbacks import LogGradientFlowCallback
 from src.model.lightning_wrapper import ModelVariant
 
-DATASET_DIR = Path("~/.data_typenet").expanduser()
+DATASET_DIR = Path("~/.data_typenet_small_padding_30_min").expanduser()
 
 mlflow_args = {
     "tracking_uri": "http://35.209.213.100/",
