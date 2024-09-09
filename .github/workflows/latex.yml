@@ -2,8 +2,8 @@ name: Latex Content
 
 on:
   push:
-#      paths:
-#        - 'latex/**'
+      paths:
+        - 'latex/**'
 
 jobs:
   build-test:
