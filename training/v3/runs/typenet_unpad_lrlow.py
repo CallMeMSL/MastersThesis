@@ -10,7 +10,7 @@ DATASET_DIR = Path("~/.data_typenet_small_padding_30_min").expanduser()
 
 mlflow_args = {
     "tracking_uri": "http://35.209.213.100/",
-    "experiment_name": "MT - Typenet revised unpadded low lr",
+    "experiment_name": "MT - Typenet revised unpadded low lr big batch",
     "log_model": "all",
     "description": "retry typenet",
 }
