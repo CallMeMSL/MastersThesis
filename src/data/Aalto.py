@@ -5,7 +5,6 @@ from pathlib import Path
 
 import polars as pl
 import numpy as np
-import ray
 import torch
 from tl_py import TlRustDataset, TlRustDataLoader, run_preprocessing_pipeline
 from pytorch_lightning import LightningDataModule
@@ -190,42 +189,3 @@ class AaltoDataModule(LightningDataModule):
         return self.dataloader_variant.load_data_loader(self.test_df, self.batch_size, self.num_workers, False,
                                                         self.prefetch_factor)
 
-
-def load_into_ray_shared_memory(path: Path, seq_len: int, num_features: int):
-    path = Path(path) if path is not None else default_dataset_location
-    train = ray.put(TlRustDataset(path / "train.parquet", seq_len,
-                                  num_features, True, True))
-    val = ray.put(TlRustDataset(path / "val.parquet", seq_len,
-                                num_features, True, False))
-    return train, val
-
-
-class SharedRayAaltoDataModule(LightningDataModule):
-
-    def __init__(self, train_ref, val_ref, batch_size: int, seq_len: int, path: str | None = None,
-                 num_features: int = 5, num_workers=0, prefetch_factor=3, preprocess_args=None, **kwargs):
-        super().__init__()
-        self.path = Path(path) if path is not None else default_dataset_location
-        self.batch_size = batch_size
-        self.seq_len = seq_len
-        self.num_features = num_features
-        self.num_workers = num_workers
-        self.prefetch_factor = prefetch_factor
-        self.preprocess_args = preprocess_args
-
-        self.train_df_ref = train_ref
-        self.val_df_ref = val_ref
-
-    def prepare_data(self) -> None:
-        if self.preprocess_args is not None:
-            run_preprocessing_pipeline(**self.preprocess_args)
-
-    def train_dataloader(self) -> TRAIN_DATALOADERS:
-        train_df = ray.get(self.train_df_ref)
-        return TlRustDataLoader(train_df, self.batch_size, self.num_workers, True,
-                                self.prefetch_factor)
-
-    def val_dataloader(self) -> EVAL_DATALOADERS:
-        val_df = ray.get(self.val_df_ref)
-        return TlRustDataLoader(val_df, self.batch_size, self.num_workers, False,
-                                self.prefetch_factor)

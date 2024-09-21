@@ -13,8 +13,9 @@ from ray.tune.integration.pytorch_lightning import TuneReportCheckpointCallback
 from tl_py import run_preprocessing_pipeline
 from wonderwords import RandomWord
 
-from src.data.Aalto import AaltoDataModule, load_into_ray_shared_memory, SharedRayAaltoDataModule
+from src.data.Aalto import AaltoDataModule
 from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel, SlowKeystrokeRecognitionLightningModel
+from src.util import SystemMutex
 from training.v3.defs import Config
 
 
@@ -30,16 +31,15 @@ def manage_dataset_preprocessing(config: dict):
     run_preprocessing_pipeline(**config)
 
 
-def start_train(config: dict, experiment_name: str, train_ref, val_ref):
+def start_train(config: dict, experiment_name: str):
     name = "".join([w.capitalize() for w in RandomWord().random_words(4)])
     if "matmul_precision" in config:
         torch.set_float32_matmul_precision(config["matmul_precision"])
     if "seed" in config:
         torch.manual_seed(config["seed"])
-    if train_ref is not None and val_ref is not None:
-        dataset = SharedRayAaltoDataModule(train_ref, val_ref, **config)
-    else:
+    with SystemMutex("train-data-prep"):
         dataset = AaltoDataModule(**config)
+        dataset.setup("fit")
     if "slow_mode" in config and config["slow_mode"]:
         model = SlowKeystrokeRecognitionLightningModel(**config)
     else:
@@ -74,15 +74,9 @@ def tune_model(config: Config):
     num_samples = config_dict["tune_runs"]
 
     parallel_runs = config_dict.get("parallel_runs", 1)
-    if config_dict["dataloader_implementation_variant"] == "SHARED-RUST":
-        train_ref, val_ref = load_into_ray_shared_memory(config_dict["path"], config_dict["seq_len"],
-                                                         config_dict["num_features"])
-    else:
-        train_ref, val_ref = None, None
     del config_dict["tune_runs"]
     del config_dict["parallel_runs"]
-    trainable = tune.with_parameters(start_train, experiment_name=config_dict["experiment_name"], train_ref=train_ref,
-                                     val_ref=val_ref)
+    trainable = tune.with_parameters(start_train, experiment_name=config_dict["experiment_name"])
     tuner = tune.Tuner(
         tune.with_resources(trainable, resources={"cpu": cpu_count() / parallel_runs, "gpu": 1 / parallel_runs}),
         tune_config=tune.TuneConfig(

@@ -38,7 +38,7 @@ dataset_args = {
     "num_workers": 2,
     "short_sequence_strategy": "pad_zero",
     "dataset_implementation_variant": "RUST",
-    "dataloader_implementation_variant": "SHARED-RUST",
+    "dataloader_implementation_variant": "RUST",
     "path": str(DATASET_DIR)
 }
 model_args = {

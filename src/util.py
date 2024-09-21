@@ -1,9 +1,26 @@
+import hashlib
+
+import fcntl
 import numpy as np
 import torch
 import torch.nn.functional as F
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
 from torch import nn
+
+
+class SystemMutex:
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        lock_id = hashlib.md5(self.name.encode('utf8')).hexdigest()
+        self.fp = open(f'/tmp/.lock-{lock_id}.lck', 'wb')
+        fcntl.flock(self.fp.fileno(), fcntl.LOCK_EX)
+
+    def __exit__(self, _type, value, tb):
+        fcntl.flock(self.fp.fileno(), fcntl.LOCK_UN)
+        self.fp.close()
 
 
 def far_frr(genuine, impostor, threshold):
@@ -103,7 +120,3 @@ class Normalize(nn.Module):
 
     def extra_repr(self) -> str:
         return "dim={dim}".format(dim=self.dim)
-
-
-
-
