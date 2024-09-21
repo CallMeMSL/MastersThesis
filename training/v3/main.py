@@ -13,7 +13,7 @@ from ray.tune.integration.pytorch_lightning import TuneReportCheckpointCallback
 from tl_py import run_preprocessing_pipeline
 from wonderwords import RandomWord
 
-from src.data.Aalto import AaltoDataModule
+from src.data.Aalto import AaltoDataModule, load_into_ray_shared_memory, SharedRayAaltoDataModule
 from src.model.lightning_wrapper import KeystrokeRecognitionLightningModel, SlowKeystrokeRecognitionLightningModel
 from training.v3.defs import Config
 
@@ -30,13 +30,16 @@ def manage_dataset_preprocessing(config: dict):
     run_preprocessing_pipeline(**config)
 
 
-def start_train(config: dict, experiment_name: str):
+def start_train(config: dict, experiment_name: str, train_ref, val_ref):
     name = "".join([w.capitalize() for w in RandomWord().random_words(4)])
     if "matmul_precision" in config:
         torch.set_float32_matmul_precision(config["matmul_precision"])
     if "seed" in config:
         torch.manual_seed(config["seed"])
-    dataset = AaltoDataModule(**config)
+    if train_ref is not None and val_ref is not None:
+        dataset = SharedRayAaltoDataModule(train_ref, val_ref, **config)
+    else:
+        dataset = AaltoDataModule(**config)
     if "slow_mode" in config and config["slow_mode"]:
         model = SlowKeystrokeRecognitionLightningModel(**config)
     else:
@@ -61,7 +64,7 @@ def start_train(config: dict, experiment_name: str):
 
     trainer = Trainer(precision=config["precision"], accelerator="gpu", logger=logger, callbacks=callbacks,
                       min_epochs=config["min_epochs"], max_epochs=config["max_epochs"], max_time=config.get("max_time"),
-                      auto_lr_find=False, gradient_clip_val=config.get("gradient_clip_val", 0.1),)
+                      auto_lr_find=False, gradient_clip_val=config.get("gradient_clip_val", 0.1), )
     trainer.fit(model, dataset)
 
 
@@ -69,10 +72,17 @@ def tune_model(config: Config):
     manage_dataset_preprocessing(config.preprocessing_args)
     config_dict = config.config_dict
     num_samples = config_dict["tune_runs"]
+
     parallel_runs = config_dict.get("parallel_runs", 1)
+    if config_dict["dataloader_implementation_variant"] == "SHARED-RUST":
+        train_ref, val_ref = load_into_ray_shared_memory(config_dict["path"], config_dict["seq_len"],
+                                                         config_dict["num_features"])
+    else:
+        train_ref, val_ref = None, None
     del config_dict["tune_runs"]
     del config_dict["parallel_runs"]
-    trainable = tune.with_parameters(start_train, experiment_name=config_dict["experiment_name"])
+    trainable = tune.with_parameters(start_train, experiment_name=config_dict["experiment_name"], train_ref=train_ref,
+                                     val_ref=val_ref)
     tuner = tune.Tuner(
         tune.with_resources(trainable, resources={"cpu": cpu_count() / parallel_runs, "gpu": 1 / parallel_runs}),
         tune_config=tune.TuneConfig(
@@ -89,6 +99,7 @@ def tune_model(config: Config):
     results = tuner.fit()
     res_conf = results.get_best_result().config
     print(res_conf)
+
 
 if __name__ == '__main__':
     mlflow.set_tracking_uri("https://mlflow.infra.deepsign.de")
