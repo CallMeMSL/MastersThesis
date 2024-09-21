@@ -161,13 +161,16 @@ class AaltoDataModule(LightningDataModule):
     def setup(self, stage: str) -> None:
         match stage:
             case "fit":
-                self.train_df = self.dataset_variant.load_dataset(self.path / "train.parquet", self.seq_len,
-                                                                  self.num_features, True, True)
-                self.val_df = self.dataset_variant.load_dataset(self.path / "val.parquet", self.seq_len,
-                                                                self.num_features, True, False)
+                if self.train_df is None:
+                    self.train_df = self.dataset_variant.load_dataset(self.path / "train.parquet", self.seq_len,
+                                                                      self.num_features, True, True)
+                if self.val_df is None:
+                    self.val_df = self.dataset_variant.load_dataset(self.path / "val.parquet", self.seq_len,
+                                                                    self.num_features, True, False)
             case "test":
-                self.test_df = self.dataset_variant.load_dataset(self.path / "test.parquet", self.seq_len,
-                                                                 self.num_features, False, False)
+                if self.test_df is None:
+                    self.test_df = self.dataset_variant.load_dataset(self.path / "test.parquet", self.seq_len,
+                                                                     self.num_features, False, False)
             case "validate":
                 if self.val_df is None:
                     self.val_df = self.dataset_variant.load_dataset(self.path / "val.parquet", self.seq_len,
@@ -188,4 +191,3 @@ class AaltoDataModule(LightningDataModule):
     def test_dataloader(self) -> EVAL_DATALOADERS:
         return self.dataloader_variant.load_data_loader(self.test_df, self.batch_size, self.num_workers, False,
                                                         self.prefetch_factor)
-
