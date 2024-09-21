@@ -192,6 +192,7 @@ class AaltoDataModule(LightningDataModule):
 
 
 def load_into_ray_shared_memory(path: Path, seq_len: int, num_features: int):
+    path = Path(path) if path is not None else default_dataset_location
     train = ray.put(TlRustDataset(path / "train.parquet", seq_len,
                                   num_features, True, True))
     val = ray.put(TlRustDataset(path / "val.parquet", seq_len,
