@@ -6,7 +6,7 @@ from torch.optim import Adam, AdamW
 from src.callbacks import LogGradientFlowCallback
 from src.model.lightning_wrapper import ModelVariant
 
-DATASET_DIR = Path("~/.data_typenet").expanduser()
+DATASET_DIR = Path("~/.data_typenet_small_padding_30_min").expanduser()
 
 mlflow_args = {
     "tracking_uri": "http://35.209.213.100/",
@@ -19,9 +19,11 @@ preprocessing_args = {
     "url_source": "https://userinterfaces.aalto.fi/136Mkeystrokes/data/Keystrokes.zip",
     "download_location": str(DATASET_DIR / "Keystrokes.zip"),
     "extract_location": str(DATASET_DIR),
-    "split_variant": "ByUser",
-    "train_ratio": 0.8,
-    "val_ratio": 0.1,
+    "split_variant": "TypeNet",
+    "train_min_seq_len": 30,
+    "train_users": 68_000,
+    "num_fitting_inputs_for_train": 10,
+    "val_enrollment_samples": 10,
     "sample_seed": 42,
     "transform_fn": "one_keycode_with_two_key_timings",
     "processed_dataset_path": str(DATASET_DIR / "all.parquet"),
@@ -30,7 +32,7 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": choice([512, 1024]),
+    "batch_size": 512,
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
