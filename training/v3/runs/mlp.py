@@ -30,11 +30,11 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": choice([128, 256, 512]),
+    "batch_size": 512,
     "seq_len": 30,
     "num_features": 5,
-    "num_workers": 6,
-    "short_sequence_strategy": choice(["pad_zero", "drop"]),
+    "num_workers": 2,
+    "short_sequence_strategy": "drop",
     "dataset_implementation_variant": "RUST",
     "dataloader_implementation_variant": "RUST",
     "path": str(DATASET_DIR),
@@ -51,8 +51,8 @@ model_args = {
 }
 train_args = {
     "custom_optimizer": RAdam,
-    "tune_runs": 10,
-    "parallel_runs": 5,
+    "tune_runs": 3,
+    "parallel_runs": 3,
     "lr": 0.001,
     "min_epochs": 20,
     "max_epochs": 700,
