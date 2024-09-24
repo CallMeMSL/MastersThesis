@@ -3,12 +3,13 @@ from pathlib import Path
 from ray.tune import choice, quniform
 from torch.optim import RAdam
 
+from src.callbacks import LogGradientFlowCallback
 from src.model.lightning_wrapper import ModelVariant
 
 DATASET_DIR = Path("~/.data_typenet").expanduser()
 
 mlflow_args = {
-    "tracking_uri": "https://mlflow.infra.deepsign.de",
+    "tracking_uri": "http://35.209.213.100/",
     "experiment_name": "MT - MLP initial tries",
     "log_model": "all",
     "description": "Behave Former without Triplets",
@@ -41,24 +42,23 @@ dataset_args = {
 model_args = {
     "model_variant": ModelVariant.MLP,
     "output_dim": 128,
-    "initial_dimension_growth": quniform(2.0, 5.0, 1.0),
-    "block_dimension_growth": quniform(.5, .8, .1),
-    "transformer_dropout": choice([0.1, 0.3]),
+    "initial_dimension_growth": 4,
+    "block_dimension_growth": .7,
     "block_sizes": choice([
         [7, 5, 3],
         [12, 3],
-        [5, 5, 5, 5, 5],
     ]),
 }
 train_args = {
     "custom_optimizer": RAdam,
     "tune_runs": 10,
     "parallel_runs": 5,
-    "lr": 0.01,
+    "lr": 0.001,
     "min_epochs": 20,
     "max_epochs": 700,
     "max_time": {"hours": 20},
     "early_stopping_patience": 50,
     "precision": "bf16",
     "matmul_precision": "medium",
+    "additional_callbacks": [LogGradientFlowCallback],
 }
