@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from ray.tune import choice, quniform
-from torch.optim import RAdam
+from torch.optim import RAdam, Adam
 
 from src.callbacks import LogGradientFlowCallback
 from src.model.lightning_wrapper import ModelVariant
