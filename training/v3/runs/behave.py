@@ -31,7 +31,7 @@ dataset_args = {
     "batch_size": 512,
     "seq_len": 30,
     "num_features": 10,
-    "num_workers": 6,
+    "num_workers": 2,
     "short_sequence_strategy": "drop",
     "dataset_implementation_variant": "RUST",
     "dataloader_implementation_variant": "RUST",
