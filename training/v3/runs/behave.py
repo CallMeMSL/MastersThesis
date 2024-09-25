@@ -7,8 +7,8 @@ from src.model.lightning_wrapper import ModelVariant
 DATASET_DIR = Path("~/.data_behaveformer").expanduser()
 
 mlflow_args = {
-    "tracking_uri": "https://mlflow.infra.deepsign.de",
-    "experiment_name": "MT - Bravo Model",
+    "tracking_uri": "http://35.209.213.100/",
+    "experiment_name": "MT - BehaveFormer",
     "log_model": "all",
     "description": "Behave Former without Triplets",
 }
