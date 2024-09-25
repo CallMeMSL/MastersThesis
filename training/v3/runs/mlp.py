@@ -44,16 +44,15 @@ model_args = {
     "output_dim": 128,
     "initial_dimension_growth": 4,
     "block_dimension_growth": .7,
-    "block_sizes": choice([
-        [7, 5, 3],
-        [12, 3],
-    ]),
+    "block_sizes":
+        [5, 5, 5, 5, 5]
+    ,
 }
 train_args = {
     "custom_optimizer": RAdam,
     "tune_runs": 3,
-    "parallel_runs": 3,
-    "lr": 0.001,
+    "parallel_runs": 1,
+    "lr": 0.0001,
     "min_epochs": 20,
     "max_epochs": 700,
     "max_time": {"hours": 20},
