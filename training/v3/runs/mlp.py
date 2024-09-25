@@ -30,7 +30,7 @@ preprocessing_args = {
     "test_path": str(DATASET_DIR / "test.parquet"),
 }
 dataset_args = {
-    "batch_size": 512,
+    "batch_size": 265,
     "seq_len": 30,
     "num_features": 5,
     "num_workers": 2,
@@ -43,21 +43,21 @@ model_args = {
     "model_variant": ModelVariant.MLP,
     "output_dim": 128,
     "initial_dimension_growth": 4,
-    "block_dimension_growth": .7,
+    "block_dimension_growth": 1,
     "block_sizes":
-        [5, 5, 5, 5, 5]
+        [5, 5, 5, 5]
     ,
 }
 train_args = {
     "custom_optimizer": RAdam,
     "tune_runs": 3,
     "parallel_runs": 1,
-    "lr": 0.0001,
+    "lr": 0.001,
     "min_epochs": 20,
     "max_epochs": 700,
     "max_time": {"hours": 20},
     "early_stopping_patience": 50,
     "precision": "bf16",
     "matmul_precision": "medium",
-    "additional_callbacks": [LogGradientFlowCallback],
+    "additional_callbacks": [lambda: LogGradientFlowCallback(logs_per_epoch=4)],
 }
