@@ -49,7 +49,7 @@ model_args = {
     ,
 }
 train_args = {
-    "custom_optimizer": RAdam,
+    "custom_optimizer": Adam,
     "tune_runs": 3,
     "parallel_runs": 1,
     "lr": 0.001,
