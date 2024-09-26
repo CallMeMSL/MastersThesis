@@ -46,11 +46,10 @@ dataset_args = {
 model_args = {
     "model_variant": ModelVariant.StaticDimMLP,
     "output_dim": 128,
-    "initial_dimension_growth": 5,
+    "initial_dimension_growth": tune.randint(3, 6),
     "block_sizes": [5, 5, 5, 5, 5],
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
-    "key_features": tune.randint(4, 9),
 }
 train_args = {
     "custom_optimizer": AdamW,
