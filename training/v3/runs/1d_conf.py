@@ -48,13 +48,13 @@ model_args = {
     "output_dim": 128,
     "block_type": StaticMLPBlockRecSkip,
     "block_activation": gelu,
-    "key_embedding_dim": 8,
+    "key_embedding_dim_fixed": 8,
 }
 train_args = {
     "custom_optimizer": AdamW,
     "swap_loss": True,
     "tune_runs": 4,
-    "parallel_runs": 3,
+    "parallel_runs": 4,
     "lr": 0.0001,
     "min_epochs": 20,
     "max_epochs": 700,
