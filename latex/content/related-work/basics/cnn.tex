@@ -1,10 +1,13 @@
-A different specialized type of network is the  Convolutional Neural Network (CNN) \cite{cnnpaper}.
-They work well with data that has a known grid-like topology.
-This might be for example time series data in one-dimensional case or images for a two-dimensional case.
+\subsection{Convolutional Neural Networks}
+A different specialized type of network is the Convolutional Neural Network (CNN) \cite{cnnpaper}.
+CNNs demonstrate efficacy when applied to data sets characterized by a known grid-like
+structure \cite{Goodfellow-et-al-2016}.
+Examples of such data include one-dimensional time series and two-dimensional images.
 
-The term 'convolutional neural network' refers to a network that utilizes a mathematical operation known as convolution. Convolution is a specific type of linear operation.
+The term 'Convolution' refers to the mathematical convolution operation.
+Convolution is a specific type of linear operation.
 Convolutional networks are essentially neural networks that replace
-general matrix multiplication with a convolution operation in at least one of their layers.
+general matrix multiplication with a convolution operation in at least one of their layers \cite{Goodfellow-et-al-2016}.
 A convolution is formally defined as
 \begin{equation}
     s(t) = (x \ast w)(t) = \int x(a) w(t-a) da
@@ -12,8 +15,8 @@ A convolution is formally defined as
 \end{equation}
 where $x(t)$ is the input (for example, a measurement at timestep $t$) and $w$ is the parameterized kernel, which can be interpreted as a weighting function. The $\ast$ denotes the convolution operation.
 The output of $s(t)$ is referred to as a feature map.
-Instead of (\ref{eg:basics:cnndef}), most machine learning libraries implement convolutions using cross-correlation,
-producing identical results for this task.
+Instead of (\ref{eg:basics:cnndef}), most machine learning libraries implement convolutions using cross-correlation \cite{pytorch, tensorflow2015-whitepaper},
+which produces identical results when the kernel is a learned parameter \cite{Goodfellow-et-al-2016}.
 
 \begin{figure}[!htb]
 	\centering
@@ -24,7 +27,7 @@ producing identical results for this task.
 
 Convolution leverages three important ideas that can help improve a machine
 learning system: sparse interactions, parameter sharing, and equivariant representations.
-In contrast to a MLP, where each input unit is connected to each output unit, a CNN takes advantage of sparce interactions.
+In contrast to a MLP, where each input unit is connected to each output unit, a CNN takes advantage of sparse interactions.
 This is achieved by making the kernel significantly smaller than the input
 and improves memory and compute usage, and statistical efficiency \cite{Goodfellow-et-al-2016}.
 
@@ -33,15 +36,16 @@ function in a model.
 In an MLP, each parameter is used exactly once for the output layer.
 In a CNN, each parameter of the kernel is used at every position
 of the input.
-This means that we learn a set of parameters for each possible position of the kernel.
+This means that only one set of parameters is learned for each possible position of the kernel.
 This further reduces memory requirements and supports the learning of equivariant features.
 
-Equivariance means that if the input to a function changes, the output changes in the same way, this is visualized in figure \ref{fig:basics:conv1d}.
+Equivariance means that if the input to a function changes, the output changes in the same way, as visualized in Figure \ref{fig:basics:conv1d}.
 This means that when processing time series data,
-convolution generates a kind of timeline indicating when different features appear in the input.
-That means that if the event happens later in the time data, the corresponding feature will also be shifted by the same amount.
+convolution generates a timeline indicating when different features appear in the input.
+If an event occurs later in the time data,
+the corresponding feature will also be shifted by the same amount.
 
-In practice CNN layers implement two more important parameters, stride and dilatation.
+In practice CNN layers implement two more important configuration options, stride and dilatation.
 Stride controls the step size of t when convolution is performed,
 and dilatation controls the introduction of gaps into the kernel of a certain size.
 This means that, for example, with a dilatation of two, the kernel would only use even or uneven values of $x(t)$.

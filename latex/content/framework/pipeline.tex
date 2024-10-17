@@ -1,0 +1,99 @@
+\section{Training Pipeline}
+
+All computations are done on a Google Cloud Compute VM using the
+deeplearning-common-cu121-v20240613-debian-11 image as a base,
+eight Intel Cascade Lake CPU cores with 40GB of RAM, and a NVIDIA L4 GPU.
+
+Model training and evaluation are performed using the
+Python programming language (version 3.11) \cite{python}.
+PyTorch \cite{pytorch} and NumPy \cite{harris2020array}
+are used as the core Machine Learning Framework.
+In order to easily use Deep Learning best practices,
+the Lightning Framework for PyTorch \cite{Falcon_PyTorch_Lightning_2019}
+is used to organize the model and training code and
+to make use of the already optimized trainers.
+For hyperparameter search and training parallelization,
+Ray \cite{moritz2018raydistributedframeworkemerging} is used.
+
+Across all runs, triplet loss is used as the loss function.
+Given the high cost of identifying correct positive and negative samples,
+the training Dataset class has been rewritten in Rust to enhance speed.
+As the whole data set is loaded into memory, a custom DataLoader is also developed in Rust.
+By enabling multiple DataLoaders to share a reference to a single Dataset across process boundaries, 
+memory usage is significantly lowered in parallel training sessions.
+The dataset also moves the batch generation into a different thread,
+and interfaces with the tch C++ api to create and calculate Tensors
+effectively making it free compute,
+because the Python Global Interpreter Lock only needs to be held to retrieve the batches from a channel.
+
+The Rust training and preprocessing code is exposed as a Python library using PyO3 \cite{pyo3}.
+Using the Rust implementation sped up the training of a TypeNet model by $20\%$.
+
+\begin{lstlisting}[language=Python, caption={EER Aproximation.}, label={lst:eer}]
+function far_frr(genuine, impostor, threshold):
+    n_genuine = size of genuine
+    n_impostor = size of impostor
+
+    far = count of impostor < threshold / n_impostor
+    frr = count of genuine >= threshold / n_genuine
+
+    return far, frr
+
+function approximate_eer(genuine_distances, impostor_distances):
+    initialize best_dist to a very large number
+    initialize best_far_frr to (0, 0)
+
+    start = minimum value of genuine_distances
+    stop = maximum value of impostor_distances
+
+    for threshold from start to stop in small steps:
+        calculate (far, frr) using far_frr for current threshold
+        dist = absolute difference between far and frr
+
+        if dist <= best_dist:
+            update best_far_frr to (far, frr)
+            update best_dist to dist
+        else:
+            break loop
+
+    return (best_far + best_frr) / 2
+
+\end{lstlisting}
+
+The model training process includes computing the gradients for the anchor, positive, and negative samples.
+Rather than executing three individual forward passes,
+we concatenate the batches and then divide the model output accordingly.
+Note that this, in theory, alters the result from batch normalization.
+Exploratory trainings using the TypeNet model did not show a significant influence on reported loss or EER.
+
+In addition, to stabilize training, we augment the data by randomly slicing subsequences of a fixed length.
+For this work, this is set to 30 in all training runs.
+This number comes from an analysis \citet{stragapede2024typeformer} performed
+on sequence lengths for keystroke recognition.
+For values below 30 model performance dropped significantly.
+In addition, InvisID requested a model that can recognize short sequences for their product.
+For the optimizer, outside of Section \ref{ex:lstm}, AdamW \cite{loshchilov2017fixing}
+is used. If not declared otherwise, a learning rate of $0.0001$ is used
+together with a learning rate scheduler \cite{lrsched} that reduces the learning rate by a factor of $0.3$, if the minimum validation loss plateaued for ten epochs.
+Training is stopped early if the minimum validation loss plateaued for 50 epochs.
+
+During the validation process, the
+model output embeddings for the entire validation set are generated with random positive
+and negative samples.
+Random slicing is disabled and the keystroke sequence is always sliced to the first 30 timesteps.
+Afterwards, the pairwise distances between the anchor and positive samples
+and between anchor and negative samples are computed for each batch and collected.
+At the end of the validation epoch, the collected distances are used to calculate the EER
+via a simple linear search found in Listing \ref{lst:eer}.
+This implementation is 13 times faster than the one used by BehaveFormer but yields
+the same results up to the fifth digit.
+
+Owing to the capabilities of the
+high-performance GPU employed for this task,
+it is feasible to execute multiple training processes
+concurrently without experiencing any perceptible reduction in speed.
+For each model, hyperparameter tuning is performed over 4 runs, with each run capped at 20 hours of compute time.
+
+For data set splitting, the training in Section \ref{ex:lstm} uses the split used by \citet{acien2021typenet} for reproduction purposes.
+Given that we are not constrained by the same computational limitations as the TypeNet authors and that the authors did not disclose any rationale for restricting the training data, we shall not impose similar limitations in subsequent experiments.
+In subsequent experiments, the data set will be user-partitioned: training data allocated according to $80\%$, and $10\%$ used for validation and testing. This results in $134,874$ users for training, $16,859$ for validation, and $16,860$ for testing.

@@ -1,0 +1,440 @@
+\section{Analyzing State-of-the-Art}
+
+The current State-of-the-Art models in keystroke recognition are Transformer based architectures
+\cite{stragapede2024typeformer, senarath2023behaveformer}.
+The currently best-performing model is BehaveFormer from \citet{senarath2023behaveformer}.
+The model uses a variety of ideas to improve performance compared to the original Transformer encoder from \citet{vaswani2017attention}.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c}
+         Model & Feature Extraction & Range Encoding & Transformer Block \\\hline\hline
+         Alpha & Digram Timings & Wave Encoding & Attention + FFN \\\hline
+         Bravo & Digram Timings & GRE & Dual Attention + CNN \\\hline
+         Charlie & Trigram Timings & Wave Encoding & Dual Attention + CNN \\\hline
+         Delta & Trigram Timings & GRE & Attention + FFN \\
+    \end{tabular}
+    \caption{Taguchi Array describing the Transformer experiments.}
+    \label{tab:taguchi_transformer}
+\end{table}
+
+In order to reduce the necessary number of experiments,
+three distinct improvements that BehaveFormer made are identified.
+Namely, these features are the trigram timings visualized in Figure \ref{fig:typenet:triplet},
+the Gaussian Range Encoding (GRE) visualized in Figure \ref{fig:behaveformer:gre},
+and the Dual Attention Block with CNN visualized in Figure \ref{fig:behaveformer:arc}.
+Subsequently, a Taguchi Array \cite{logothetis1989quality}
+was constructed for the three binary features to design the experimental setup.
+The Taguchi Array is presented in Table \ref{tab:taguchi_transformer}.
+
+
+\subsection{Alpha}
+
+The Alpha model incorporates the wave positional encoding as introduced by
+\citet{vaswani2017attention}, alongside multiple layers of the Transformer encoder block,
+as illustrated in Figure \ref{fig:basics:transformer}.
+The output of the Transformer is subsequently processed through two linear layers
+interconnected by a dimension of arbitrary size,
+denoted "FFN H-Dim."
+Each linear layer is succeeded by the ReLU activation function,
+with dropout applied between the linear layers.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c}
+        Run Name & Batch Size & FFN H-Dim & T. H-Dim & Heads & Layers \\\hline
+        Alpha 1 & 512 & 6144 & 4096 & 1 & 3 \\ % GroanMetricFlockKeep
+        Alpha 2 & 128 & 4096 & 4096 & 5 & 5 \\ % StallionHammockPollutionSuitcase
+        Alpha 3 & 256 & 6144 & 4096 & 5 & 3 \\ % StandoffDiaphragmGunPsychoanalyst
+        Alpha 4 & 128 & 6144 & 2048 & 5 & 3 \\ % PeenGood-byeBlockSoda
+    \end{tabular}
+    \caption{Ray Tune Hyperparameters for the Alpha Experiment.}
+    \label{tab:exp:alpha:hparams}
+\end{table}
+
+The hyperparameters tuned in this experiment are
+Batch Size, FFN H-Dim, T. H-Dim, Heads, and Layers.
+ T. H-Dim is the hidden dimension size of the Transformer layer,
+Heads is the number of attention heads in the Transformer layer,
+and Layers is the number of layers in the Transformer block.
+The exact hyperparameter configuration is listed in Table \ref{tab:exp:alpha:hparams}.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		Alpha 1 & 19:57 & 0.125 & 0.155 & 0.141 \\
+		Alpha 2 & 19:48 & 0.159 & 0.225 & 0.212 \\
+		Alpha 3 & 19:54 & 0.142 & 0.184 & 0.175 \\
+		Alpha 4 & 19:55 & 0.128 & 0.163 & 0.149 \\
+	\end{tabular}
+	\caption{Results of the Alpha training runs.}
+	\label{tab:exp:alpha:metrics}
+\end{table}
+
+The Alpha 2 run is performing significantly worse than the remaining ones;
+the run has a smaller FFN H-Dim but as a trade-off more Transformer layers.
+A high hidden dimension of the Transformer also seems to negatively impact performance,
+with Alpha 3 performing worse than Alpha 4.
+The progression of performance metrics is visualized in Figure \ref{fig:exp:trans:alpha:metrics}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/alpha_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:trans:alpha:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/alpha_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:trans:alpha:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/alpha_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:trans:alpha:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/alpha_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:trans:alpha:legend}
+    \end{subfigure}
+	\caption{Metrics during Alpha model training.}
+    \label{fig:exp:trans:alpha:metrics}
+\end{figure}
+
+\subsection{Bravo}
+
+The Bravo model shares the same architecture as BehaveFormer,
+with the sole variation being the use of digram timing features.
+Consequently, GRE is employed in conjunction with
+the Dual-Attention Multi-Scale CNN Transformer.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c|c}
+        Run Name & Batch Size & FFN H-Dim & T-Heads & C-Heads & Layers & k \\\hline
+        Bravo 1 & 256 &  264 & 5 & 30 & 2 & 30 \\ % PliersParsimoniousYolkEvaporation
+        Bravo 2 & 512 & 4096 & 1 & 30 & 3 & 20 \\ % TigerTwineQuotaRely
+        Bravo 3 & 256 & 1024 & 1 & 30 & 3 & 25 \\ % EjectorStep-sisterKnifeLocal
+        Bravo 4 & 256 &  264 & 1 & 1 & 3 & 25 \\ % UkuleleRevenantSuccessfulPuma
+    \end{tabular}
+    \caption{Ray Tune Hyperparameters for the Bravo Experiment.}
+    \label{tab:exp:bravo:hparams}
+\end{table}
+
+The hidden dimension of the Transformer is no longer present and the convolution sizes are fixed.
+Instead, the tunable parameters now include the size of two heads (temporal and channel),
+as well as the number of Gaussian curves utilized in the range encoding (k).
+The exact training configuration is listed in Table \ref{tab:exp:bravo:hparams}.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		Bravo 1 & 19:57 & 0.114 & 0.135 & 0.127 \\
+		Bravo 2 & 19:54 & 0.102 & 0.111 & 0.104 \\
+		Bravo 3 & 19:50 & 0.111 & 0.127 & 0.122 \\
+		Bravo 4 & 19:51 & 0.109 & 0.124 & 0.118 \\
+	\end{tabular}
+	\caption{Results of the Bravo training runs.}
+	\label{tab:exp:bravo:metrics}
+\end{table}
+
+The best performance was again achieved with the configuration that employed the highest FFN H-Dim
+(Bravo 2), suggesting the presence of a bottleneck.
+Notably, all other configurations exhibited nearly identical performance.
+The training results are shown in Table \ref{tab:exp:bravo:metrics}
+and the metric progression is plotted in Figure \ref{fig:exp:trans:bravo:metrics}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bravo_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:trans:bravo:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bravo_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:trans:bravo:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bravo_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:trans:bravo:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bravo_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:trans:bravo:legend}
+    \end{subfigure}
+	\caption{Metrics during Bravo model training.}
+    \label{fig:exp:trans:bravo:metrics}
+\end{figure}
+
+
+\subsection{Charlie}
+\label{chap:ex:charlie}
+
+The Charlie run uses trigram timings as input, wave positional embeddings, and the
+Dual-Attention Multi-Scale CNN Transformer.
+The model was unsuccessful in learning user embeddings.
+Expanding the hyperparameter search from four to ten iterations did not identify a hyperparameter
+configuration capable of effectively learning any structure in the data.
+Each run lasted between two and seven hours until early stopping terminated the training.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		Charlie 1 & 03:02 & 0.000 & 1.000 & 1.000 \\
+		Charlie 2 & 02:30 & 0.000 & 1.000 & 1.000 \\
+		Charlie 3 & 03:49 & 0.000 & 0.999 & 1.000 \\
+		Charlie 4 & 06:41 & 0.000 & 1.000 & 1.000 \\
+		Charlie 5 & 04:48 & 0.000 & 1.000 & 1.000 \\
+		Charlie 6 & 02:55 & 0.000 & 0.999 & 1.000 \\
+		Charlie 7 & 02:24 & 0.000 & 0.999 & 1.000 \\
+		Charlie 8 & 04:44 & 0.000 & 0.999 & 1.000 \\
+		Charlie 9 & 02:24 & 0.000 & 1.000 & 1.000 \\
+		Charlie 10 & 04:59 & 0.000 & 1.000 & 1.000 \\
+	\end{tabular}
+	\caption{Training results for the Charlie model.}
+	\label{tab:exp:charlie:metrics}
+\end{table}
+
+The results of the training runs are presented in Table \ref{tab:exp:charlie:metrics}.
+All runs oscillate around 1 for train and validation loss. The EER is stuck at 0.
+The is a problem that can occur with the triplet loss. Taking a look at equation \ref{eq:triplet_loss},
+if
+\begin{equation}
+\begin{split}
+    &||\mathbf{f}(\mathbf{x}_A)-\mathbf{f}(\mathbf{x}_P)||^2 - ||\mathbf{f}(\mathbf{x}_A)-\mathbf{f}(\mathbf{x}_N)||^2 = 0 \\
+    \Rightarrow &\mathcal{L}_{\text{TL}} = \text{max}(0, \alpha)   
+\end{split}
+\end{equation}
+Figure \ref{fig:exp:charlie:tls} shows that the train loss oscillates around the margin $\alpha = 1$.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.7\linewidth]{latex/figs/experiments/transformer/charlie_train_loss_step.pdf}
+    \caption{Per-step training loss for the Charlie training runs.}
+    \label{fig:exp:charlie:tls}
+\end{figure}
+
+\citet{Schroff_2015} explained this behavior with the model output converging to the same
+value for every input.
+They suggest carefully picking semihard samples at the beginning of the training to prevent
+unwanted output clustering.
+The manual selection of semi-hard samples is nontrivial, since each user is a single class.
+The algorithm described in Section \ref{chap:triplet_mining} is used, and all training
+runs are restarted.
+The results did not change.
+Choosing a different value for $\alpha$ also showed no improvements.
+
+\subsection{Delta}
+
+The Delta model combines the trigram timings with GRE and
+with the Single-Attention Transformer block.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c|c}
+        Run Name & Batch Size & FFN H-Dim & T. H-Dim & Heads & k & Layers \\\hline
+        Delta 1 & 256 & 1024 & 2048 & 1 & 25 & 5 \\ % CokeControlWistfulMosquito
+        Delta 2 & 1024 & 4096 & 4096 & 1 & 30 & 5 \\ % PapayaHunchbackRibMagnitude
+        Delta 3 & 1024 & 1024 & 4096 & 1 & 30 & 5 \\ % OrganizePrairieBoundarySelection
+        Delta 4 & 512 & 1024 & 2048 & 5 & 20 & 3 \\ % ExportAppreciateOverflowDash
+    \end{tabular}
+    \caption{Ray Tune Hyperparameters for the Delta Experiment.}
+    \label{tab:exp:delta:hparams}
+\end{table}
+
+The tuned hyperparameters are the same as in the Alpha model,
+with the addition of the number of Gaussian curves k.
+The exact training configuration is listed in Table \ref{tab:exp:delta:hparams}.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		Delta 1 & 19:01 & 0.101 & 0.115 & 0.103 \\
+		Delta 2 & 19:51 & 0.104 & 0.107 & 0.103 \\
+		Delta 3 & 19:51 & 0.094 & 0.098 & 0.089 \\
+		Delta 4 & 19:54 & 0.094 & 0.097 & 0.090 \\
+	\end{tabular}
+	\caption{Training results for the Delta model.}
+	\label{tab:exp:delta:metrics}
+\end{table}
+
+The Delta model has yielded the best results from all Transformer models so far,
+with two of the four runs reaching an EER $< 10\%$.
+The training results are
+shown in Table \ref{tab:exp:delta:metrics} and the metric progression is plotted in Figure \ref{fig:exp:trans:delta:metrics}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/delta_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:trans:delta:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/delta_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:trans:delta:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/delta_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:trans:delta:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/delta_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:trans:delta:legend}
+    \end{subfigure}
+	\caption{Metrics during Delta model training.}
+    \label{fig:exp:trans:delta:metrics}
+\end{figure}
+
+\subsection{Transformer Comparsion}
+\label{chap:transformer-taguchi-analysis}
+
+In order to compare the models, the best run for each model is chosen.
+Table \ref{tab:exp:trans:best_runs_metrics} shows the performance of the beast run for
+each Transformer model.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		Alpha 1 & 19:57 & 0.125 & 0.155 & 0.141 \\ % GroanMetricFlockKeep
+		Bravo 2 & 19:54 & 0.102 & 0.111 & 0.104 \\ % TigerTwineQuotaRely
+		Charlie 1 & 03:02 & 0.000 & 1.000 & 1.000 \\ % FlairGangRevascularizationRuffle
+		Delta 3 & 19:54 & 0.094 & 0.097 & 0.090 \\ % OrganizePrairieBoundarySelection
+	\end{tabular}
+	\caption{Best Run Comparison for the Transformer experiments.}
+	\label{tab:exp:trans:best_runs_metrics}
+\end{table}
+
+To evaluate the results, the validation loss will be utilized.
+The experiment is unsuitable for analysis using the traditional Taguchi method
+due to the failure of the Charlie experiment.
+For example, when comparing feature extraction methods,
+digram timings would be assigned a score of
+$\text{Alpha 1}_{\text{vl}} + \text{Bravo 2}_{\text{vl}} = 0.141 + 0.104 = 0.245$,
+whereas trigram Timings would receive a score of
+$\text{Charlie 1}_{\text{vl}} + \text{Delta 3}_{\text{vl}} = 1 + 0.09 = 1.09$,
+indicating that trigram Timings are markedly inferior to digram timings.
+Consequently, the Charlie run will be excluded from the analysis
+and the metric for the feature, excluding the Charlie run, will be averaged across all other runs.
+
+\begin{table}
+    \centering
+    \begin{tabular}{c|c|c|c}
+       Feature & Experiments & Score & Cut \\ \hline\hline
+       Digram Timings  & Alpha 1, Bravo 2 & $(0.141 + 0.104) / 2 = 0.1225$ & \\
+       Trigram Timings  & Delta 3 & $0.09$ & $0,0325$ \\ \hline
+       Wave Encoding  & Alpha 1 & $0.141$ &\\
+       GRE  & Bravo 2, Delta 3 & $(0.104 + 0.09) / 2 = 0.097$ & $0,044$ \\ \hline
+       Attn. + FNN  & Alpha 1, Delta 3 & $(0.141 + 0.09) / 2 = 0.1155$ &\\
+       D-Attn. + CNN  & Bravo 2 & $0.104$& $0,0115$\\
+    \end{tabular}
+    \caption{Binary Taguchi Array Analysis with the Charlie run excluded. Validation loss used as score. Lower is better. Cut refers to the validation loss improvement.}
+    \label{tab:taguchi_result}
+\end{table}
+
+Table \ref{tab:taguchi_result} shows the calculated score for each introduced feature.
+Overall, the greatest performance improvement is achieved by using GRE instead of Wave Embedding.
+Changing the trigram to digram timings also increased model performance.
+However, it is important to note that trigram training significantly increases memory usage.
+The Dual Attention Block with a CNN only yielded marginally better results.
+Including Charlie 1 in the analysis would even rate the Dual Attention Block worse.
+
+\subsection{Validation}
+
+In order to validate the results, the BehaveFormer architecture is trained.
+This means the model uses trigram timings, GRE and Dual-Attention.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{c|c|c|c|c|c|c}
+        Run Name & Batch Size & FFN H-Dim & T-Heads & C-Heads & Layers & k \\\hline
+        BHF 1 & 512 & 4096 & 1 & 30 & 3 & 20 \\ % DisproveGroupFrogOtter
+        BHF 2 & 512 & 1024 & 5 & 1 & 2 & 25 \\ % ShawlBrokenAboriginalPleasant
+    \end{tabular}
+    \caption{Ray Tune Hyperparameters for the Bravo Experiment.}
+    \label{tab:exp:bhf:hparams}
+\end{table}
+
+Only two trainings are started without hyperparameter tuning using the findings from the other experiments.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		BHF 1 & 19:55 & 0.101 & 0.114 & 0.104 \\
+		BHF 2 & 19:57 & 0.101 & 0.116 & 0.102 \\
+	\end{tabular}
+	\caption{Training results for the BehaveFormer model.}
+	\label{tab:exp:bhf:metrics}
+\end{table}
+
+The results are listed in Table \ref{tab:exp:bhf:metrics}.
+Overall, the BehaveFormer generates good results,
+but is slightly outperformed by the variant without Dual-Attention (Delta).
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bhf_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:bhf:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bhf_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:bhf:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bhf_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:bhf:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/transformer/bhf_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:mlp2:legend}
+    \end{subfigure}
+	\caption{Metrics during BehaveFormer model training.}
+    \label{fig:exp:bhf:metrics}
+\end{figure}
+
+The metric progression is illustrated in Figure \ref{fig:exp:bhf:metrics}.
+The Taguchi Array analysis accurately identified the effective modifications
+introduced by BehaveFormer compared to the standard Transformer.
+However, the analysis was marginally compromised due to the failure of the Charlie run.
+
+Since the Transformer and LSTM architectures are expensive to train
+(see Table \ref{tab:basics:complexity}), and both networks rarely finish training
+within the 20 hour time frame, a simpler architecture could achieve better results.
+
+

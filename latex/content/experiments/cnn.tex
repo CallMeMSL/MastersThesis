@@ -1,0 +1,324 @@
+\section{CNN - Combining Networks}
+
+This section explores the application of CNNs in keystroke recognition,
+highlighting their effectiveness in recognizing and classifying typing behaviors.
+CNNs are, in theory, well suited for this task due to their
+translation equivariance \cite{Goodfellow-et-al-2016}.
+By processing keystroke dynamics as time series data,
+CNNs can capture intricate patterns and variations in typing speed,
+pressure, and rhythm that are unique to each user.
+In theory, CNNs can be applied directly to the input data, given that the preprocessing
+has normalized it into a relative format wherein each feature exclusively
+characterizes the present and subsequent keystroke(s).
+
+\subsection{ResNet}
+
+The initial experiment involved utilizing a well-established fully convolutional
+architecture and subjecting it to training.
+Given that the results of the MLP experiment indicated the advantages of
+incorporating skip connections,
+ResNet \cite{he2016deep} was selected as the initial network.
+In particular, the ResNet18 implementation provided by PyTorch \cite{WEB:resnet18}
+was copied and the number of output classes adjusted to fit the embedding dimension.
+
+Training the network yielded the same results as the Charlie model
+(Section \ref{chap:ex:charlie}).
+Training and validation loss converged to the margin and
+all model output converged to the same point.
+Anchor swapping (Section \ref{chap:triplet_mining}) was again unable to fix the problem.
+
+In order to further simplify the model, the ResNet architecture is rewritten
+by replacing two-dimensional convolutions and pooling with their
+one-dimensional counterpart. 
+The reduces the parameter count of the network.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		RSN 1.1 & 04:17 & 0.500 & 0.123 & 1.000 \\
+		RSN 1.2 & 04:18 & 0.500 & 0.118 & 1.000 \\
+	\end{tabular}
+	\caption{Performance of the 1D-ResNet}
+	\label{tab:exp:rsn1:metrics}
+\end{table}
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/rsn1_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:rsn1:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/rsn1_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:rsn1:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/rsn1_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:rsn:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/rsn1_train_loss_step.pdf}
+        \caption{Per-step train loss.}
+        \label{fig:exp:rsn1:tls}
+    \end{subfigure}
+	\caption{Metrics during RSN 1 model training. RSN 1.1 is blue, RSN 1.2 orange.}
+    \label{fig:exp:rsn1:metrics}
+\end{figure}
+
+Both runs terminated due to early stopping.
+This time only the validation loss is stuck at the margin value or explodes, while the train loss is reduced over time.
+The EER is stuck at 0.5.
+The results are listed in Table \ref{tab:exp:rsn1:metrics}.
+It should also be noted that during training, the train loss jumps to the margin value for
+a single iteration and then immediately recovers, as illustrated in Figure
+\ref{fig:exp:rsn1:tls}.
+
+To examine the training challenges faced by ResNet,
+the approach adopted involves proceeding with smaller and
+more easily comprehensible CNNs.
+
+\subsection{Feature Extractor}
+
+In order to create a shallow CNN network that trains well with the triplet loss, the design of the network architecture is inspired by \citet{Balntas2016LearningLF}.
+Their network architecture consists of
+$\{\text{Conv2d}(7 \times 7)-\text{Tanh}-\text{MaxPool2d}(2 \times 2)-\text{Conv2d}(6 \times 6)-\text{Tanh}-\text{Linear}(128)\}$.
+The architecture is adjusted in the following way:
+
+\begin{figure}
+    \centering
+    \input{latex/figs/experiments/cnn/mini_cnn}
+    \caption{CNN Feature Extractor. First number at the Conv1d block refers to the kernel size, the second number to the output dimension.}
+    \label{fig:cnn-extractor}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Dimenionality}: In light of the findings presented in the
+    previous subsection, the 2D convolution and pooling operations have been substituted
+    with their one-dimensional (1D) counterparts to enhance the stability of the
+    training process.
+    \item \textbf{Multi-Scale Extraction}: In accordance with the approach suggested by \citet{stragapede2024typeformer, senarath2023behaveformer}, CNNs are utilized to extract features that describe typing characteristics on a varying scale. The initial convolution with $k = 1$ is used to capture features at the keystroke level, while the second convolution with $k = 3$ is designed to identify any alterations in typing patterns or hand movements at the vowel level. The final convolution with $k = 5$ corresponds to the average word length in the English language \cite{wordlength}. The output dimensions of the convolutions are $8, 16$ and $32$. The output dimension is scaled to the kernel size to more precisely represent the features derived from a larger amount of information. The output of the smaller convolutions is zero-padded and all extracted features are concatenated.
+    The size of the pooling layer kernel is adjusted to remove the padding.
+    \item \textbf{Non-linearity}: According to the findings in Section \ref{chap:gelu-imporvements}, the activation function has been altered from Tanh to GELU.
+\end{enumerate}
+
+The CNN component of the architecture shall
+be referred to as the feature extractor,
+while the linear component shall be referred to as the feature descriptor.
+The feature extractor is visualized in Figure \ref{fig:cnn-extractor}.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		CNN 1.1 & 02:49 & 0.068 & 0.090 & 0.087 \\
+		CNN 1.2 & 03:06 & 0.074 & 0.102 & 0.099 \\
+		CNN 1.3 & 02:06 & 0.070 & 0.094 & 0.092 \\
+		CNN 1.4 & 03:16 & 0.069 & 0.057 & 0.055 \\
+	\end{tabular}
+	\caption{Results of the CNN 1 runs.}
+	\label{tab:exp:cnn1:metrics}
+\end{table}
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn1_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:cnn1:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn1_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:cnn1:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn1_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:cnn1:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn1_legend.pdf}
+        %\caption{Per-step train loss.}
+        %\label{fig:exp:cnn1:tls}
+    \end{subfigure}
+	\caption{Metrics during CNN 1 model training.}
+    \label{fig:exp:cnn1:metrics}
+\end{figure}
+
+In the initial experiment, the output from the feature extractor is flattened,
+passed through a GELU layer,
+and subsequently through a linear layer that adjusts the output dimensions to the
+desired output dimension for each keystroke sequence.
+In the runs, no hyperparameter tuning is performed.
+The results of the four training runs are shown in Table \ref{tab:exp:cnn1:metrics}.
+
+The CNN1 runs exhibit the highest performance metrics of all evaluated networks so far and demonstrate the most rapid training times.
+However, the training process remains considerably unstable,
+as shown in Figure \ref{fig:exp:cnn1:metrics}.
+
+In order to stabilize the model training, the MLP Block
+developed in the previous section is inserted as the feature descriptor between the
+flatten operation and the GELU layer before the final linear layer.
+Layer normalization contributes to the stabilization of training dynamics \cite{ba2016layer}. The model architecture employs a two-layer MLP Block configuration,
+with each layer's dimension matching the output dimension of the flatten operation.
+Given a key embedding dimension of 8, this results in a layer dimension of $1008$ for
+the MLP block, which aligns closely with the optimal configuration identified in the
+preceding section.
+Again, no hyperparameter tuning is performed.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		CNN 2.1 & 04:16 & 0.062 & 0.084 & 0.076 \\
+		CNN 2.2 & 03:03 & 0.062 & 0.082 & 0.075 \\
+		CNN 2.3 & 02:58 & 0.065 & 0.091 & 0.082 \\
+		CNN 2.4 & 03:15 & 0.063 & 0.086 & 0.079 \\
+	\end{tabular}
+	\caption{Results of the CNN 2 runs.}
+	\label{tab:exp:cnn2:metrics}
+\end{table}
+
+The training results are listed in Table \ref{tab:exp:cnn2:metrics}.
+The modifications made to the network solved the
+training problems observed in CNN 1.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn2_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:cnn2:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn2_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:cnn2:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn2_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:cnn2:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.5\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn2_legend.pdf}
+        %\caption{Per-step train loss.}
+        %\label{fig:exp:cnn1:tls}
+    \end{subfigure}
+	\caption{Metrics during CNN 2 model training.}
+    \label{fig:exp:cnn2:metrics}
+\end{figure}
+
+The training process has demonstrated stability and achieved the best results of all
+models so far, albeit with marginally longer training durations.
+The training metrics are illustrated in Figure \ref{fig:exp:cnn2:metrics}.
+
+\section{Timing Embedding}
+
+The integration of GRE into BehaveFormer yielded
+the most significant improvement in performance relative to the vanilla transformer,
+as detailed in Section \ref{chap:transformer-taguchi-analysis}.
+In contrast to normal (parametric) range encoding, GRE makes assumptions about
+the input data by changing the representation to probabilities.
+GRE were used to decode all features, ASCII code, and timings.
+Since the ASCII code embeddings in Section \ref{chap:ascii-embeddings} yielded
+a significant performance improvement,
+exploring how the model performs with Embeddings for the timing features
+is desirable.
+
+Each possible key code corresponding to the ASCII values is assigned a specific embedding.
+The timing values also must be split into distinct embeddings.
+The timing histograms visualized in Figure \ref{fig:framework:hists}
+resemble Laplacian probability density functions \cite{Heumann2023}.
+Linearly splitting the values into classes would put most timings in one or
+two classes due to this.
+To discretize the values into bins, the bin sizes must diminish as the values
+approach the median.
+This can be achieved with histogram equalization \cite{histogramequalization}.
+
+\begin{lstlisting}[language=Python, caption={Timing Bin Normalization Algorithm.},label={lst:bins}]
+function get_normalized_bins(timings, num_bins):
+    bins = []
+    values_per_bin = floor(timings.length() / num_bins)
+    counter = 0
+    for value in timings.sort():
+        counter += 1
+        if counter % values_per_bin == 0:
+            bins.append(value)
+    return bins
+\end{lstlisting}
+
+To calculate the bins, the training data is loaded with
+all features consolidated into a single batch.
+For each timing feature, a slice along the feature dimension
+is provided as an argument
+together with the number of bins to the algorithm detailed in Listing \ref{lst:bins}.
+The bins are computed before training and during the forward pass, used to calculate
+the correct embedding index.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		CNN 3.1 & 03:21 & 0.042 & 0.045 & 0.043 \\
+		CNN 3.2 & 06:28 & 0.041 & 0.042 & 0.040 \\
+		CNN 3.3 & 07:26 & 0.041 & 0.042 & 0.040 \\
+		CNN 3.4 & 07:27 & 0.041 & 0.042 & 0.039 \\
+	\end{tabular}
+	\caption{Results of the CNN 3 runs.}
+	\label{tab:exp:cnn3:metrics}
+\end{table}
+
+The CNN 2 model is trained again with the addition of timing embeddings.
+Each timing feature is divided into 20 bins with an embedding dimension of 8.
+The results are displayed in Table \ref{tab:exp:cnn3:metrics}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn3_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:cnn3:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn3_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:cnn3:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn3_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:cnn3:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.5\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/cnn/cnn3_legend.pdf}
+        %\caption{Per-step train loss.}
+        %\label{fig:exp:cnn1:tls}
+    \end{subfigure}
+	\caption{Metrics during CNN 3 model training.}
+    \label{fig:exp:cnn3:metrics}
+\end{figure}
+
+The progression of the metrics is visualized in Figure \ref{fig:exp:cnn3:metrics}.
+The approach significantly outperforms previous models.
+

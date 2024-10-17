@@ -13,7 +13,7 @@
     arrow/.style={-stealth', thick, rounded corners},
   ]
     \node[ffnmodule, align=left] (features) {Feature\\Extraction};
-    \node[above=of features, lnmodule, align=center, yshift=-1cm] (mask) {Masking};
+    \node[above=of features, lnmodule, fill=green!20, align=center, yshift=-1cm] (mask) {Masking};
     \node[above=of mask, lnmodule, align=center, yshift=-0.2cm] (bn1) {Batch Norm};
     \node[above=of bn1, mhamodule, align=center, yshift=-1cm] (lstm1) {LSTM (128)};
     \node[above=of lstm1, embmodule, align=center, yshift=-0.2cm] (dp) {Dropout};

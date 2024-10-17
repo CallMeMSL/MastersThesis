@@ -1,0 +1,68 @@
+\section{Dataset Preprocessing}
+
+The data set delineated in Section \ref{sec:related:aalto} is available for public download.
+However, since \citet{acien2021typenet} does not provide any publicly accessible
+preprocessing code, it requires the development of such code from the ground up.
+
+Downloading and extracting the 1.5 GigaByte archive results in a directory with 168595 files inside.
+Two of these files are the README, which describes the contents of the directory,
+and a metadata file that
+includes the metrics and questionnaire data described in section \ref{sec:related:aalto}.
+The remaining files are all user keystroke data records.
+Each record file is a text file that contains columnar data, similar to the CSV format \cite{WEB:csv}.
+Each row contains data on participants' typing sessions,
+including participant and test section identifiers,
+the sentence they were asked to type, their input,
+individual keystroke details (ID, press and release times),
+the letter typed, and the corresponding keycode.
+
+The preprocessing is implemented in the Rust programming language \cite{matsakis2014rust}
+(version 1.80) due to the speed provided by languages without garbage collection
+and the ergonomic handling of errors, which can occur a lot when parsing data.
+
+A first naive implementation that uses the CSV reader provided by Polars \cite{WEB:polars}
+with the separator set to the white space tabulator.
+This approach loads about 90\% of the files.
+The loading of the remaining 10\% fails due to two large encoding errors in the data:
+Neither tabulator nor new line symbols are escaped in the data records.
+This breaks the format in the "text-typed" and "character" columns.
+These formatting errors are the reason why the records are not CSV compliant.
+
+The first approach to solve this problem was to manually apply the escaping to the file,
+in case loading fails.
+However, it turned out to be non-trivial to determine if a
+tab or newline character was a separator or text typed by the participant. 
+
+The most straightforward approach involved abandoning the CSV format in favor of
+developing a custom parser.
+This Regular Expression (for the Rust regex crate \cite{web:rustregex})
+efficiently extracts the pertinent information by employing named capture groups and parses the entire dataset without errors:
+
+\verb/(?<PARTICIPANT_ID>[0-9e+-.]+)\t/\\
+\verb/(?<TEST_SECTION_ID>[0-9e+-.]+)\t/\\
+\verb/.+\t.+\t[0-9e+-.]+\t/\\
+\verb/(?<PRESS_TIME>[0-9e+-.]+)\t/\\
+\verb/(?<RELEASE_TIME>[0-9e+-.]+)\t/\\
+\verb/(.*|\n)\t(?<KEYCODE>[0-9]+)\n/\\
+
+The subsequent issue encountered with records pertains to the conversion of press and release times to the appropriate datatype.
+Frequently, these numerical values are stored in JavaScript scientific notation instead of standard notation.
+
+Because the JavaScript scientific notation \cite{web:js-scientific} differs slightly from the Rust scientific notation \cite{web:rust-language-reference},
+a custom parser was also necessary that calculates the correct numeric value.
+Once all files are successfully loaded, the accurate values are saved in a Polars DataFrame.
+A user defined function is then applied to each row of the DataFrame.
+The preprocessing functions implemented for this thesis are derived from those used by \citet{acien2021typenet} (Section \ref{chap:rel:TypeNet}) and \citet{senarath2023behaveformer} (Section \ref{sec:behaveformer}).
+As a result of these functions, a new DataFrame is generated,
+which includes the user, test, sequence length, and feature columns.
+
+Regarding the aforementioned Regular Expression, the term User denotes the participant's id,
+test corresponds to the test section id, sequence length represents the initial dimension of the
+generated feature array,
+and features hold the binary data of the created array in npy format \cite{WEB:npy}.
+
+Afterwards, the entire DataFrame is written to disk as a parquet file \cite{vohra2016apache}.
+Subsequently, this DataFrame is streamed through a splitting function,
+resulting in the creation of train, validation, and test DataFrames, which are streamed to disk.
+In this thesis, the data set split from \citet{acien2021typenet}, along with a more straightforward
+version that divides users into training, validation, and test sets with adjustable ratios.

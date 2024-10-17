@@ -1,0 +1,35 @@
+\begin{tikzpicture}[
+    conv/.style={rectangle, draw, minimum width=2.5cm, minimum height=1cm, text centered, text width=2.5cm, fill=blue!20},
+    layer/.style={rectangle, draw, minimum width=1cm, minimum height=1cm, text centered, text width=1cm, fill=green!20},
+    pool/.style={rectangle, draw, minimum width=2.5cm, minimum height=1cm, text centered, text width=2.5cm, fill=red!20},
+    arrow/.style={->, thick}
+]
+
+% Input
+\node (input) [layer, fill=yellow!30] {Input};
+
+% Conv Layers
+\node (conv1) [conv, right=of input, yshift=1.5cm, xshift=-0.5cm] {Conv1d$(1, 8)$};
+\node (conv2) [conv, right=of input, xshift=-0.5cm] {Conv1d$(3, 16)$};
+\node (conv3) [conv, right=of input, yshift=-1.5cm, xshift=-0.5cm] {Conv1d$(5, 32)$};
+
+% Concatenation
+\node (concat) [layer, right=of conv2, text width=3cm, fill=orange!30, xshift=-0.5cm] {Concatenation $(8 + 16 + 32)$};
+
+% Pooling
+\node (pool) [pool, right=of concat, xshift=0.1cm] {MaxPool1d (3)};
+
+% Final Conv Layer
+\node (finalconv) [conv, below=of pool, yshift=0.5cm] {Conv1d$(2, 112)$};
+
+% Arrows
+\draw[arrow] (input) -- (conv1);
+\draw[arrow] (input) -- (conv2);
+\draw[arrow] (input) -- (conv3);
+\draw[arrow] (conv1) -- (concat);
+\draw[arrow] (conv2) -- (concat);
+\draw[arrow] (conv3) -- (concat);
+\draw[arrow] (concat) -- node[midway, above] {GELU} (pool);
+\draw[arrow] (pool) -- (finalconv);
+
+\end{tikzpicture}

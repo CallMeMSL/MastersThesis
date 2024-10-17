@@ -1,0 +1,62 @@
+% !TEX root = ../my-thesis.tex
+%
+\chapter{Discussion}
+\label{sec:discussion}
+
+\cleanchapterquote{Simplicity is the easiest path to true beauty.}{Seishuu Handa}{from Barakamon}
+
+
+\section{Results}
+
+During the experiments, four types of neural network architecture were trained.
+All architecture variants were able to learn an underlying structure to some extent. 
+The first of those architectures, the TypeNet LSTM by \citet{acien2021typenet}, was a reproduction experiment and served as a reference to answer the first research question:
+
+\textbf{To what extent are the results of the reference literature applicable to our specific use case and are these results reproducible?}
+The paper precisely suggests a solution that fits the requirements of InvisID's keystroke recognition model.
+However, the results they reported were not reproducible.
+The reproduction of the TypeNet LSTM experiment faced several challenges that
+impacted the ability to achieve the same
+results reported by \citet{acien2021typenet}.
+One significant obstacle was the absence of publicly available source code for the model. The lack of access to the original implementation meant that a new implementation had to
+be written from the ground up.
+The model did not train properly with the hyperparameters they reported.
+The authors in general chose hyperparameters without elaborating. They
+had an unusually high learning rate and a small training set.
+The BehaveFormer model of \citet{senarath2023behaveformer} produced better results,
+but was designed for use with mobile keystroke data.
+Furthermore, the model was unable to converge within the 20-hour compute time frame.
+Since BehaveFormer is the currently best keystroke recognition model, a second research
+question was:
+
+\textbf{How does the current State-of-the-Art model achieve its performance?}
+Through experimental analysis using Taguchi Arrays the changes of BehaveFormer in
+comparison to the vanilla Transformer were successfully assessed.
+The biggest performance improvement was achieved with the Gaussian Range Encoding.
+The trigram timings also yielded a performance increase. However,
+later MLP showed evidence that this performance increase can be accredited to the increased
+Attention weight matrices due to the greater feature size and not because this preprocessing encodes more expressive information in the input data.
+The Dual Attention block yielded no performance benefit in the experiments performed.
+
+With the findings from those two research questions, the third and main research question was tackled:
+
+\textbf{How do different Deep Learning Architectures perform for keystroke recognition and how can they be improved?}
+Both LSTM and Transformer achieved subpar results due to their inherent slow training.
+The MLP outperformed both of them after the first design iteration. Due to the simplicity of the model, the
+issues encountered during training were easily identifiable,
+and incremental modifications to the architecture increased the model performance.
+The same can also be observed for the CNN model.
+The approach of starting with a larger network, in this case ResNet, failed.
+What worked was to start with the smaller network and incrementally improve it.
+The greatest performance improvements were observed by different architectures
+by changing the representation and size of the input data.
+Architecture changes such as changing the skip connection and combining them with recursive layer normalization, choosing a different activation function also had a significant improvement on performance.
+Things that did not help were choosing triplets more carefully with anchor swapping or using a different optimizer.
+
+\section{Conclusion}
+
+The result of this thesis is a keystroke recognition model that can reliably distinguish between users.
+It took inspiration and key findings from experiments with different architectures and combined them into one.
+It uses embedding layers to project the input data into a higher dimensional space, a CNN as a feature extractor, and an MLP Block with recursive skip connections and layer normalization as the feature descriptor.
+Visualizing the embedding for the key code shows that the network has learned to interpret which function the keyboard buttons have and which hand the user is using to press the button.
+

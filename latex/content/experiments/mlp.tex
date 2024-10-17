@@ -1,0 +1,642 @@
+\section{MLP - Incrementally Improving An Architecture}
+
+In recent years, MLPs have gained popularity when working with time series data again
+\cite{chen2023tsmixerallmlparchitecturetime, xie2024lamee, yi2023frequencydomainmlpseffectivelearners}.
+Although LSTMs, CNNs, and Transformers have demonstrated promising prediction performance
+in certain scenarios, their complex network architectures often result in significant
+computational burdens during training or inference stages
+\cite{yi2023frequencydomainmlpseffectivelearners}.
+The authors of these recent papers argue
+that MLPs can offer superior performance at a fraction of the computational cost.
+In this section, a simple MLP is first designed and then gradually improved.
+
+\subsection{Initial Design}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/MLP_base.pdf}
+    \caption{First iteration of the MLP architecture.}
+    \label{fig:arch:mlp1}
+\end{figure}
+
+The initial design is inspired by the transformer architecture.
+It uses Linear Layers, the ReLU
+activation function, Dropout, Skip Connections, and Layer Normalization.
+The input is first flattened and then passed through a
+linear layer and creates an output with dimension
+\begin{equation}
+    d_g = \lfloor d_{\bar{x}} \cdot g \rfloor
+\end{equation}
+where $g$ is a hyperparameter that is $\ge 1$ and $\bar{x}$ is the dimension of the flattened input.
+Afterwards, the output is passed through the $N$ MLP Blocks.
+The MLP blocks consist of a Dimension fitting layer, that changes the dimension to
+\begin{equation}
+    \begin{split}
+        d_{fi}&= \lfloor d_{fi-1} \cdot f \rfloor \\
+        d_{f1}&= \lfloor d_{g} \cdot f \rfloor
+    \end{split}   
+\end{equation}
+with $f$ being a hyperparameter that is $\leq 1$ and $i$ referring to the $i$-th MLP Block.
+This is followed by $m_i$ linear layers with identical input and output dimensions
+and the ReLU activation function.
+Then Dropout with probability $p$ is performed,
+the result is added to the output of the Dimension fitting layer via a skip connection.
+Afterwards, Layer Normalization is performed, and the output is used as the input for the next MLP Block.
+In the end, a final fitting layer projects the output into the desired embedding dimension.
+Figure \ref{fig:arch:mlp1} visualizes the architecture.
+
+Since there are no reference points for optimal hyperparameters in regard to the MLP Blocks,
+the first hyperparameter search will be more extensive.
+
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|c|l|l}
+        Run Name & Blocks & $g$ & $f$ \\\hline
+		MLP 1.1 & [12, 5, 3] & 4 & 1 \\ % LegResistCinderPolo
+		MLP 1.2 & [12, 12] & 4 & 1 \\ % SegmentLandscapeGrab-bagReject
+		MLP 1.3 & [20, 10] & 4.6 & 0.7 \\ % Falling-outFilletFlintWool
+		MLP 1.4 & [3, 5, 12] & 4 & 1 \\ % FeelingDiningBurdenOverview
+		MLP 1.5 & [20, 10] & 2.0 & 0.8 \\ % CreationDudeJetHaze
+		MLP 1.6 & [12, 10, 8, 6] & 2.5 & 0.6 \\ % AssortedDeviceMorningSmooth
+		MLP 1.7 & [12, 10, 8, 6] & 2.3 & 0.8 \\ % PumpedHatchetAircraftDecorate
+		MLP 1.8 & [12, 3] & 4.1 & 0.7 \\ % DiveFuneralBathroomAdventurous
+		MLP 1.9 & [5, 5, 5, 5, 5] & 3.2 & 0.7 \\ % ThirstyBustConceptionKitty
+		MLP 1.10 & [5, 5, 5, 5, 5] & 4.5 & 0.7 \\ % CardiganBaggageSneakersHunt
+    \end{tabular}
+    \caption{Hyperparameters for each MLP 1 run.}
+    \label{tab:mlp1:hparams}
+\end{table}
+
+The hyperparameter list is displayed in Table \ref{tab:mlp1:hparams}.
+Each number in blocks denotes the number of layers that the Linear Layer Block with the Dimension
+fitting layer contain together.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{l|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		MLP 1.1 & 15:42 & 0.121 & 0.138 & 0.139 \\
+		MLP 1.2 & 19:58 & 0.121 & 0.138 & 0.137 \\
+		MLP 1.3 & 15:16 & 0.123 & 0.138 & 0.141 \\
+		MLP 1.4 & 12:47 & 0.123 & 0.141 & 0.142 \\
+		MLP 1.5 & 12:59 & 0.125 & 0.143 & 0.145 \\
+		MLP 1.6 & 12:03 & 0.129 & 0.152 & 0.154 \\
+		MLP 1.7 & 10:35 & 0.133 & 0.157 & 0.160 \\
+		MLP 1.8 & 19:17 & 0.139 & 0.170 & 0.173 \\
+		MLP 1.9 & 13:00 & 0.159 & 0.205 & 0.208 \\
+		MLP 1.10 & 03:39 & 0.000 & 0.415 & 0.427 \\
+	\end{tabular}
+	\caption{Performance Metrics for the MLP 1 experiment.}
+	\label{tab:exp:mlp1:metrics}
+\end{table}
+
+The results of the training are listed in Table \ref{tab:exp:mlp1:metrics}.
+The best results are achieved by runs with a high value for $g$, without dimension shrinkage ($f = 1$)
+and not too many blocks.
+Both runs with five blocks achieved the worst results, with one of them failing.
+The number of layers inside a block does not seem to have much impact on performance.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp1_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:mlp1:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp1_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:mlp1:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp1_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:mlp1:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp1_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:mlp1:legend}
+    \end{subfigure}
+	\caption{Metrics during MLP 1 model training.}
+    \label{fig:exp:mlp1:metrics}
+\end{figure}
+
+
+The metric progression is plotted in Figure \ref{fig:exp:mlp1:metrics}.
+Compared to the Transformer and LSTM models, most training runs were completed within the 20-hour time frame.
+
+\subsection{Gradient Flow and Skip Connections}
+
+In order to investigate why blocks with a higher number of layers perform worse,
+the average per step gradient during training
+for a model with four blocks is examined.
+The gradients for training step 1, 50 and 6000 are visualized in Figure \ref{fig:mlp1:grad}.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{latex/figs/experiments/mlp/grad.pdf}
+    \caption{Gradient flow for a Model with $[5,5,5,5]$ Blocks at train step 1, 50 and 6000. block\_remains refers to the layers in the linear block. The red out-of-bounds (oob) marker indicates that gradients $< 10^{-9}$ are present.}
+    \label{fig:mlp1:grad}
+\end{figure}
+
+The gradient plot demonstrates that shortly after beginning training,
+the predominant portion of the gradient backpropagates along the skip connections
+and through the dimension fitting and normalization layers.
+Skip connections implemented through addition operations uniformly disseminate
+the gradient across both pathways \cite{he2016deep}.
+Nevertheless, in this network,
+the skip connections are required to traverse the Dimension Fitting layer,
+because the tensors need to have the same shape.
+Given that gradients are computed during backpropagation
+employing the chain rule, this results in a pollution of the gradient that skip connections are
+supposed to provide.
+An alternative approach to mitigate this issue involves employing concatenation instead of addition,
+as demonstrated by \citet{huang2016densely}.
+Nevertheless, this variant incurs a significant computational cost as a result of
+the expansion of the feature dimension during the forward pass, rather than its reduction.
+Considering that the most effective runs in the MLP 1 experiment maintained their original dimension
+size, the decision was made to replace the dimension reduction layer
+with an additional layer in the linear Block.
+Consequently, this adjustment aligns with the skip connections employed in the Transformer
+architecture, where the gradient propagates exclusively through a normalization layer,
+rescaling the gradients to improve training performance
+\cite{xu2019understandingimprovinglayernormalization}.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|c|l}
+        Run Name & Blocks & $g$ \\\hline
+		MLP 2.1 &[5, 5, 5, 5, 5] & 3.6 \\ % RepresentativeRipVanityVellum
+		MLP 2.2 &[12, 3] & 3.4 \\ % MeetingConcertSawVenture
+		MLP 2.3 &[7, 5, 3] & 2.9 \\ % EicosanoidRhinocerosPepperPredecessor
+		MLP 2.4 &[20] & 4.2 \\ % BillboardGalleyStingyHorizon
+    \end{tabular}
+    \caption{Hyperparameters for each MLP 2 run.}
+    \label{tab:mlp2:hparams}
+\end{table}
+
+The new model is trained with the hyperparameter setup listed in Table \ref{tab:mlp2:hparams}.
+Due to the static dimension of the Blocks, the $f$ parameter is no longer required.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		MLP 2.1 & 11:24 & 0.100 & 0.100 & 0.099 \\
+		MLP 2.2 & 12:41 & 0.103 & 0.106 & 0.104 \\
+		MLP 2.3 & 14:45 & 0.109 & 0.116 & 0.114 \\
+		MLP 2.4 & 04:29 & 0.134 & 0.159 & 0.158 \\
+	\end{tabular}
+	\caption{Performance Metrics for the MLP 2 experiment.}
+	\label{tab:exp:mlp2:metrics}
+\end{table}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{latex/figs/experiments/mlp/grad_fixed.pdf}
+    \caption{Gradient flow for a Model with $[5,5,5,5]$ Blocks and without the Dimension fitting layer at train step 1, 50 and 6000.
+    The red out-of-bounds (oob) marker indicates that gradients $< 10^{-9}$ are present.}
+    \label{fig:mlp1:grad_fixed}
+\end{figure}
+
+The adjusted model produced significantly better results than the previous iteration.
+The results are shown in Table \ref{tab:exp:mlp2:metrics}.
+The gradient flow graph in Figure \ref{fig:mlp1:grad_fixed} also shows that the gradient
+is now properly flowing into the MLP Blocks during backpropagation.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp2_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:mlp2:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp2_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:mlp2:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp2_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:mlp2:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp2_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:mlp2:legend}
+    \end{subfigure}
+	\caption{Metrics during MLP 2 model training.}
+    \label{fig:exp:mlp2:metrics}
+\end{figure}
+
+The metric progression is plotted in Figure \ref{fig:exp:mlp2:metrics}.
+The model with many blocks went from the worst performing model to the best performing.
+% Showing that the gradients are now properly distributed.
+
+Following this improvement, we investigate how we can further
+improve performance using skip connections.
+For this we implement Recursive Skip Connections \cite{liu2021rethinkingskipconnectionlayer}
+outlined in section \ref{chap:skip_connections}.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|c|l}
+        Run Name & Blocks & $g$ \\\hline
+		MLP 3.1 &[5, 5, 5, 5, 5] & 4.8 \\ % RabbiGnuMostFollow
+		MLP 3.2 &[5, 5, 5, 5, 5] & 4.3 \\ % StamenOxygenColumnistBronze
+		MLP 3.3 &[10, 10, 5] & 4.3 \\ % JuicyArgueFallaciousConviction
+		MLP 3.4 &[10, 10, 5] & 5.2 \\ % PresidencyChamberLetterCroissant
+    \end{tabular}
+    \caption{Hyperparameters for each MLP 3 run.}
+    \label{tab:mlp3:hparams}
+\end{table}
+
+The experiments will continue with the $5 \time 5$ blocks, as they produce good results and increase the number of skip connections.
+As an additional model variant, two of the MLP Blocks will be combined.
+The hyperparameter selection for each run is listed in Table \ref{tab:mlp3:hparams}.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		MLP 3.1 & 09:42 & 0.096 & 0.093 & 0.092 \\
+		MLP 3.2 & 07:09 & 0.099 & 0.097 & 0.098 \\
+		MLP 3.3 & 06:47 & 0.102 & 0.104 & 0.104 \\
+		MLP 3.4 & 06:53 & 0.102 & 0.104 & 0.104 \\
+	\end{tabular}
+	\caption{Performance Metrics for the MLP 3 experiment.}
+	\label{tab:exp:mlp3:metrics}
+\end{table}
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp3_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:mlp3:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp3_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:mlp3:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp3_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:mlp3:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp3_legend.pdf}
+    \end{subfigure}
+	\caption{Metrics during MLP 3 model training.}
+    \label{fig:exp:mlp3:metrics}
+\end{figure}
+
+The Loss and EER are about the same as in the MLP 2 run,
+but the runtime of the training runs reduced significantly, as displayed in Table \ref{tab:exp:mlp3:metrics}.
+The metric progression is plotted in Figure \ref{fig:exp:mlp3:metrics}.
+
+\subsection{Improving Layer Activation}
+\label{chap:gelu-imporvements}
+
+To enhance model performance, we adhere to the performance improvement guidelines
+outlined in \citet{liu2022convnet2020s},
+and substitute the activation function with GELU.
+This modification is expected to smooth the loss function landscape and demonstrate improved training characteristics compared to ReLU
+\cite{hendrycks2023gaussianerrorlinearunits, dubey2022activationfunctionsdeeplearning}.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|c|l}
+        Run Name & Blocks & $g$ \\\hline
+		MLP 4.1 &[5, 5, 5, 5, 5] & 4 \\ % OratorNetBrotherSanity
+		MLP 4.2 &[5, 5, 5, 5, 5] & 3 \\ % TinkleInfusionSupervisorSpending
+		MLP 4.3 &[5, 5, 5, 5, 5] & 5 \\ % CrayonBoyVoraciousPull
+		MLP 4.4 &[5, 5, 5, 5, 5] & 5 \\ % CivilisationMachoZipStarboard
+    \end{tabular}
+    \caption{Hyperparameters for each MLP 4 run.}
+    \label{tab:mlp4:hparams}
+\end{table}
+
+Table \ref{tab:mlp4:hparams} presents the hyperparameter configuration.
+Given that the experiments MLP 3.3 and MLP 3.4 demonstrated inferior performance,
+the Block Size will be maintained at $5 \time 5$.
+The parameter $g$ will be slightly varied to evaluate performance between
+different network sizes.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		MLP 4.1 & 06:17 & 0.091 & 0.088 & 0.085 \\
+		MLP 4.2 & 05:27 & 0.092 & 0.089 & 0.087 \\
+		MLP 4.3 & 08:01 & 0.092 & 0.088 & 0.087 \\
+		MLP 4.4 & 06:42 & 0.095 & 0.093 & 0.092 \\
+	\end{tabular}
+	\caption{Performance Metrics for the MLP 4 experiment.}
+	\label{tab:exp:mlp4:metrics}
+\end{table}
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp4_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:mlp4:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp4_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:mlp4:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp4_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:mlp4:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp4_legend.pdf}
+    \end{subfigure}
+	\caption{Metrics during MLP 4 model training.}
+    \label{fig:exp:mlp4:metrics}
+\end{figure}
+
+In general, utilization of the GELU activation function resulted in a
+modest improvement in performance.
+Optimal performance was observed with a network size setting $g = 4$,
+with the MLP 4.1 run achieving the best performance.
+The results are displayed in Table \ref{tab:exp:mlp4:metrics} and the metric progression
+in \ref{fig:exp:mlp4:metrics}.
+
+\subsection{Bigger Input Features}
+\label{chap:ascii-embeddings}
+
+The TypeNet and BehaveFormer preprocessing both decode
+the pressed key with their ASCII value normalized between zero and one.
+This solution is suboptimal for a few reasons.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{latex/figs/experiments/keycodekeyboard.png}
+    \caption{Keycode mapped on a QWERTY keyboard. Created by \citet{web:KeyCodeBoard}.}
+    \label{fig:keycodeboard}
+\end{figure}
+
+ASCII keycodes are sorted alphabetically. $98 \%$ of the users
+in the data set use the QWERTY keyboard layout, the rest mainly using local
+alternatives \cite{dhakal2018observations}.
+None of the registered keyboard layouts use alphabetical ordering for the keys.
+Figure \ref{fig:keycodeboard} shows the keycode-to-key mapping for a QWERTY keyboard.
+Encoding the keycodes as floating point numbers would be beneficial if
+the keycode contained information about the key position or
+which finger/hand is used for typing, however, this is not the case.
+
+To facilitate the acquisition of effective representations,
+an embedding layer will be used.
+Within PyTorch, the provided embedding layer is implemented as an optimized
+One-Hot encoding \cite{Goodfellow-et-al-2016}
+followed by a linear layer without bias.
+
+A total of 257 embeddings are generated,
+where 256 correspond to individual key codes,
+and an additional embedding is dedicated to data that fall outside
+the ASCII range.
+The embedding layer therefore maps from 257 to $e$ dimensions.
+
+Furthermore, given that the embedding layer alters the feature dimension,
+$g$ will be substituted by a fixed dimension for the linear layers within the MLP Block
+and will be referred to as $\hat{g}$. 
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|c|l}
+        Run Name & $\hat{g}$ & $e$ \\\hline
+		MLP 5.1 &960 & 4 \\ % InhibitionDamagedGainCommon
+		MLP 5.2 &1100 & 16 \\ % DuckArch-rivalAboardEmbryo
+		MLP 5.3 &960 & 32 \\ % SundaePlanKaleNobody
+		MLP 5.4 &900 & 16 \\ % TeachJacketHateSet
+    \end{tabular}
+    \caption{Hyperparameters for each MLP 5 run.}
+    \label{tab:mlp5:hparams}
+\end{table}
+
+The hyperparameter configuration is listed in Table \ref{tab:mlp5:hparams}.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		MLP 5.1 & 13:52 & 0.075 & 0.068 & 0.068 \\
+		MLP 5.2 & 08:58 & 0.078 & 0.072 & 0.072 \\
+		MLP 5.3 & 10:35 & 0.081 & 0.075 & 0.077 \\
+		MLP 5.4 & 09:17 & 0.082 & 0.078 & 0.079 \\
+	\end{tabular}
+	\caption{Performance Metrics for the MLP 5 experiment.}
+	\label{tab:exp:mlp5:metrics}
+\end{table}
+
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp5_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:mlp5:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp5_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:mlp5:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp5_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:mlp5:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp5_legend.pdf}
+    \end{subfigure}
+	\caption{Metrics during MLP 5 model training.}
+    \label{fig:exp:mlp5:metrics}
+\end{figure}
+
+Overall, the use of keycode embedding produced significant performance
+improvements.
+The metrics are displayed in Table \ref{tab:exp:mlp5:metrics} and the metric history
+is plotted in Figure \ref{fig:exp:mlp5:metrics}.
+
+To enhance the information richness of the input data,
+the adoption of BehaveFormer trigram timings might help,
+since it provides wider typing patterns and has been shown to
+slightly improve the performance of the Transformer models.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|c|l}
+        Run Name & $\hat{g}$ & $e$ \\\hline
+		MLP 6.1 &960 & 6 \\ % SkullduggeryPainterPromiseArbitrate
+		MLP 6.2 &900 & 6 \\ % BatherInventorIcebreakerMusculature
+		MLP 6.3 &900 & 8 \\ % IcecreamWindscreenEclipseConsciousness
+		MLP 6.4 &960 & 10 \\ % AntiquityHoundPlumeIdiotic
+    \end{tabular}
+    \caption{Hyperparameters for each MLP 6 run.}
+    \label{tab:mlp6:hparams}
+\end{table}
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		MLP 6.1 & 08:38 & 0.076 & 0.070 & 0.069 \\
+		MLP 6.2 & 06:13 & 0.079 & 0.074 & 0.073 \\
+		MLP 6.3 & 06:38 & 0.078 & 0.073 & 0.072 \\
+		MLP 6.4 & 07:54 & 0.080 & 0.076 & 0.075 \\
+	\end{tabular}
+	\caption{Performance Metrics for the MLP 6 experiment.}
+	\label{tab:exp:mlp6:metrics}
+\end{table}
+
+The training is carried out under the same conditions as for in the MLP 5 model.
+The hyperparameter configuration is listed in Table \ref{tab:mlp6:hparams}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp6_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:mlp6:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp6_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:mlp6:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp6_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:mlp6:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp6_legend.pdf}
+    \end{subfigure}
+	\caption{Metrics during MLP 6 model training.}
+    \label{fig:exp:mlp6:metrics}
+\end{figure}
+
+The training results of MLP 6 demonstrated results analogous to those
+obtained with MLP 5.
+The corresponding data are presented in Table \ref{tab:exp:mlp6:metrics}
+and visualized in Figure \ref{fig:exp:mlp6:metrics}.
+The Triplet Timings do not appear to justify the increased memory footprint
+in conjunction with the MLP.
+
+\subsection{Stabilizing Early Convergence}
+
+The triplet loss function presents considerable challenges in training,
+especially compared to other loss functions, as noted in \citet{Schroff_2015}.
+Furthermore,
+they noted that the selection of appropriate triplets at the beginning of training
+has been emphasized as critical.
+Additionally, the approach of manually mining Semi-Hard Triplets \cite{Schroff_2015}
+before training proves impractical in this context due to the
+extensive dataset size and the inherent difficulty in defining a hard negative within
+the Keystroke Dynamics domain.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|c|c}
+        Run Name & Anchor Swap & Optimizer \\\hline
+		MLP 7.1 & True & AdamW \\ % EquipmentSharePlumeMultimedia
+		MLP 7.2 & True & RAdam \\ % FashionHesitantPiquantObi
+		MLP 7.3 & False & RAdam \\ % BoredMorphologyDownforceClassify
+		MLP 7.4 & False & AdamW \\ % TranslateFlankerSillyYell
+    \end{tabular}
+    \caption{Hyperparameters for each MLP 7 run.}
+    \label{tab:mlp7:hparams}
+\end{table}
+
+As an alternative, the anchor swap approach outlined in Section
+\ref{chap:triplet_mining} is explored.
+Early training can also be improved by learning rate warm-up \cite{brown2020language, liu2022convnet2020s, gotmare2018closerlookdeeplearning},
+which will be explored through the RAdam optimizer
+\cite{liu2021varianceadaptivelearningrate}.
+The hyperparameter configuration is listed in Table \ref{tab:mlp7:hparams}.
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		MLP 7.1 & 17:40 & 0.068 & 0.132 & 0.140 \\
+		MLP 7.2 & 13:41 & 0.072 & 0.098 & 0.101 \\
+		MLP 7.3 & 12:33 & 0.074 & 0.101 & 0.100 \\
+		MLP 7.4 & 10:11 & 0.076 & 0.139 & 0.137 \\
+	\end{tabular}
+	\caption{Performance Metrics for the MLP 7 experiment.}
+	\label{tab:exp:mlp7:metrics}
+\end{table}
+
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp7_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:mlp7:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp7_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:mlp7:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp7_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:mlp7:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/mlp/mlp7_legend.pdf}
+    \end{subfigure}
+	\caption{Metrics during MLP 7 model training.}
+    \label{fig:exp:mlp7:metrics}
+\end{figure}
+
+
+The metrics are displayed in Table \ref{tab:exp:mlp6:metrics} and the metric history
+is plotted in Figure \ref{fig:exp:mlp6:metrics}.
+The use of anchor swapping did not demonstrate a significant impact
+on the training process.
+However, RAdam runs converged faster and stronger
+minimized train and validation loss
+(see Figures \ref{fig:exp:mlp7:tl} and \ref{fig:exp:mlp7:vl}).
+However, this did not have a significant impact on EER, as illustrated in Figure
+\ref{fig:exp:mlp7:eer}.

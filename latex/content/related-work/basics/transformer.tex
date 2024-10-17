@@ -1,6 +1,9 @@
+\subsection{Transformer}
+\label{chap:rel:Transformer}
+
 In recent years,
 Transformers \cite{vaswani2017attention} have revolutionized the field of machine learning,
-particularly in the realm of natural language processing.
+particularly in the realm of natural language processing \cite{brown2020language}.
 Transformers leverage a novel attention mechanism that enables models to capture intricate relationships within sequential data.
 
 \begin{figure}[!htb]
@@ -8,23 +11,27 @@ Transformers leverage a novel attention mechanism that enables models to capture
     %\resizebox{0.8\textwidth}{!}{
 		\input{latex/figs/basics/transformer}
     %}
-    \caption{Visualization of Transformer Encorder part.}
+    \caption{Visualization of Transformer Encorder part. Figure design from original paper \cite{vaswani2017attention}.}
 	\label{fig:basics:transformer}
 \end{figure}
 
-The original model architecture consists of an Encoder and Decoder part.
-The focus of this work will be on the encoder part because we want to use the encoding as output.
+The model architecture is composed of an Encoder and a Decoder component.
+This study will primarily concentrate on the Encoder segment due to our intention to utilize the resultant encodings as embeddings.
 The main idea behind the Transformer architecture is Scaled Dot-Product Attention.
+
 Attention can be described as mapping a query along with a set of key-value pairs to produce an output,
 where the query, keys, values, and the resulting output are all represented as vectors.
 The output is calculated as a weighted sum of the values,
-with the weight for each value determined by a compatibility function
+with the weight for each value determined by a compatibility function (Equation \ref{trans_comp})
 between the query and the corresponding key.
 The Attention Mechanism used by the Transformer is defined as follows:
+
 \begin{equation}
     \text{Attention}(Q,K,V) = \text{softmax}(\frac{QK^T}{\sqrt{d_k}})V
+    \label{trans_comp}
 \end{equation}
-where $Q$, $K$, $V$ are the Query, Key and Value Matrices and $d_k$ is the vector dimension of the Keys and $d_v$ the vector dimension of the Values,
+
+where $Q$, $K$, $V$ are the Query, Key and Value Matrices and $d_k$ is the vector dimension of the keys and $d_v$ the vector dimension of the values,
 which is used here as a scaling factor.
 For Multi-Head Attention, the Attention Mechanism is split up:
 \begin{equation}
@@ -36,14 +43,17 @@ $W_i^Q \in \mathbb{R}^{d_\text{model} \times d_k}$,
 $W_i^K \in \mathbb{R}^{d_\text{model} \times d_k}$,
 $ W_i^V \in \mathbb{R}^{d_\text{model} \times d_v}$ and
 $ W^O \in \mathbb{R}^{h d_v \times d_\text{model}}$.
-The Encoder part of the Transformer uses Self-Attention. This is just Attention with a single input:
-$\text{Self-Attention}(X) = \text{Attention}(X,X,X)$.
+The Encoder part of the Transformer uses Self-Attention. This is Attention with a single input value:
+
+\begin{equation}
+    \text{Self-Attention}(X) = \text{Attention}(X,X,X)    
+\end{equation}
+
 
 In the Encoder, the Self-Attention Layer is followed by a Skip Connection \cite{he2016deep}
 and Layer Normalization \cite{ba2016layer}.
-Afterwards a two linear layers with a ReLU \cite{Goodfellow-et-al-2016} activation
-function in between are again followed by a Skip \& Norm Layer. This block is repeated $N$ times
-and visualized in Figure \ref{fig:basics:transformer}.
+Afterward, two linear layers with an ReLU activation function  \cite{Goodfellow-et-al-2016} are again followed by a Skip \& Norm Layer.
+This block is repeated $N$ times and visualized in Figure \ref{fig:basics:transformer}.
 The positional encoding that is added to the input embedding is a wave function.
 This is used to introduce order into the input sequence that the model can then use.
 
@@ -73,13 +83,13 @@ Regarding computational complexity,
 Self-Attention layers exhibit faster performance than recurrent layers when the sequence length $n$
 is less than the representation dimensionality $d$.
 This condition is generally met in natural language processing tasks.
-
+However, for keystroke recognition, $d$ is usually smaller than $n$ \cite{acien2021typenet, stragapede2024typeformer, senarath2023behaveformer}.
 
 In a single convolutional layer where the kernel width $k$ is less than the input dimension $n$, 
-here is no direct connection between all pairs of input and output positions.
+there is no direct connection between all pairs of input and output positions
+(in contrast to Attention).
 To achieve full connectivity, a stack of $O(n/k)$ convolutional layers is required,
 or $O(\log_k(n))$ layers for dilated convolutions, as reported by \cite{vaswani2017attention}.
 This stacking increases the longest paths between two positions within the network.
 Furthermore, convolutional layers are typically more computationally expensive compared to recurrent layers,
 by a factor of $k$.
-As a side benefit, self-attention could yield more interpretable models with inspectable attention maps.

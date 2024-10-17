@@ -30,6 +30,10 @@
 % **************************************************
 \begin{document}
 
+
+\newcommand{\refrq}[1]{\hyperlink{rq#1}{#1}}
+
+
 % uncomment the following command to fill up pages with
 % whitespace instead of aligning the first and last lines
 % of a page (see \raggedbottom vs. \flushbottom)
@@ -82,9 +86,10 @@
 \input{content/chapter-related-work}   % INCLUDE: related work
 
 %\part{Additional Example Part}
-\input{content/chapter-system}         % INCLUDE: system
-\input{content/chapter-concepts}       % INCLUDE: concepts
-\input{content/chapter-conclusion}     % INCLUDE: conclusion
+\input{latex/content/chapter-framework} 
+\input{content/chapter-experiments}       % INCLUDE: concepts
+\input{content/chapter-discussion}
+%\input{content/chapter-conclusion}     % INCLUDE: conclusion
 
 % --------------------------
 % Back matter
@@ -110,15 +115,15 @@
 \lstlistoflistings
 \cleardoublepage
 
-\appendix\cleardoublepage
-\input{content/chapter-appendix}       % INCLUDE: appendix
+%\appendix\cleardoublepage
+%\input{content/chapter-appendix}       % INCLUDE: appendix
 
 \cleardoublepage
 \input{content/colophon}
 
-\cleardoublepage
-\input{content/declaration}
-\clearpage
+%\cleardoublepage
+%\input{content/declaration}
+%\clearpage
 
 \newpage
 \mbox{}
