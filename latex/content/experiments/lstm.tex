@@ -1,0 +1,166 @@
+\section{LSTM - Building a Baseline}
+\label{ex:lstm}
+
+To establish an experimental baseline, we aim to replicate the TypeNet model from \citet{acien2021typenet}.
+However, one problem in recreating the model and performance
+is that the original model is implemented in TensorFlow \cite{tensorflow2015-whitepaper}, not PyTorch.
+The PyTorch implementation does not offer recurrent dropout, and
+a naive LSTM implementation with recurrent dropout implemented
+is about $50\%$ slower than the highly optimized
+cuDNN \cite{chetlur2014cudnnefficientprimitivesdeep} implementation
+used by PyTorch \cite{braun2018lstmbenchmarksdeeplearning}.
+Also, the Masking API in PyTorch does not support Batch Normalization.
+For this reason, all samples below a sequence length of 30 are dropped.
+
+\begin{table}
+    \centering
+    \begin{tabular}{c|c|c|c|c}
+        Run Name & Duration & Val EER & Train Loss & Val Loss  \\ \hline
+        TN 1.1 & 19.3h &  0.305 & 1.070 & 1.251  \\ % SaintStingyRealizationHamster
+        TN 1.2 & 16.2h &  0.286 & 1.144 & 1.339  \\ % InstitutionDrugRestructureDenim
+        TN 1.3 & 20.0h &  0.293 & 0.717 & 1.070  \\ % CurrentHolidayFavaDud
+        TN 1.4 & 15.8h &  0.331 & 0.518 & 1.041  \\ % ExposureGamma-rayAstrolabeArcade
+    \end{tabular}
+    \caption{TypeNet Reproduction Training Results}
+    \label{tab:exp:typenetrepro}
+\end{table}
+
+In the first training run (TN 1), no hyperparameter tuning is performed.
+We use the set of hyperparameters from the original paper:
+$\text{margin }\alpha = 1, \text{batch size} = 512, \text{lr} = 0.05, \text{dropout} = 0.5 $.
+
+Table \ref{tab:exp:typenetrepro} presents the performance metrics of the runs.
+The development of the metrics over the training epochs is visualized in Figure
+\ref{fig:exp:ltsm:tpn1:metrics}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_replication_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:ltsm:tpn1:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_replication_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:ltsm:tpn1:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_replication_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:ltsm:tpn1:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_replication_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:ltsm:tpn1:legend}
+    \end{subfigure}
+	\caption{Metrics during TypeNet reproduction training. (TN 1)}
+    \label{fig:exp:ltsm:tpn1:metrics}
+\end{figure}
+
+In general, the model demonstrates an inability to effectively reduce the loss.
+In particular, TN 1.3 is the only run that achieved a marginal reduction in Train Loss
+(as indicated by the green line in Figure \ref{fig:exp:ltsm:tpn1:tl}).
+
+The occurrence of fluctuating loss can be attributed to an excessively high learning rate
+\cite{highlr}.
+Therefore, the same model is trained again, this time with a low learning rate ($0.0001$).
+
+\begin{table}[!htb]
+	\centering
+	\begin{tabular}{c|c|c|c|c}
+		Run Name & Duration & Val EER & Train Loss & Val Loss \\ \hline
+		TN 2.1 & 19:47 & 0.219 & 0.144 & 0.437 \\ % ArgumentAlpacaFourthsEthics
+		TN 2.2 & 19:47 & 0.217 & 0.143 & 0.436 \\ % SweatshirtFiberglassArriveBottom-line
+		TN 2.3 & 19:47 & 0.214 & 0.135 & 0.429 \\ % BelongPimpleParcelPlain
+		TN 2.4 & 19:46 & 0.220 & 0.144 & 0.440 \\ % EqualBlockerFiberglassRecipient
+	\end{tabular}
+	\caption{TypeNet training results with lower learning rate.}
+	\label{tab:exp:tpn_2:metrics}
+\end{table}
+
+The results of the training are shown in Table \ref{tab:exp:tpn_2:metrics}.
+The model was able to minimize the loss with the lower learning rate,
+which is far from the one reported by \citet{acien2021typenet} (EER =  $3.7\%$).
+The progression of performance metrics is visualized in Figure \ref{fig:exp:ltsm:tpn2:metrics}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_2_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:ltsm:tpn2:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_2_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:ltsm:tpn2:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_2_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:ltsm:tpn2:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_2_legend.pdf}
+        %\caption{Legend}
+	    %\label{fig:exp:ltsm:tpn2:legend}
+    \end{subfigure}
+	\caption{Metrics during TypeNet training with smaller learning rate. (TN 2)}
+    \label{fig:exp:ltsm:tpn2:metrics}
+\end{figure}
+
+During the hyperparameter tuning process,
+it was observed that this model exhibits a higher dependency on the precise adjustment of
+hyperparameters for stable training, in comparison to the other models.
+For example, training the model with a batch size of 32 reports
+a minimum EER of $9.3\%$, a train loss of $0.139$ and a validation loss of $0.131$.
+Plotting the values over time shows that the
+validation set metrics are unstable.
+A single training run (for clarity reasons) is plotted in Figure \ref{fig:exp:ltsm:tpn3:metrics}.
+This can happen when the model struggles to properly divide the classes using
+the triplet loss during training \cite{Schroff_2015}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_3_train_loss_epoch.pdf}
+        \caption{Train Loss.}
+	    \label{fig:exp:ltsm:tpn3:tl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_3_val_loss.pdf}
+        \caption{Validation Loss.}
+	    \label{fig:exp:ltsm:tpn3:vl}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_3_val_eer.pdf}
+        \caption{Equal Error Rate.}
+	    \label{fig:exp:ltsm:tpn3:eer}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/experiments/lstm/tpn_3_train_loss_step.pdf}
+        \caption{Train Loss per step.}
+	    \label{fig:exp:ltsm:tpn3:step_tl}
+    \end{subfigure}
+	\caption{Metrics during training with small batch size. (TN 3)}
+    \label{fig:exp:ltsm:tpn3:metrics}
+\end{figure}
+
+Although the train loss over the epoch (Figure \ref{fig:exp:ltsm:tpn3:tl}) is slowly converging,
+the train loss for each training step shows a high variance
+over the epoch (Figure \ref{fig:exp:ltsm:tpn3:step_tl}).
+The validation loss and EER both also fluctuate heavily with an overall downward trend.

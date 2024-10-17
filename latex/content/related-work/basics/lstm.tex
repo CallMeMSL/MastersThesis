@@ -1,16 +1,18 @@
+\subsection{Long-Short-Term Memory}
 \begin{figure}[!htb]
 	\centering
 		\input{latex/figs/basics/rnn}
-		\caption{Visualization of the RNN equations (\ref{eq:basics:rnn}). The left side shows the general idea of the RNN, the right side shows an "unrolled" version were the network is applied to $t$ inputs ($x$).}
+		\caption{Visualization of the RNN equations (\ref{eq:basics:rnn}). The left side shows the general idea of the RNN, and the right side shows an "unrolled" version where the network is applied to $t$ inputs ($x$). Figure design influenced by \citet{Goodfellow-et-al-2016}.}
 		\label{fig:basics:rnn}
 \end{figure}
 
-Since MLPs are pure functions (if you consider the parameters as an argument),
-they struggle to learn on time-series data, where each output depends on the current and past inputs.
-A Recurrent Neural Network (RNN) is an approach to address this issue.
-They are networks with loops that allow information to persist.
-The left part of figure \ref{fig:basics:rnn} visualizes such a network $h$.
-The equations to build such a network are the following:
+A Recurrent Neural Network (RNN) is a type of network that, unlike feedforward networks, incorporates loops.
+They are a family of networks designed to process sequential data \cite{Goodfellow-et-al-2016}.
+The fundamental concept underlying them is the presence of a hidden state $h_t$,
+which is updated at each timestep and subsequently influences the outcomes of the succeeding timestep.
+The illustration on the left side of Figure \ref{fig:basics:rnn}
+depicts this type of network $h$.
+The equations necessary to construct such a network are as follows:
 \begin{equation}
 \begin{split}
     &a^t = Wh^{t-1} + U x^t + b \\
@@ -25,22 +27,23 @@ $U$ is the input weight matrix,
 $V$ is the output weight matrix,
 $b$ is the hidden bias,
 $c$ is the output bias and
-$\phi$ is a non-linear activation function, usually $\text{tanh}$.
-Our sequence with length $t$ of the inputs $x$ is applied to the hidden function $h$,
-together with the last output of the hidden function and the parameterized matrices $W$ and $U$.
-An output value $o$ after each time step can be obtained by multiplying it with the parameterized matrix $V$.
-This is visualized in the right half of figure \ref{fig:basics:rnn}.
-This type of network is able, at least in theory, to learn the relation between different inputs of the sequence.
+$\phi$ is a non-linear activation function, usually $\text{tanh}$ \cite{Goodfellow-et-al-2016}.
+In a forward pass,
+the hidden function $h$ is applied to the
+input sequence $x$ with length $t$.
+This visualization is provided in the right half of Figure \ref{fig:basics:rnn}.
+Such a network has the theoretical ability to discern the relationships between
+various inputs within the sequence \cite{Goodfellow-et-al-2016}.
 
 In practice, however, RNNs struggle if the context between input values of increasing $t$ is necessary \cite{bengio1994}.
-An improvement to the vanilla RNN is the Long Short Term Memory (LSTM) \cite{hochreiter1997long} network.
+An improvement to the vanilla RNN is the Long-Short-Term Memory (LSTM) \cite{hochreiter1997long} network.
 This is the most used variant of RNN and is designed to learn long-term dependencies between input.
 \begin{figure}[!htb]
 	\centering
     \resizebox{0.8\textwidth}{!}{
 		\input{latex/figs/basics/lstm}
     }
-    \caption{Visualization of a LSTM cell. The angular nodes inside the cell represent neural network layers, the rounded ones are point-wise operators.}
+    \caption{Visualization of a LSTM cell. The angular nodes inside the cell represent neural network layers, the rounded ones are point-wise operators. Figure design taken from \citet{web:understanding-lstms}.}
 	\label{fig:basics:lstm}
 \end{figure}
 In contrast to the vanilla RNN with only a single neural network layer, an LSTM contains four.
@@ -50,13 +53,13 @@ The cell state can be imagined as a conveyor belt
 that passes through all LSTM cells and can only be changed with linear operations.
 The information added to the cell state is regulated by learned sigmoid layers
 ($\sigma$ in \ref{fig:basics:lstm}) called gates.
-Since they output values between zero and one and get multiplied,
-they regulate how much should be added to the cell state.
-In the first step $f_t$ regulates how much of the old cell state $c^{t-1}$ we should forget.
-The $\text{tanh}$ layer then finds new candidate values
-$\widetilde{c}_t$ that should be added to the cell state.
+Given that they output values ranging between zero and one, which are then multiplied,
+they modulate the extent to which information is incorporated into the cell state.
+In the first step $f_t$ regulates how much of the old cell state $c^{t-1}$ should be 'forgotten'.
+The $\text{tanh}$ layer subsequently identifies novel candidate values
+$\widetilde{c}_t$ that are to be integrated into the cell state.
 $i_t$ regulates how much $\widetilde{c}_t$ should be added to the new cell state $c_t$.
-$c_t$ is then put through an unparameterized $\text{tanh}$ operation and multiplied by $o_t$,
+$c_t$ is subsequently subjected to a nonparametric $\text{tanh}$ operation and then multiplied by $o_t$,
 which is just another sigmoid gate, which produces $h_t$.
 The output $y$ of each cell is just $h$.
 Overall, an LSTM can be described with this set of equations:

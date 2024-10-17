@@ -1,0 +1,85 @@
+\section{Feature Analysis}
+
+\citet{dhakal2018observations} conducted an in-depth examination of the Aalto data set
+(Section \ref{sec:related:aalto}). To validate the pre-processing steps applied,
+the features will be examined
+and the findings will be compared with those detailed in Section \ref{sec:related:aalto}.
+
+\begin{figure}[!htb]
+	\centering
+    \begin{subfigure}[t]{0.48\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/framework/hl_hist.pdf}
+        \caption{Hold Latency Histogram. The samples are clamped between $-1$ and $10$.}
+	    \label{fig:framework:hl_hist}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.48\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/framework/il_hist.pdf}
+        \caption{Inter-Key Latency Histogram. The samples are clamped between $-5$ and $6$.}
+	    \label{fig:framework:il_hist}
+    \end{subfigure}\\
+    \begin{subfigure}[t]{0.48\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/framework/pl_hist.pdf}
+        \caption{Push Latency Histogram. The samples are clamped between $-1$ and $10$.}
+	    \label{fig:framework:pl_hist}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.48\textwidth}
+	    \centering
+        \includegraphics[width=\textwidth]{latex/figs/framework/rl_hist.pdf}
+        \caption{Release Latency Histogram. The samples are clamped between $-5$ and $6$.}
+	    \label{fig:framework:rl_hist}
+    \end{subfigure}
+	\caption{Histograms of the timing features. Calculated with 100 bins and clamped values.}
+    \label{fig:framework:hists}
+\end{figure}
+
+To analyze the distribution, histograms with 100 bins are calculated and
+all values are clamped to a sensible range.
+The clamping operation is defined as:
+\begin{equation}
+    \text{clamp}(x, a, b) = 
+    \begin{cases}
+        a & \text{if $x < a$}\\
+        b & \text{if $x > b$}\\
+        x & \text{otherwise}
+    \end{cases}
+\end{equation}
+The ASCII values are all correctly normalized between zero and one.
+For the Hold Latency,
+the mean $\mu_{\text{hl}} = 0.12$ and
+the standard deviation $\sigma_{\text{hl}} = 0.17$
+are expected values, however, examining the plotted distribution in Figure
+\ref{fig:framework:hl_hist} shows that there are hold latency values lower than zero.
+This would mean in practice that a participant releases a key before pressing it.
+Throughout the entire data set, this occurred in 475 enrollment sessions at least once.
+This suggests the occurrence of an infrequent issue during the phases of data collection or preprocessing.
+Examining the affected samples shows, for example, that at
+keypress $53305956$ the user $102511$ pressed the key at
+$1473305193697$ and released it at $1473305188862$, resulting in a hold latency of
+$-4.8$ seconds.
+This means that the error occurred during data collection.
+This value shift also cannot be explained with the
+expected precision of $15$ms that \citet{dhakal2018observations} reported.
+The same problems can be observed at the other end of the histogram.
+There are about $17,908$ enrollment sessions with at least
+one hold latency greater than ten.
+
+The push latency histogram also resembles the hold latency histogram.
+However, 
+with $\mu_{\text{pl}} = 0.24$ and $\sigma_{\text{pl}} = 0.29$ the push latency values exhibit a wider spread compared to the hold latency.
+This broader distribution is expected due to the nature of push latency,
+which measures the time between the actuation of the keys.
+Negative values are also not possible in the data record
+because they are sorted after the initial key press.
+An error would just swap the order of both keys and lead to a spelling error.
+The histogram is shown in Figure \ref{fig:framework:pl_hist}.
+
+The interkey and release latency histogram does not show any unexpected distribution.
+Both are valid with negative values and $\mu_{\text{il}} = 0.13$,
+$\sigma_{\text{il}} = 0.28$ and $\mu_{\text{rl}} = 0.23$,
+$\sigma_{\text{rl}} = 0.29$.
+
+Despite the present issues, the features derived from the dataset seem suitable for model training.
+It can be remarked for research question 3, that the data set is present to reproduce the results.

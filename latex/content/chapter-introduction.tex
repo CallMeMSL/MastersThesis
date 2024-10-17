@@ -3,64 +3,122 @@
 \chapter{Introduction}
 \label{sec:intro}
 
-\cleanchapterquote{You can’t do better design with a computer, but you can speed up your work enormously.}{Wim Crouwel}{(Graphic designer and typographer)}
+\cleanchapterquote{A True Master Is An Eternal Student.}{Master Yi}{from League of Legends}
 
-% \Blindtext[2][2]
-% \section{Postcards: My Address}
-% \label{sec:intro:address}
-% \textbf{Ricardo Langner} \\
-% Alfred-Schrapel-Str. 7 \\
-% 01307 Dresden \\
-% Germany
-% \section{Motivation and Problem Statement}
-% \label{sec:intro:motivation}
-% \Blindtext[3][1] \cite{Jurgens:2000,Jurgens:1995,Miede:2011,Kohm:2011,Apple:keynote:2010,Apple:numbers:2010,Apple:pages:2010}
-% \section{Results}
-% \label{sec:intro:results}
-% \Blindtext[1][2]
-% \subsection{Some References}
-% \label{sec:intro:results:refs}
-% \cite{WEB:GNU:GPL:2010,WEB:Miede:2011}
-% \Blindtext[1][1]
-% \subsubsection{Methodology}
-% \label{sec:intro:results:refs:method}
-% \Blindtext[1][2]
-% \paragraph{Strategy 1}
-% \Blindtext[1][1]
-% \begin{lstlisting}[language=Python, caption={This simple helloworld.py file prints Hello World.}\label{lst:pyhelloworld}]
-% #!/usr/bin/env python
-% print "Hello World"
-% \end{lstlisting}
-% \paragraph{Strategy 2}
-% \Blindtext[1][1]
-% \begin{lstlisting}[language=Python, caption={This is a bubble sort function.}\label{lst:pybubblesort}]
-% #!/usr/bin/env python
-% def bubble_sort(list):
-%     for num in range(len(list)-1,0,-1):
-%         for i in range(num):
-%             if list[i]>list[i+1]:
-%                 tmp = list[i]
-%                 list[i] = list[i+1]
-%                 list[i+1] = tmp,alist = [34,67,2,4,65,16,17,95,20,31]
-% bubble_sort(list)
-% print(list)
-% \end{lstlisting}
+\section{Background}
+
+In an age where digital security is paramount,
+keystroke dynamics has emerged as a valuable behavioral biometric technique
+designed to recognize individuals by analyzing their unique typing patterns.
+This method considers various features such
+as the timings of key presses and releases \cite{acien2021typenet, senarath2023behaveformer, stragapede2024typeformer},
+or the handling of the acceleration of the mobile device used to type \cite{senarath2023behaveformer}.
+These characteristics enable keystroke biometric algorithms to distinguish between
+individuals, even though they face challenges like high intra-class variability,
+particularly in free-text scenarios where the typed input is not
+consistent between enrollment and testing.
+
+Despite these challenges,
+the widespread use of keyboards for text entry makes keystroke dynamics a good
+solution to authenticate users online, as
+typing is a key component of daily digital interactions,
+such as unlocking smartphones, accessing bank accounts, chatting,
+composing emails, posting on social media,
+and participating in e-learning platforms \cite{keystroke-user-study}.
+As an authentication method,
+keystroke dynamics is cost-effective,
+can be deployed on standard hardware,
+and operates transparently in the background,
+improving user convenience \cite{keystroke-user-study}.
+
+In this evolving landscape, InvisID,
+a forward-thinking startup,
+is making significant strides in the realm of authentication by
+taking advantage of mouse keystroke and biometrics.
+Their innovative software solutions are designed to enhance user security
+by analyzing behavioral patterns
+operating under the guiding principle:
+"Continuous Authentication with Zero Effort" \cite{web:invisid}. 
+
+The primary objective of this thesis is congruent with InvisID's recent initiative:
+the development of a service designed to bolster email security by signing
+emails upon the system's verification that the legitimate user has authored them.
+This project aims to mitigate the risks associated with unauthorized access and
+fraudulent activities, offering a robust layer of protection for digital communications.
+Using keystroke dynamics, InvisID seeks to provide a seamless and secure user
+experience.
+
+\section{Aim of this Work}
+
+This thesis seeks to address several key research questions, focusing on the application and effectiveness of keystroke dynamics to enhance digital security. These questions guide the investigation and are crucial to understanding the potential impact of advanced AI techniques in this domain:
+
+
+\textbf{1. To what extent are the results of the reference literature applicable to our specific use case and are these results reproducible?} \\[0.2em]
+\label{rq3}
+This question aims to explore the applicability and reproducibility
+of the findings from existing work on keystroke dynamics within the context of our specific application. The purpose is to critically assess whether the methodologies,
+models, and outcomes reported in the literature can be effectively translated to the AI
+model used in the InvisID email signature service.
+
+\textbf{2. How does the current State-of-the-Art model achieve its performance?} \\[0.2em]
+\label{rq1}
+The most effective keystroke recognition model to date is BehaveFormer
+\cite{senarath2023behaveformer}.
+To elucidate the reasons behind its superior performance, a detailed analysis of its
+components is warranted.
+
+\textbf{3. How do different Deep Learning Architectures perform for keystroke recognition and how can they be improved?} \\[0.2em]
+\label{rq2}
+In this thesis, various architectures should be evaluated for their performance.
+Furthermore,
+we intend to scrutinize the interaction between these models and the results derived
+from the preceding research question, as well as to evaluate the relevance of additional
+enhancements identified through novel best practices that have emerged in recent years.
+
+All research questions will be addressed comprehensively throughout the thesis and subsequently answered in detail.
 
 
 \section{Thesis Structure}
 \label{sec:intro:structure}
 
-\textbf{Chapter \ref{sec:related}} \\[0.2em]
-\blindtext
+\textbf{Chapter \ref{sec:related} - Related Work} \\[0.2em]
+The related work chapter introduces the basics of deep learning that are essential
+to understand AI-based keystroke recognition.
+It reviews the relevant literature on deep learning methods and their applications in this domain, with a particular focus on the data set used in this work. The chapter provides a thorough introduction to the dataset, including its characteristics and significance, to set the stage for experiments and evaluation in later chapters.
 
-\textbf{Chapter \ref{sec:system}} \\[0.2em]
-\blindtext
+\textbf{Chapter \ref{sec:framework} - Methodology and Tools} \\[0.2em]
+This chapter outlines the methodologies and tools utilized in this thesis,
+focusing on the development of an AI-based keystroke recognition system.
+The first section introduces the key technologies employed, which form the backbone of the model development and training process.
+The data preprocessing steps are explained,
+detailing how the raw data was transformed to prepare it for model training.
+Following this, the training pipeline is explained, providing an overview of the framework used in chapter \ref{sec:experiments}. Finally, an analysis of the
+dataset used in the thesis is conducted, exploring the structure of the processed features. 
 
-\textbf{Chapter \ref{sec:concepts}} \\[0.2em]
-\blindtext
+\textbf{Chapter \ref{sec:experiments} - Experiments} \\[0.2em]
+This chapter presents the experimental work carried out for this thesis,
+focusing on the training and evaluation of four distinct models for keystroke recognition.
+The first model is TypeNet, an LSTM-based architecture. The methodology of this work
+served as the foundation for much of the keystroke recognition research in recent years.
+Following this, BehaveFormer, a transformer-based model currently State-of-The-Art,
+is introduced.
+The changes implemented in BehaveFormer over a traditional transformer
+architecture are analyzed,
+with a particular focus on their effectiveness for keystroke dynamics.
+The third model is a custom Multi-Layer Perceptron (MLP),
+designed and incrementally improved from the ground up,
+based on insights gained from the related work and previous experiments.
+Finally, a Convolutional Neural Network (CNN) was trained and later combined with the
+MLP, resulting in the highest performing model.
+The chapter concludes with an evaluation of the real-world performance of the best model, considering its practical applicability to keystroke recognition tasks.
 
-\textbf{Chapter \ref{sec:concepts}} \\[0.2em]
-\blindtext
+\textbf{Chapter \ref{sec:discussion} - Discussion} \\[0.2em]
+This chapter serves to address the research questions posed at the outset of this study,
+drawing on the findings from the experimental models developed for keystroke recognition.
+Each research question will be examined in light of the results obtained from the LSTM (TypeNet), BehaveFormer, Multi-Layer Perceptron (MLP),
+and the combined Convolutional Neural Network (CNN) and MLP model.
+Through this discussion, insights will be provided into how the experiments inform our
+understanding of keystroke dynamics,
+the effectiveness of different modeling approaches, and the practical implications for real-world applications.
 
-\textbf{Chapter \ref{sec:conclusion}} \\[0.2em]
-\blindtext
+

@@ -1,0 +1,417 @@
+\section{Observations on Typing from 136 Million Keystrokes}
+\label{sec:related:aalto}
+
+The main data set used in this work was created in a study by \citet{dhakal2018observations}
+at Aalto University in Finland; therefore, we refer to this as the Aalto data set.
+
+The study revisits the scientific understanding of typing in the context of modern computer keyboards. Historically,
+research focused on trained typists who use touch typing on typewriters,
+but contemporary users typically lack formal training and employ varied
+typing strategies using two to ten fingers.
+Despite these changes, physical keyboards remain central for tasks such as
+word processing and programming. Understanding patterns and
+predictors of typing performance could improve productivity,
+enjoyment, and ergonomics in computer use.
+
+\subsection{Dataset Properties}
+In contrast to previous studies with fewer participants,
+this research analyzes keystroke-level performance and patterns
+from a large data set of more than 168 thousand volunteers around the world,
+producing more than 136 million keystrokes.
+Although online studies with self-selected participants lack strict control,
+the large sample size improves statistical power
+and offers better estimates of data distributions.
+Such studies attract more diverse participants compared
+to lab experiments and produce similar results. However,
+large-scale typing analyses are rare in the academic literature,
+mostly conducted by commercial organizations that often
+keep the results proprietary and may not adhere to standard performance measurements.
+
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{l|l|p{6cm}}
+        \toprule
+        \textbf{Demographics}     & \textbf{Result} & \textbf{Remark} \\
+        \midrule
+        Females                   & 52.7\%          & Rest preferred not to specify \\
+        Males                     & 41.5\%          &  \\ \midrule
+        Age: mean                 & 24.5            & 75\% 11–30 yrs \\
+        SD                        & 11.2            &  \\ \midrule
+        Countries                 & 218             & 68.05\% from US, 85\% native language English \\\midrule
+        Took a typing course      & 72\%            &  \\
+        Hours typing/day: mean    & 3.2             & 64\% < 2 hrs, 14\% > 6 hrs \\
+        SD                        & 3.2             &  \\\midrule
+        Qwerty layout             & 98.1\%          & Rest local alternatives or others \\\midrule
+        Physical keyboard         & 43.8\%          & Rest on-screen (touch) or small physical keyboard \\
+        Laptop keyboard           & 54.15\%         &  \\
+    \end{tabular}
+    \caption{Background statistics for the participants. Table source: \citet{dhakal2018observations}}
+    \label{tab:aalto:background_statistics}
+\end{table}
+
+The authors designed a controlled transcription task using a modern text corpus
+that was then used in a task made available over the Internet.
+The task required participants to transcribe 15 English sentences.
+They were instructed to first read and memorize each sentence and
+then type it as quickly and accurately as possible.
+Participants could take breaks between sentences.
+After confirming that they had read the instructions and consented to data collection,
+the first sentence appeared on the screen.
+Upon pressing Enter, the next sentence appears.
+Sentences were drawn randomly from a set of 1,525 sentences,
+composed of the Enron mobile email corpus \cite{vertanen2011versatile}
+and the English gigaword newswire corpus \cite{Graff2003}.
+The sentences contained at least three words and at most 70 characters.
+Once all sentences were transcribed,
+participants completed a demographic
+questionnaire that collected information such as age, gender,
+country, native language, keyboard type and layout,
+typing experience, and the number of fingers used for typing.
+Only after this questionnaire were the typing results shown to the participants.
+The results page displayed the WPM (words per minute) and the error rate,
+compared to other participants, using a histogram that explained these metrics.
+It also highlighted the slowest and fastest sentences and the one with the most errors. 
+The participants were then invited to transcribe additional sentences
+to improve their assessment.
+These extra sentences were excluded from the data set.
+Table \ref{tab:aalto:background_statistics} summarizes the demographics of all participants.
+
+The User Interface for the test was implemented using HTML, JavaScript, and CSS.
+The keystroke timing was recorded using the date.now() JavaScript function,
+with an expected precision of at max 15ms,
+with the biggest bottleneck being the USB polling rate of 10ms for the keyboard.
+
+\subsection{Evaluation}
+In the data set were only participants included that completed all
+15 sentences and completed the questionnaire.
+Participants with technical problems and an error rate greater than 25\% were also excluded.
+This eliminated 12\% of the participants.
+The data set contains a variety of performance metrics that follow the
+standard protocol in text entry research \cite{wobbrock2007measures}:
+
+\textbf{Words Per Minute (WPM)}
+is calculated for each transcribed sentence by dividing the number of words
+(where one word is defined as five characters) by the time taken from the first to the last keypress, measured in minutes.
+The \textbf{Uncorrected Error Rate (UER)}
+is determined by the Levenshtein edit distance \cite{levenshtein1966binary} between the
+presented and transcribed strings,
+divided by the greater number of characters between the two.
+Error corrections (\%) represent the percentage of keystrokes
+that involve the Backspace (BKSP) or Delete (DEL) keys during typing.
+Note that participants could also use the mouse and arrow keys to select and delete multiple characters at once,
+although it is difficult to track how often this occurred based on the log data.
+\textbf{Keystrokes Per Character (KSPC)}
+is calculated by dividing the total number of keystrokes
+(including scribed and nonscribed keypresses)
+by the number of characters in the final transcribed string.
+\textbf{The Inter-Key Interval (IKI)}
+measures the time between two keypress events.
+For IKI-based analysis, any keystroke occurring more than 5000ms
+after the previous one was excluded.
+\textbf{Keypress Duration (KD)}/Hold Latency (HL) is the time that a key remains pressed,
+calculated as the difference between the timestamps for the keydown and keyup events.
+
+Then different error metrics were extracted using
+Wobbrock's TextTest software \cite{wobbrock2006analyzing}:
+\textbf{Substitution Error Rate}
+occurs when a participant types the wrong character in place of the correct one. For example, typing "bake" as "boke" substitutes the incorrect "o" for the correct "a."
+\textbf{Omission Error Rate}/Deletion Error
+happens when a character is left out of the typed sequence.
+For instance, typing "calendr" instead of "calendar" omits the letter "a".
+\textbf{Insertion Error Rate}
+occurs when an extra letter is added to the transcription.
+For example, typing "planet" as "plannet" introduces an extra "n",
+making it an insertion error.
+The software tool was not designed to analyze large quantities of data,
+so they examined a stratified sample of 783 participants
+who employed different typing behaviors.
+
+\begin{table}[!htb]
+    \centering
+    \begin{tabular}{|l|l|l|l|}
+        \hline
+        Left hand         & Right hand         & Hand-alternation                       & Letter repetition \\ \hline
+        as, sa, er, re,   & lk, lo, ol, op,    & al, la, ak, ka, am, ma,               & ll, cc, aa, nn, tt, \\ 
+        sd, ds, ec, ce,   & po, io, oi, no,    & an, na, ai, ia, so, os,               & ss, pp \\ 
+        ew, we, wa,       & on, in, ni         & sp, ps, en, ne, em,                   & \\ 
+        aw, cr, sc, cs    &                    & me, el, le, ep, pe                    & \\ \hline
+    \end{tabular}
+    \caption{Categorisation of bigrams by which hand is more commonly used to type the corresponding letters. Table source: \citet{dhakal2018observations}.}
+    \label{tab:aalto:bigrams}
+\end{table}
+
+The data does not track which fingers press which keys,
+but hand performance can be analyzed by categorizing bigrams as
+left-hand, right-hand, or hand-alternation pairs.
+This categorization is based on the How-we-Type dataset from \citet{feit2016we},
+which includes finger-key data from 50 typists.
+A bigram is classified as left-hand, right-hand, or hand-alternation
+if at least 90\% of its occurrences are typed accordingly.
+Only frequent bigrams (occurring at least five times per user)
+are included, as shown in Table \ref{tab:aalto:bigrams}.
+For each user,
+they calculate the average Inter-Key Interval (IKI)
+for left-hand, right-hand, hand-alternation, and letter repetition bigrams.
+
+For further analysis,
+participants were categorized into
+fast versus slow typists and trained versus untrained typists.
+Fast typists were defined as those whose typing speed exceeded that of 90\%
+of the participants (approximately above 78 WPM in this dataset),
+while slow typists were those whose speed fell within the slowest 10\%
+(below approximately 26 WPM).
+Trained typists were identified as participants who reported
+having received formal typing training,
+while untrained typists were those who indicated that they had not
+undergone any formal typing instruction.
+
+The final data set includes 136,857,600 keystrokes with, on average, about 810 keypresses per participant.
+As the data is not normally distributed and sample sizes are unequal,
+they use Mann–Whitney U tests \cite{mannwhitney} to assess differences between groups.
+Cohen’s $d$ metric \cite{Cohen1992} quantifies the size of the effects.
+
+\begin{figure}[!htb]
+	\centering
+	\begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{latex/figs/aalto/wpm_dist.png}
+        \caption{WPM Distribution.}
+        \label{fig:aalto:wpm}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{latex/figs/aalto/iki_dist.png}
+        \caption{IKI and Keypress Distributions.}
+        \label{fig:aalto:iki}
+    \end{subfigure}
+ 	\begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{latex/figs/aalto/uer_dist.png}
+        \caption{UER Distribution.}
+        \label{fig:aalto:uer}
+    \end{subfigure}
+    \caption{Aalto Dataset Performance Metric Distributions. Figure source: \citet{dhakal2018observations}.}
+\end{figure}
+
+The participants had an average WPM of 51.56 (SD = 20.2),
+with the fastest typists exceeding 120 WPM.
+The standard deviation is substantial,
+which is expected due to the fact that the participants were self-selected.
+The distribution is slightly positively skewed,
+a common feature in human performance metrics,
+and shows a kurtosis of -0.11, which means that it has few outliers.
+Trained typists in the dataset type,
+on average, 5 WPM faster than untrained typists.
+Both groups show similar standard deviations of around 20 WPM,
+reflecting a relatively modest difference ($d$ = 0.27).
+The distribution is visualized in Figure \ref{fig:aalto:wpm}.
+
+The average IKI is 238.656 ms (SD = 111.6).
+A minimum IKI of approximately 60ms is observed.
+The IKI distribution has a skewness of 1.98 and a kurtosis of 7.1,
+reflecting substantial variability between typists.
+Fast typists have an average IKI around 120 ms with a low standard deviation (11 ms),
+while slower typists can have IKIs exceeding 480 ms,
+some reaching up to 900 ms, accompanied by a large standard deviation (over 120 ms).
+The average IKI for trained typists is only slightly lower than for untrained typists ($d$ = 0.2).
+The distribution is visualized in Figure \ref{fig:aalto:iki}.
+
+Keypress duration is more consistent between participants,
+averaging 116.24 ms (SD = 23.88),
+with values ranging from 80 to 150 ms,
+even for slower typists.
+The distribution exhibits a skewness of 0.8 and a kurtosis of 2.36,
+considerably less than for IKI.
+Fast typists tend to press keys about 20 ms faster than slower typists ($d$ = 1.03),
+while the difference between trained and untrained typists is minimal at around 3 ms ($d$ = 0.13).
+Previous studies have reported similar keypress durations,
+though the consistency of keypress duration across different typing speeds has not been widely noted before.
+This suggests that most speed improvements come from factors other than the duration of the keypress.
+The distribution is visualized in Figure \ref{fig:aalto:iki}.
+
+The participants had an average uncorrected error rate of 1.167\% (SD = 1.43\%).
+Most of the participants corrected most of their errors,
+90\% leaving less than 2.66\% uncorrected in the transcribed text.
+Slower typists tended to leave more errors uncorrected,
+possibly because of a reduced ability to detect them.
+The trained typists had a slightly lower uncorrected error rate (1. 02\%)
+compared to the untrained typists (1. 23\%), although the difference was small ($d$ = 0.1).
+The distribution is visualized in Figure \ref{fig:aalto:uer}.
+
+The average number of error corrections was 2.29 per sentence (6.3\%, SD = 4.5\%),
+with some participants using Backspace or Delete up to 8.5 times per sentence (99th percentile).
+The trained typists corrected fewer errors than untrained ones (5.9\% vs. 6.5\%),
+though both groups showed a large variation (SD $\approx$ 4.5).
+This resulted in an average Key-Strokes Per Character (KSPC) of 1.173 (SD = 0.094).
+Substitution errors (1. 65\%) were observed to occur more frequently than errors caused by omission (0. 8\%)
+or insertion (0. 67\%). A notable difference in substitution error rates is observed between fast and slow
+typists, with considerable variation between slower typists ($d$ = 1.57),
+while trained and untrained typists show similar error rates.
+It is hypothesized that substitution errors are more common when
+typists are less consistent and have a weaker mental representation of finger positions.
+
+\begin{figure}[!htb]
+	\centering
+    \includegraphics[width=\textwidth]{latex/figs/aalto/iki_bigram.png}
+    \caption{Letter bigram IKI distributions. Figure source: \citet{dhakal2018observations}.}
+	\label{fig:aalto:iki_bi}
+\end{figure}
+
+Analyzing the differences between hands based on the defined bigrams (in Table \ref{tab:aalto:bigrams}) found
+that the left hand was slightly slower than the right in all participants,
+with an average difference of approximately 7 to 15 ms.
+For fast, trained and untrained typists,
+the bigrams typed with alternating hands were 5–20 ms faster than those typed with either hand alone.
+However, slow typists showed the opposite effect, where hand alternation was 20–28 ms slower.
+Interestingly, typing the same letter twice was more than 150 ms faster for slow typists,
+while for fast typists it was 20-40 ms slower.
+For both trained and untrained typists,
+letter repetition was generally faster and had less variation than typing other bigrams.
+The Mann-Whitney U tests confirmed these differences as significant ($p$ < 0.001).
+
+A positive correlation was found between the number of self-reported fingers used to type and typing speed.
+Participants reported using 1 or 2 to 9 or 10 fingers,
+with an average of 6.95 fingers (SD = 2.95)
+and 47. 6\% of the participants stated that they used 9-10 fingers.
+Fast typists tended to use more fingers than slow typists (averaging 8.4 vs. 5.3),
+and trained typists used more than untrained typists (8 vs. 6.5 on average).
+These findings suggest that the number of fingers used is a predictive factor
+for typing speed and helps differentiate typists.
+In addition, participants who make fewer mistakes tend to type faster.
+There is a negative correlation between WPM
+and uncorrected errors ($r$ = -0.21), error corrections ($r$ = -0.36)
+and KSPC ($r$ = -0.4), reflecting the ratio of error corrections per transcribed character.
+Substitution and omission errors show a stronger correlation with performance
+($r$ = 0.45 and $r$ = 0.33, respectively) compared to insertion errors ($r$ = 0.15),
+suggesting that insertion errors are less affected by increased performance.
+The finding that faster typists make fewer errors is consistent with previous research.
+
+\begin{figure}[!htb]
+	\centering
+    \includegraphics[width=0.5\textwidth]{latex/figs/aalto/rollover_dist.png}
+    \caption{Distribution of rollover ratios across participants for fast and slow typists. Figure source: \citet{dhakal2018observations}.}
+	\label{fig:aalto:rr_dist}
+\end{figure}
+
+A newly identified phenomenon called "rollover" was observed,
+where consecutive keypresses overlap,
+enabling faster input.
+This technique is known to keyboard manufacturers and e-sports practitioners,
+but has not been recognized in text entry research as a factor that contributes to fast typing.
+Rollover involves pressing consecutive keys without releasing the previous key.
+For example,
+in typing the pair "t-h," the typist presses "t" and, without releasing it,
+presses "h" before releasing both keys sequentially.
+Keyboard manufacturers ensure that their products can handle multiple simultaneous keypresses,
+termed "n-key rollover".
+Although this behavior was not possible on mechanical typewriters,
+it has not been studied in modern typing as a performance-enhancing technique.
+To measure this, a "rollover ratio" was introduced,
+which calculates the number of keystrokes performed using rollover
+(where the previous key is still held down during the next keypress)
+divided by the total number of keystrokes.
+
+The average rollover ratio was found to be 25\% (SD = 17\%),
+and most typists used rollover for at least some of their keystrokes.
+The rollover ratio is strongly correlated with typing performance ($r$ = 0.73, $p$ < 0.001).
+Figure \ref{fig:aalto:rr_dist} shows that slow typists use very little rollover,
+while fast typists use it for 40–70\% of keypresses.
+Trained typists average around 5\% more rollover than untrained typists.
+On average, rollover keystrokes overlap by 30 ms, with some overlaps reaching up to 100 ms.
+This behavior was unexpectedly prevalent,
+and further validation through high-speed video analysis of fast typists
+from the How-we-Type dataset confirmed the same observations.
+
+\subsection{Participant Clusters}
+\label{sec:participant-clusters}
+For further analysis, the researchers tried to group participants based on their keystroke dynamics,
+with the aim of identifying groups that exhibited similar typing behaviors.
+Unlike traditional approaches in which keystroke dynamics is used for biometric authentication,
+this approach focuses on discovering common patterns among typists.
+Through unsupervised clustering,
+the researchers sought to uncover distinct groupings of participants by analyzing patterns
+in normalized IKIs.
+Since there was no predefined ground truth for validation,
+the isolation of clusters was used as a measure of how well they distinguished different typing behaviors.
+The clusters were considered meaningful if the typing behavior of each group could be clearly interpreted.
+
+The clustering process identified eight distinct groups,
+each showing clear differences in typing performance,
+error rates, rollover, and hand usage.
+These findings provided insights into the strengths and weaknesses of the participants'
+typing strategies, as inferred solely from their keystroke data.
+
+For feature construction,
+the goal was to abstract from absolute performance and focus on capturing the underlying typing behavior.
+To do this, 38 features were constructed for each participant,
+based on normalized IKIs of the most frequently typed bigrams.
+Since participants typed different sentences,
+the data set did not contain complete observations for every user and bigram combination.
+Therefore, the researchers selected a set of 38 bigrams that had data from at least 90\% of participants.
+This approach ensured that 97.8\% of the participants were included in the clustering process,
+while the rest were excluded.
+
+For each participant,
+the 38 features were normalized by dividing the average IKI
+of each bigram by the average IKI across all bigrams.
+This normalization abstracted from absolute performance,
+making the results comparable across participants and allowing
+the researchers to focus on the relative typing speed for each bigram.
+Performance measures, such as words per minute (WPM),
+were deliberately excluded to prevent the formation of clusters based solely on typing speed,
+ensuring that the analysis focused on the participants’ keystroke dynamics
+rather than their overall speed.
+
+They then used PAM \cite{kaufman2009finding} for clustering with $k = 8$,
+because that yielded a low number of balanced and interpretable classes.
+The clusters were evaluated by comparing various typing measures,
+including WPM, IKI, rollover ratio, bigram-level IKI based on hand use, error rates,
+and KSPC.
+A detailed analysis focused on 783 participants
+close to the cluster centers for a more accurate interpretation.
+The results revealed distinct differences between the typist groups:
+
+\begin{enumerate}
+    \item Slow, Careful Typists: The largest group, typing at around 46 WPM, with both hands equally slow and minimal use of hand alternation. They make fewer omission and insertion errors, showing a careful typing style.
+    \item Slow, Careless Hand Alternators: A smaller group of slow typists (48 WPM) who make more errors, particularly uncorrected and substitution errors. They benefit more from hand alternation, improving their IKI.
+    \item Average but Error-Prone Typists: Typing at 52 WPM, this group makes the most errors, including omission and insertion, but compensates with a high rollover ratio and faster IKI.
+    \item Average Right-Hand Typists: Typing around 53 WPM, this group is characterized by a much faster right hand compared to the left.
+    \item Average Hand Alternators: A small group with average performance (53 WPM) but excels in hand alternation. Despite this, they have a low rollover ratio and high error rates.
+    \item Average Typists: Slightly higher performers (56 WPM) with a better rollover ratio and lower IKI, but similar error rates and hand speeds to slower groups.
+    \item Fast, Error-Prone Typists: Faster typists (65 WPM) with a high rollover ratio and a slightly slower left hand. Despite their speed, their error rates are only marginally better than average groups.
+    \item Fast Rollovers: The fastest typists (68 WPM) with the lowest IKIs and highest rollover rates. They also have the lowest error rates, though the left hand remains slightly slower than the right.
+\end{enumerate}
+
+Finally, the researchers are aware that the generalizability of the results is limited
+due to the self-selected nature of the participants, 68\% of whom were from the USA.
+Most were younger, interested in typing and more than 70\% had taken a typing course,
+contrasting with only 43\% in a previous lab study.
+The dropout rate was similar to that of other online studies.
+Sampling differences may explain why effects related to finger use and speed differences
+between trained and untrained typists were observed here but not in previous studies.
+The precision of the instrumentation was estimated at around 10-15 ms per keypress,
+making most findings reliable except for the left-right-hand difference (7-15 ms),
+which should be replicated with other measurement tools.
+Additionally, while deletion methods beyond backspaces and deletion keys (such as mouse selections)
+were allowed, these were not tracked in error analysis.
+The study highlights the need for improved instrumentation,
+sampling methods, and statistical approaches for online typing tests.
+
+
+% \begin{table}[h]
+%  \centering
+%  \begin{adjustbox}{width=\textwidth}
+%  \begin{tabular}{|l|ccc|cccccc|cccccc|}
+%   \hline
+%   & \multicolumn{2}{c}{All} & WPM correlation & \multicolumn{2}{c}{Fast} & \multicolumn{2}{c}{Slow}& \multicolumn{2}{c|}{} & \multicolumn{2}{c}{Trained} & \multicolumn{2}{c}{Untrained}& \multicolumn{2}{c|}{} \\ 
+%   Measure & $\overline{X}$ & $\sigma$ & $r$ & $\overline{X}$ & $\sigma$ & $\overline{X}$ & $\sigma$ & Sign. & d & $\overline{X}$ & $\sigma$ & $\overline{X}$ & $\sigma$ & Sign. & d\\ 
+%   \hline
+%   WPM & 51.56 & 20.20 & - & 89.56 & 9.53 & 20.91 & 4.05 & $\bullet$ & & 54.35 & 20.80 & 49.00 & 19.73 & $\bullet$ & \\
+%   IKI (ms) & 238.66 & 111.60 & -0.84 & 121.70 & 11.96 & 481.03 & 123.36 & 4.10 & 223.55 & 107.78 & 245.34 & 112.60 & 0.20 \\
+%   \hline
+%  \end{tabular}
+%  \end{adjustbox}
+%  \caption{Performance Measures and their Statistical Analysis}
+%  \label{table:performance_measures}
+% \end{table}

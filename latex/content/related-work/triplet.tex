@@ -1,9 +1,12 @@
-\section{Triplet Mining}
+\section{In-Triplet Hard-Negative Mining}
+\label{chap:triplet_mining}
 
-This paper introduces an advanced application of triplet-based learning,
+\citet{Balntas2016LearningLF} introduces an advanced application
+of triplet-based learning (see Equation \ref{eq:triplet_loss}),
 focusing on its broader implications for discriminative learning tasks.
 Although the study focuses on computer vision, particularly local feature descriptors,
-the methodology used is significant for machine learning tasks that involve learning finegrained distinctions between examples.
+the methodology used is significant for machine learning tasks that involve learning
+fine-grained distinctions between examples.
 
 The main innovation lies in the use of triplet learning,
 which enhances the network's ability to learn robust feature representations by considering relative relationships between three examples simultaneously:
@@ -14,7 +17,7 @@ are presented to the model, the triplet method leverages the relationship among 
 forcing the model to balance between minimizing the distance between the anchor and positive,
 while maximizing the distance between the anchor and negative.
 This results in more nuanced representations, which improves the discriminative ability of the model in various domains.
-This corresponds to the results of \hyperref[chap:rel:TypeNet]{TypeNet}.
+This corresponds to the results of \citet{acien2021typenet}.
 
 In this specific context,
 the authors apply triplet learning to improve local feature
@@ -58,7 +61,7 @@ The intuition behind it is that we want to minimize the distance
 between the anchor sample and the negative sample in order to yield a greater loss for the iteration step.
 This will "move" the generated embeddings more, because the model will be adjusted to push the
 negative sample outside of the margin.
-This is visualized in figure \ref{fig:triplet:swap}.
+This is visualized in Figure \ref{fig:triplet:swap}.
 This is also essentially a free performance improvement, because we don't need an additional forward pass and just need to compute an additional distance, which is negligible.
 
 To validate their approach,
